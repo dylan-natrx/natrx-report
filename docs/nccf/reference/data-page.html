@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>North Carolina Coastal Wetland Shoreline Change, 2012 to 2022</title>
+<link rel="icon" href="/images/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;600;700;800&family=Familjen+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Colour tokens copied by value from the story page, where they are inline and cannot be shared. */
+:root{
+  --ink:#121D54; --tint:#3DA993; --em:#2C7F6D; --alert:#EB5C31;
+  --ink-70:rgba(18,29,84,.7); --ink-22:rgba(18,29,84,.22); --ink-10:rgba(18,29,84,.1);
+  --paper:#FAFAFA; /* Page background. */
+  --header-h:71px; /* Measured height of the sticky header, border included. 104px under 900px, where the nav takes its own row. */
+}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:'Familjen Grotesk',system-ui,sans-serif;font-size:17px;line-height:1.5}
+
+/* Shared pieces */
+a{color:var(--ink)}a:hover{color:var(--em)}
+.wrap{max-width:1200px;margin:0 auto;padding-left:clamp(20px,5vw,80px);padding-right:clamp(20px,5vw,80px)}
+.sec{padding-top:clamp(88px,11vw,160px)}
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:72px}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase}
+.h2{font-family:'Darker Grotesque',sans-serif;font-weight:600;font-size:52px;line-height:.9;letter-spacing:-.025em;margin:10px 0 0}
+.eyebrow{color:var(--em)}
+.muted{color:var(--ink-70)}
+.lede{font-size:19px;line-height:1.4;margin:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* In-page targets stop below the sticky header. The map keeps the full viewport. */
+#about,#use,#downloads,#cite{scroll-margin-top:var(--header-h)}
+#map{scroll-margin-top:0}
+/* Tabbing to a control never leaves it under the sticky header or cut off at the bottom of the window.
+   This applies to keyboard focus only. It does not change where the in-page links land. */
+main a,main button,main select{scroll-margin-top:calc(var(--header-h) + 12px);scroll-margin-bottom:12px}
+
+/* Keyboard focus. Ink on the light page, paper on the dark panel. */
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.use-panel :focus-visible{outline-color:var(--paper)}
+
+/* Header */
+.hdr{position:sticky;top:0;z-index:40;background:var(--paper);border-bottom:1px solid var(--ink-10)}
+.hdr-in{display:flex;justify-content:space-between;align-items:center;column-gap:24px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.brand{font-size:12px;text-decoration:none;padding:14px 0}
+.brand span{color:var(--em)}
+.nav{display:flex;gap:28px}
+.nav a{text-decoration:none;padding:14px 0;white-space:nowrap}
+.story-link{text-underline-offset:5px;padding:14px 0}
+/* Tap targets. These links render 43.75px tall, and Map and Cite are narrower than 44px.
+   The extra padding is cancelled by an equal negative margin, so nothing moves. */
+.nav a,.story-link{padding-bottom:14.25px;margin-bottom:-.25px}
+.nav a:first-child{padding-left:10.5px;padding-right:10.5px;margin-left:-10.5px;margin-right:-10.5px}
+.nav a:last-child{padding-left:6.5px;padding-right:6.5px;margin-left:-6.5px;margin-right:-6.5px}
+
+/* Title block */
+.title{padding-top:clamp(48px,6vw,88px);align-items:end}
+.h1{font-family:'Darker Grotesque',sans-serif;font-weight:700;font-size:clamp(44px,5.6vw,76px);line-height:.84;letter-spacing:-.028em;margin:18px 0 0}
+.h1 span{color:var(--em)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.dl{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:500;font-size:15px}
+.dl:hover{background:var(--em);color:var(--paper)}
+.dl-line,.dl-line:hover{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.partners{display:flex;align-items:center;gap:28px;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid var(--ink-22)}
+.logo-nccf{height:58px;width:auto}
+.logo-acc{height:50px;width:auto}
+.credit{font-size:13px;color:var(--ink-70)}
+
+/* Stat bar */
+.stats-sec{padding-top:clamp(56px,7vw,104px);padding-bottom:clamp(56px,7vw,104px)}
+.stats{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr);gap:40px;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink-22)}
+.stats>div{padding:36px 0 30px}
+.num{font-family:'Darker Grotesque',sans-serif;font-weight:800;font-size:clamp(84px,10.5vw,150px);line-height:.74;letter-spacing:-.045em}
+.num-loss{color:#C8431F}
+.stat-label{font-size:18px;line-height:1.3;margin-top:22px}
+.stats>div:nth-child(1) .stat-label{max-width:16em}
+.stats>div:nth-child(2) .stat-label{max-width:14em}
+.stats>div:nth-child(3) .stat-label{max-width:15em}
+
+/* Map. A static placeholder for now. The live map build replaces #map-root and touches nothing else. */
+/* The section keeps the map's height, so the page holds its place while the map is lifted out to full screen. */
+#map{--map-h:clamp(600px,100vh,960px);min-height:var(--map-h)}
+.mapbox{position:relative;--h:var(--map-h);height:var(--h);overflow:hidden;background:#0B1238;color:var(--paper)}
+.mapbox.full{position:fixed;inset:0;z-index:60;--h:100vh}
+@supports (height:100dvh){.mapbox.full{--h:100dvh}}
+/* Page scroll lock while the map is full screen. The script pads the body by the scrollbar's width so nothing shifts. */
+html.map-full{overflow:hidden}
+
+/* #map-root is the frame the live map takes over. It fills the map box whatever classes a map library adds to it,
+   and it is its own stacking context, so nothing inside it can rise above the controls, the legend or the page header. */
+#map-root{position:absolute;inset:0;isolation:isolate}
+
+/* PLACEHOLDER START. Delete from here to PLACEHOLDER END when the live map replaces the contents of #map-root.
+   The image, labels and sample popup are placed on the design's stage: twice as wide as the map is tall and
+   never narrower than the box, centred top to bottom, shifted to keep the coast in view.
+   --sw is the stage width and --sl its left edge. Both hold percentages of the box width, so they are
+   only used in left, width and margin, which all resolve against width. */
+#map-root{
+  --sw:max(100%,calc(var(--h) * 2));
+  --sl:clamp(calc(100% - var(--sw)),calc(50% - var(--sw) * .63),0px)}
+.coast,.lbl,.pop{position:absolute;top:50%}
+/* The image is the stage itself, placed by the design's own rule. */
+.coast{left:var(--sl);width:var(--sw);aspect-ratio:2/1;transform:translateY(-50%);object-fit:cover}
+/* --x and --y are a label's position on the stage, in percent. */
+.lbl{left:calc(var(--sl) + var(--sw) * var(--x) / 100);margin-top:calc(var(--sw) * -.25 + var(--sw) / 2 * var(--y) / 100);color:rgba(250,250,250,.62);transform:translate(8px,-50%);white-space:nowrap}
+.lbl-sea{color:rgba(250,250,250,.3);letter-spacing:.4em}
+/* Sample popup, 18px right of and 22px above its point at 73.7, 20.3 percent on the stage. The ring marks the point. */
+.pop{left:calc(var(--sl) + var(--sw) * 73.7 / 100 + 18px);margin-top:calc(var(--sw) * -.25 + var(--sw) / 2 * 20.3 / 100 - 22px);width:248px;background:var(--paper);color:var(--ink);padding:16px 18px}
+.pop::before{content:"";position:absolute;left:-25px;top:15px;width:14px;height:14px;border:2px solid var(--paper);border-radius:50%}
+/* Browsers lay out on a grid of 1/64px. The design nests these inside a stage box, so the stage edge and the
+   offset within it each land on that grid separately. Rounding the two parts the same way keeps every label
+   and the popup on the design's exact position, where one combined sum can land 1/64px away.
+   --g is that grid. --f is a finer one, used first to clear floating point noise from a value that should sit on a grid line. */
+@supports (margin-top:round(down,1px,1px)){
+  #map-root{--g:.015625px;--f:.000244140625px}
+  .lbl{left:calc(round(to-zero,var(--sl),var(--g)) + round(down,round(var(--sw) * var(--x) / 100,var(--f)),var(--g)));
+    margin-top:calc(var(--sw) * -.25 + round(down,round(var(--sw) / 2 * var(--y) / 100,var(--f)),var(--g)))}
+  .pop{left:calc(round(to-zero,var(--sl),var(--g)) + round(down,round(var(--sw) * 73.7 / 100 + 18px,var(--f)),var(--g)));
+    margin-top:calc(var(--sw) * -.25 + round(down,round(var(--sw) / 2 * 20.3 / 100 - 22px,var(--f)),var(--g)))}
+}
+.pop-name{font-family:'Darker Grotesque',sans-serif;font-weight:700;font-size:28px;line-height:1;margin-top:2px}
+.pop-data{margin:12px 0 0;display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-size:14px}
+.pop-data dd{margin:0;font-weight:600}
+.pop-data .loss{color:#C8431F}
+/* PLACEHOLDER END. The popup line in the 900px block further down goes too. */
+
+/* Controls and legend. Siblings of #map-root, placed against the map box alone, and painted above it.
+   The strip that holds the controls lets touches and drags through to the map. Only the controls take them. */
+.ctls{position:absolute;left:24px;right:24px;top:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;pointer-events:none}
+.ctls>*{pointer-events:auto}
+.seg{display:flex;border:1px solid rgba(250,250,250,.3);background:rgba(11,18,56,.82)}
+.seg button,.ctl{min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--paper);font:500 13px 'Familjen Grotesk',sans-serif;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+.area{min-height:46px;min-width:230px;padding:0 12px;background:rgba(11,18,56,.82);color:var(--paper);border:1px solid rgba(250,250,250,.3);border-radius:0;font:500 13px 'Familjen Grotesk',sans-serif}
+/* Full screen is the way out of full screen, so it sits above everything else in the map, the legend included. */
+.fs{position:relative;z-index:2;margin-left:auto;display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(250,250,250,.3);background:rgba(11,18,56,.82)}
+/* These wait for the live map. They take focus and do nothing, so they do not offer a hand cursor. */
+.mapbox [aria-disabled="true"]{cursor:default}
+/* Focus on the map: the page's ring in paper, with navy on both sides of it so it reads on any map colour. */
+.mapbox :focus-visible{outline-color:var(--paper);box-shadow:0 0 0 7px #0B1238}
+.legend{position:absolute;left:24px;bottom:24px;width:250px;background:rgba(11,18,56,.88);border:1px solid rgba(250,250,250,.3);padding:16px 18px}
+.legend-rows{display:grid;grid-template-columns:14px 1fr;gap:7px 12px;align-items:center;margin-top:12px;font-size:14px}
+.legend-rows .dot{width:12px;height:12px;border-radius:50%}
+.legend-note{font-size:12.5px;line-height:1.35;margin-top:12px;color:rgba(250,250,250,.7)}
+/* Full screen in a very short window, such as a phone on its side: the legend goes when there is no room for it under
+   the controls. The three cases are the controls on three rows, two rows and one row. The map box is never this short when closed. */
+@media (max-height:440px) and (max-width:420px),(max-height:366px) and (max-width:690px),(max-height:348px){
+  .mapbox.full .legend{display:none}
+}
+
+/* About the data */
+.about-lede{margin-top:28px}
+.about-note{margin:18px 0 0;color:rgba(18,29,84,.82)}
+.about-meta{margin-top:32px}
+.ftab-scroll{overflow-x:auto}
+.ftab{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.35}
+.ftab caption{text-align:left;padding-bottom:12px}
+.ftab tr{border-top:1px solid var(--ink-22)}
+.ftab tr:first-child{border-top:2px solid var(--ink)}
+.ftab tr:last-child{border-bottom:1px solid var(--ink-22)}
+.ftab th{text-align:left;vertical-align:top;padding:11px 20px 11px 0;font:500 12.5px 'IBM Plex Mono',monospace;white-space:nowrap}
+.ftab td{padding:11px 0}
+
+/* How to use this data */
+.use-panel{background:var(--ink);color:var(--paper);padding:clamp(28px,4vw,56px)}
+.use-panel .eyebrow{color:#6FD3BD}
+.use-panel .h2{color:var(--paper)}
+.use-list{margin:32px 0 0;padding:0;list-style:none;font-size:17px;line-height:1.4;columns:2 320px;column-gap:56px}
+.use-list li{break-inside:avoid;padding:16px 0;border-top:1px solid rgba(250,250,250,.3)}
+/* The inline link keeps its two words on one line. An invisible layer 12px above and below the text takes the tap,
+   so the target is at least 44px tall while the text stays where it is. The focus ring sits 2px off the text,
+   clear of the words either side. */
+.use-list a,.use-list a:hover{color:var(--paper);position:relative;white-space:nowrap}
+.use-list a::after{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px}
+.use-list a:focus-visible{outline-offset:2px}
+
+/* Downloads */
+.dl-intro{margin:20px 0 32px;max-width:40em}
+.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,2fr) auto;gap:24px;align-items:center;padding:20px 0;border-top:1px solid var(--ink-22)}
+.row-first{border-top:2px solid var(--ink)}
+.row-last{border-bottom:1px solid var(--ink-22)}
+.row-title{font-weight:600;font-size:19px}
+.row-note{font-size:14.5px;color:rgba(18,29,84,.82)}
+.license{margin-top:20px}
+/* The report is not published yet, so its row holds a disabled button. The hidden ::before sizes it like the
+   other rows' buttons, which keeps the column aligned, and the label is centred over that. */
+.dl-soon,.dl-soon:hover{position:relative;margin:0;border:0;border-radius:0;background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink-22);color:var(--ink-70);font-family:inherit;cursor:not-allowed}
+.dl-soon::before{content:"Download";visibility:hidden}
+.dl-soon span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;white-space:nowrap;pointer-events:none}
+
+/* Citation, funding, contact, related */
+.cite-sec{padding-bottom:clamp(88px,11vw,160px)}
+.cite-box{margin-top:28px;padding:24px;border:1.5px solid var(--ink);font-size:17px;line-height:1.45}
+.copy-btn{margin-top:12px;min-height:44px;padding:0 20px;background:transparent;border:0;box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink);font:500 15px 'Familjen Grotesk',sans-serif;cursor:pointer}
+.funding-head{margin-top:56px}
+.funding{margin:14px 0 0;font-size:15.5px;line-height:1.45}
+.funding-note{margin:14px 0 0;font-size:13.5px;line-height:1.45;color:rgba(18,29,84,.82)}
+.contact{padding:16px 0;border-top:1px solid var(--ink-22)}
+.contact-first{margin-top:22px;border-top:2px solid var(--ink)}
+.contact-q{font-weight:600}
+.related-head{margin-top:40px}
+.related{margin-top:22px;display:flex;flex-direction:column}
+.related a{padding:14px 0;border-top:1px solid var(--ink-22);font-weight:600;text-decoration:none}
+.related a:first-child{border-top:2px solid var(--ink)}
+.related a:last-child{border-bottom:1px solid var(--ink-22)}
+/* Focus is a frame around the link text, set between the rules above and below it. */
+.related a{position:relative}
+.related a:focus-visible{outline:0}
+.related a:focus-visible::after{content:"";position:absolute;top:6px;bottom:6px;left:-8px;right:-8px;border:2px solid var(--ink)}
+
+/* Footer */
+.ftr{background:var(--ink);color:var(--paper)}
+.ftr-in{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;padding-top:36px;padding-bottom:36px}
+.ftr-note{font-size:14px;line-height:1.45;max-width:36em}
+.ftr-logo{height:30px;width:auto;opacity:.9}
+
+@media (max-width:900px){
+  :root{--header-h:104px}
+  .two{grid-template-columns:minmax(0,1fr);gap:40px}
+  .stats{grid-template-columns:minmax(0,1fr);gap:0}
+  .stats>div{padding:22px 0}
+  .row{grid-template-columns:minmax(0,1fr);gap:10px}
+  .h2{font-size:40px}
+  /* Evens out the two lines of this heading, so no word sits alone on the last line. */
+  .use-panel .h2{text-wrap:balance}
+  /* The nav scrolls sideways inside itself here, so the tap target height comes from the nav's own bottom margin. */
+  .nav{order:3;width:100%;overflow-x:auto;gap:24px;border-top:1px solid var(--ink-22);margin-bottom:-12.25px}
+  .nav a{margin-bottom:0;position:relative}
+  /* One-sided here, so the extra width stays inside the scrolling row. */
+  .nav a:first-child{padding-left:0;padding-right:21px;margin-left:0;margin-right:-21px}
+  .nav a:last-child{padding-left:13px;padding-right:0;margin-left:-13px;margin-right:0}
+  /* Focus in the scrolling row is a frame around the link text. A scrolling box clips whatever leaves it, so
+     while a link holds keyboard focus the script at the end of the page adds .nav-keys: the row gains 8px of
+     room on the left for the first link's frame, and the last link gains 8px on the right. The same script
+     scrolls the focused link into the row with its whole frame. Without keyboard focus the row is unchanged.
+     The rule above the row is drawn by the header, so it keeps its length when the row grows. */
+  .nav{border-top-color:transparent}
+  .nav.nav-keys{margin-left:-8px;padding-left:8px}
+  .nav.nav-keys a:last-child{padding-right:8px}
+  .hdr-in{position:relative}
+  .hdr-in::after{content:"";position:absolute;top:58px;left:clamp(20px,5vw,80px);right:clamp(20px,5vw,80px);height:1px;background:var(--ink-22);pointer-events:none}
+  .nav a:focus-visible{outline:0}
+  .nav a:focus-visible::after{content:"";position:absolute;top:6px;bottom:6px;left:-8px;right:-6px;border:2px solid var(--ink)}
+  .nav a:first-child:focus-visible::after{right:15px}
+  .nav a:last-child:focus-visible::after{left:5px;right:0}
+  .nav.nav-keys a:last-child:focus-visible::after{right:2px}
+  .ftab th,.ftab td{display:block;padding-right:0}
+  .ftab th{padding-bottom:0;white-space:normal;word-break:break-word}
+  .ftab td{padding-top:4px;font-size:16px}
+  /* Map: no sample popup (placeholder, delete with it), and the legend and controls sit 12px in. */
+  .pop{display:none}
+  .legend{left:12px;right:12px;bottom:12px;width:auto}
+  .ctls{left:12px;right:12px;top:12px}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+<div class="wrap hdr-in">
+<a href="https://nccf.natrx.report/" class="mono brand">NCCF <span>×</span> NATRX</a>
+<nav class="nav mono" aria-label="On this page">
+<a href="#map">Map</a>
+<a href="#about">About the data</a>
+<a href="#use">How to use it</a>
+<a href="#downloads">Downloads</a>
+<a href="#cite">Cite</a>
+</nav>
+<a href="https://nccf.natrx.report/" class="mono story-link">Read the story</a>
+</div>
+</header>
+
+<main>
+
+<section class="wrap two title">
+<div>
+<div class="mono eyebrow">Open data · North Carolina Coastal Federation</div>
+<h1 class="h1">North Carolina Coastal Wetland Shoreline Change, <span>2012 to 2022</span></h1>
+<div class="cta">
+<a href="#map" class="dl">Explore the map</a>
+<a href="#downloads" class="dl dl-line">Download the data</a>
+</div>
+</div>
+<div>
+<p class="lede">Marsh-edge erosion rates for about 2,500 miles of North Carolina coastal wetland shoreline, produced for the North Carolina Coastal Federation as part of the Atlantic Conservation Coalition Climate Pollution Reduction Grant.</p>
+<div class="partners">
+<img src="/images/nccf-data/nccf-logo.png" alt="North Carolina Coastal Federation" class="logo-nccf" width="419" height="156">
+<img src="/images/nccf-data/acc-logo.png" alt="Atlantic Conservation Coalition, a natural and working lands partnership" class="logo-acc" width="900" height="245">
+<div class="credit">Analysis by Natrx</div>
+</div>
+</div>
+</section>
+
+<section class="wrap stats-sec">
+<div class="stats">
+<div>
+<div class="num">~2,500</div>
+<div class="stat-label"><strong>miles</strong> of marsh-edge shoreline measured across 39 analysis areas</div>
+</div>
+<div>
+<div class="num">82%</div>
+<div class="stat-label">of the shoreline measured is <strong>eroding</strong></div>
+</div>
+<div>
+<div class="num num-loss">44%</div>
+<div class="stat-label">of all land lost comes from the <strong>fastest-eroding 10%</strong> of shoreline</div>
+</div>
+</div>
+</section>
+
+<section id="map" aria-label="Shoreline change map">
+<div class="mapbox" id="mapbox">
+<!-- #map-root is the element the live map takes over. Everything inside it is placeholder: delete the image, the labels and the sample popup, and the CSS between PLACEHOLDER START and PLACEHOLDER END. The labels and popup are stand-ins, so they are hidden from screen readers. -->
+<div id="map-root">
+<img class="coast" src="/images/nccf-data/coast-points.svg" alt="Map of the North Carolina coast. Each dot is a measured shoreline point, colored from red for fast erosion to blue for land gained.">
+<div class="lbl mono" aria-hidden="true" style="--x:74.9;--y:8">Manteo</div>
+<div class="lbl mono" aria-hidden="true" style="--x:53;--y:28.8">Belhaven</div>
+<div class="lbl mono" aria-hidden="true" style="--x:59.7;--y:38.5">Swan Quarter</div>
+<div class="lbl mono" aria-hidden="true" style="--x:67.8;--y:55">Ocracoke</div>
+<div class="lbl mono" aria-hidden="true" style="--x:78.2;--y:45.2">Cape Hatteras</div>
+<div class="lbl mono" aria-hidden="true" style="--x:52.1;--y:78">Beaufort</div>
+<div class="lbl lbl-sea mono" aria-hidden="true" style="--x:86;--y:72">Atlantic Ocean</div>
+<div class="pop" aria-hidden="true">
+<div class="mono eyebrow">Analysis area</div>
+<div class="pop-name">Stumpy Point</div>
+<dl class="pop-data">
+<dt>Rate of change</dt><dd class="loss">-10.5 ft/yr</dd>
+<dt>Net movement, 2012 to 2022</dt><dd>-107.6 ft</dd>
+<dt>Trend consistency (R²)</dt><dd>0.96</dd>
+</dl>
+</div>
+</div>
+<!-- Basemap, View and the area menu wait for the live map: focusable, announced as unavailable, and they do nothing. Removing aria-disabled from one switches it on. Full screen works. -->
+<div class="ctls">
+<div class="seg" role="group" aria-label="Basemap"><button type="button" aria-pressed="true" aria-disabled="true">Satellite</button><button type="button" aria-pressed="false" aria-disabled="true">Street</button></div>
+<div class="seg" role="group" aria-label="View"><button type="button" aria-pressed="true" aria-disabled="true">2D</button><button type="button" aria-pressed="false" aria-disabled="true">3D</button></div>
+<select class="area" id="map-area" aria-label="Zoom to an analysis area" aria-disabled="true"><option>Zoom to an analysis area</option><option>Stumpy Point</option><option>Cape Lookout</option></select>
+<button type="button" class="ctl fs" id="fs" aria-pressed="false"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/></svg><span id="fsl">Full screen</span></button>
+</div>
+<div class="legend">
+<div class="mono">Shoreline change, feet per year</div>
+<div class="legend-rows">
+<span class="dot" style="background:#F0452B"></span><span>Faster than -4</span>
+<span class="dot" style="background:#F58B4C"></span><span>-4 to -2</span>
+<span class="dot" style="background:#F3C98B"></span><span>-2 to -0.5</span>
+<span class="dot" style="background:#DAD7CC"></span><span>-0.5 to 0.5, near stable</span>
+<span class="dot" style="background:#62AEEA"></span><span>Above 0.5, gaining land</span>
+</div>
+<div class="legend-note">Negative means erosion. Click any point for its numbers.</div>
+</div>
+</div>
+</section>
+
+<section id="about" class="wrap two sec">
+<div>
+<div class="mono eyebrow">About the data</div>
+<h2 class="h2">What was measured, and how</h2>
+<p class="lede about-lede">This dataset measures how the outer edge of North Carolina's coastal marshes moved between 2012 and 2022. Shoreline positions were mapped from 1-meter NAIP aerial imagery, every land and water classification was reviewed by a person, and change rates were computed at about 50-meter intervals along the marsh edge.</p>
+<p class="about-note">Interior marsh ponds are left out, because pond expansion follows a different process that a shoreline trend does not capture well.</p>
+<div class="mono muted about-meta">77,138 points · 39 analysis areas · WGS84 (EPSG:4326)</div>
+</div>
+<div class="ftab-scroll">
+<table class="ftab">
+<caption class="mono muted">Fields in the file</caption>
+<tbody>
+<tr><th scope="row">site</th><td>Analysis area name</td></tr>
+<tr><th scope="row">site_id</th><td>Analysis area ID</td></tr>
+<tr><th scope="row">id</th><td>Point ID within the analysis area</td></tr>
+<tr><th scope="row">land_change_ft_per_year</th><td>Rate of shoreline change from a linear trend through all images, in feet per year. Negative is erosion, positive is land gained.</td></tr>
+<tr><th scope="row">r_squared</th><td>How consistent the trend is, from 0 to 1. Higher means steadier change over the decade.</td></tr>
+<tr><th scope="row">epr_ft_per_year</th><td>End-point rate: change between 2012 and 2022 only, in feet per year</td></tr>
+<tr><th scope="row">nsm_ft</th><td>Net shoreline movement from 2012 to 2022, in feet</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="use" class="wrap sec">
+<div class="use-panel">
+<div class="mono eyebrow">Read this before you use it</div>
+<h2 class="h2">How to use this data</h2>
+<ul class="use-list">
+<li><strong>It is a record of the past.</strong> Rates describe change from 2012 to 2022 and show where shorelines have been retreating. They do not forecast future loss.</li>
+<li><strong>Future loss is likely greater.</strong> Sea-level rise, storms and interior marsh loss are not modeled, so vulnerable sites may lose more than these rates suggest.</li>
+<li><strong>Use it to compare and prioritize.</strong> The data is best for comparing locations and finding erosion hotspots for field follow-up. Treat the rate at any single site as an estimate.</li>
+<li><strong>Methods and limits are in the report.</strong> See the <a href="#downloads">final report</a> for the full method and its limitations.</li>
+</ul>
+</div>
+</section>
+
+<section id="downloads" class="wrap sec">
+<div class="mono eyebrow">Downloads</div>
+<h2 class="h2">Get the data</h2>
+<p class="dl-intro">One dataset in three formats, plus the final report. These links are permanent, so they are safe to cite and link from other portals.</p>
+<div class="row row-first">
+<div><div class="row-title">Shoreline change points, marsh edge</div><div class="row-note">The primary file. Best for GIS software such as QGIS or ArcGIS.</div></div>
+<div class="mono">GeoPackage (.gpkg)</div><div class="mono muted">15 MB</div>
+<a href="/data/files/nc_sca_1m_2012-2022_marsh_edge.gpkg" download class="dl" aria-label="Download GeoPackage">Download</a>
+</div>
+<div class="row">
+<div><div class="row-title">Shoreline change points, marsh edge</div><div class="row-note">The same data for web maps and code.</div></div>
+<div class="mono">GeoJSON, zipped</div><div class="mono muted">5.5 MB · 32 MB unzipped</div>
+<a href="/data/files/nc_sca_1m_2012-2022_marsh_edge_geojson.zip" download class="dl" aria-label="Download GeoJSON, zipped">Download</a>
+</div>
+<div class="row">
+<div><div class="row-title">Shoreline change points, spreadsheet</div><div class="row-note">Latitude, longitude and every field, for Excel or Google Sheets.</div></div>
+<div class="mono">CSV</div><div class="mono muted">9.8 MB</div>
+<a href="/data/files/nc_sca_1m_2012-2022_marsh_edge.csv" download class="dl" aria-label="Download CSV">Download</a>
+</div>
+<div class="row row-last">
+<div><div class="row-title">Prioritizing Coastal Restoration Sites in North Carolina</div><div class="row-note">The final report, with methods and limitations.</div></div>
+<div class="mono">PDF</div><div class="mono muted">[FILE SIZE]</div>
+<button type="button" class="dl dl-soon" disabled><span>Coming soon</span></button>
+</div>
+<div class="mono muted license">License: [LICENSE, SET BY NCCF]</div>
+</section>
+
+<section id="cite" class="wrap two sec cite-sec">
+<div>
+<div class="mono eyebrow">Citation</div>
+<h2 class="h2">How to cite</h2>
+<div class="cite-box" id="citation">North Carolina Coastal Federation. 2026. <em>North Carolina Coastal Wetland Shoreline Change, 2012 to 2022.</em> Prepared by Natrx for the Atlantic Conservation Coalition Climate Pollution Reduction Grant.</div>
+<button type="button" class="copy-btn" id="copy-citation"><span id="copy-citation-label">Copy citation</span></button>
+<span class="vh" id="copy-citation-status" role="status" aria-live="polite"></span>
+<div class="mono eyebrow funding-head">Funding</div>
+<p class="funding">The Atlantic Conservation Coalition is a partnership of state agencies and nonprofit organizations working together to protect and restore coastal habitats, peatlands and forests across the eastern United States. It is funded by a $421 million Climate Pollution Reduction Grant from the EPA and includes North Carolina, South Carolina, Virginia, Maryland and The Nature Conservancy.</p>
+<p class="funding-note">[EPA FUNDING ACKNOWLEDGEMENT AND DISCLAIMER, WORDING FROM NCCF]</p>
+</div>
+<div>
+<div class="mono eyebrow">Contact</div>
+<div class="contact contact-first"><div class="contact-q">Questions about the data</div><div>[NAME], Natrx · [EMAIL]</div></div>
+<div class="contact"><div class="contact-q">Questions about the program</div><div>[NAME], North Carolina Coastal Federation · [EMAIL]</div></div>
+<div class="mono eyebrow related-head">Related</div>
+<div class="related">
+<a href="https://nccf.natrx.report/">The story behind the data, an 8 minute read →</a>
+<a href="https://www.nccoast.org/resources">North Carolina Coastal Federation resources →</a>
+<a href="https://www.dncr.nc.gov/atlantic-conservation-coalition">Atlantic Conservation Coalition →</a>
+</div>
+</div>
+</section>
+
+</main>
+
+<footer class="ftr">
+<div class="wrap ftr-in">
+<div class="ftr-note">Data owned by the North Carolina Coastal Federation. Analysis by Natrx for the Atlantic Conservation Coalition Climate Pollution Reduction Grant.</div>
+<img src="/images/nccf-data/natrx-white.svg" alt="Natrx" class="ftr-logo" width="2417" height="704">
+</div>
+</footer>
+
+<script>
+/* Copy citation: plain text to the clipboard, "Copied" for two seconds, then back. */
+(function(){
+  var btn=document.getElementById('copy-citation'),
+      label=document.getElementById('copy-citation-label'),
+      cite=document.getElementById('citation'),
+      status=document.getElementById('copy-citation-status');
+  if(!btn||!label||!cite||!status)return;
+  var original=label.textContent,timer;
+  function citation(){return cite.textContent.replace(/\s+/g,' ').trim();}
+  function reset(){label.textContent=original;status.textContent='';btn.style.width='';}
+  function copied(){
+    /* Lock the width first so the shorter label cannot shrink the button. */
+    btn.style.width=btn.getBoundingClientRect().width+'px';
+    label.textContent='Copied';status.textContent='Citation copied';
+    clearTimeout(timer);timer=setTimeout(reset,2000);
+  }
+  /* Older browsers and pages without clipboard permission. */
+  function legacyCopy(){
+    var ta=document.createElement('textarea'),ok=false;
+    ta.value=citation();ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);ta.select();
+    try{ok=document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);btn.focus();
+    return ok;
+  }
+  /* Last resort: select the citation so it can be copied by hand. */
+  function selectForManualCopy(){
+    var range=document.createRange(),sel=window.getSelection();
+    range.selectNodeContents(cite);sel.removeAllRanges();sel.addRange(range);
+    status.textContent='Copying is blocked in this browser. The citation is selected, so you can copy it by hand.';
+    clearTimeout(timer);timer=setTimeout(reset,2000);
+  }
+  function fallback(){if(legacyCopy()){copied();}else{selectForManualCopy();}}
+  btn.addEventListener('click',function(){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(citation()).then(copied,fallback);
+    }else{fallback();}
+  });
+})();
+
+/* Nav: under 900px the row scrolls sideways. A link reached by keyboard is brought fully into
+   the row, with room for its focus frame, which reaches 8px past the link. The .nav-keys class
+   gives the row that room, and is only styled under 900px. */
+(function(){
+  var nav=document.querySelector('.nav');
+  if(!nav)return;
+  function reveal(link){
+    var n=nav.getBoundingClientRect(),l=link.getBoundingClientRect(),room=12;
+    if(nav.scrollWidth<=nav.clientWidth)return;
+    if(l.left-room<n.left){nav.scrollLeft-=n.left-l.left+room;}
+    else if(l.right+room>n.right){nav.scrollLeft+=l.right-n.right+room;}
+  }
+  nav.addEventListener('focusout',function(e){
+    if(!e.relatedTarget||!nav.contains(e.relatedTarget))nav.classList.remove('nav-keys');
+  });
+  nav.addEventListener('focusin',function(e){
+    var link=e.target,keyboard=true;
+    if(!link||link.tagName!=='A')return;
+    try{keyboard=link.matches(':focus-visible');}catch(err){}
+    /* Room for the frame only while the keyboard is in the row. A tap or click leaves the row as it was. */
+    nav.classList.toggle('nav-keys',keyboard);
+    if(!keyboard)return;
+    reveal(link);
+    /* Once more after the browser's own scroll for focus has settled. */
+    if(window.requestAnimationFrame)requestAnimationFrame(function(){if(document.activeElement===link)reveal(link);});
+  });
+})();
+
+/* Map: the Full screen button, keyboard focus under the sticky header, and the controls that wait for the live map. */
+(function(){
+  var box=document.getElementById('mapbox'),
+      btn=document.getElementById('fs'),
+      label=document.getElementById('fsl'),
+      area=document.getElementById('map-area');
+  if(!box||!btn||!label)return;
+  var root=document.documentElement,body=document.body,closedLabel=label.textContent,
+      open=false,x=0,y=0,parked=[],placing=false;
+
+  /* Everything on the page that is not the map: siblings of the map box and of each of its ancestors. */
+  function restOfPage(){
+    var list=[],node=box,sibs,i;
+    while(node.parentNode&&node!==body){
+      sibs=node.parentNode.children;
+      for(i=0;i<sibs.length;i++){if(sibs[i]!==node&&sibs[i].tagName!=='SCRIPT')list.push(sibs[i]);}
+      node=node.parentNode;
+    }
+    return list;
+  }
+  function openMap(){
+    var gap=window.innerWidth-root.clientWidth; /* Width of a classic scrollbar, 0 for overlay ones. */
+    x=window.scrollX;y=window.scrollY;
+    root.classList.add('map-full');
+    if(gap>0)body.style.paddingRight=gap+'px';
+    box.classList.add('full');
+    /* The page behind is out of reach of Tab and screen readers until the map closes. */
+    parked=restOfPage().filter(function(el){return !el.hasAttribute('inert');});
+    parked.forEach(function(el){el.setAttribute('inert','');});
+    open=true;
+  }
+  function closeMap(){
+    parked.forEach(function(el){el.removeAttribute('inert');});parked=[];
+    box.classList.remove('full');
+    body.style.paddingRight='';
+    root.classList.remove('map-full');
+    /* Leave no empty attributes behind. */
+    if(!body.getAttribute('style'))body.removeAttribute('style');
+    if(!root.getAttribute('class'))root.removeAttribute('class');
+    window.scrollTo(x,y);
+    open=false;
+  }
+  function toggle(){
+    if(open){closeMap();}else{openMap();}
+    btn.setAttribute('aria-pressed',open?'true':'false');
+    label.textContent=open?'Close full screen':closedLabel;
+    placing=true;btn.focus({preventScroll:true});placing=false;
+  }
+  btn.addEventListener('click',toggle);
+  /* Capture phase, so Esc still closes the map if something inside it stops the key from bubbling. */
+  document.addEventListener('keydown',function(e){
+    if(open&&(e.key==='Escape'||e.key==='Esc')){e.preventDefault();toggle();}
+  },true);
+
+  /* The map lands at the very top of the window, so the sticky header can sit over the controls.
+     A control reached by keyboard is brought out from under it, ring included, by the smallest scroll that does it.
+     Mouse and touch focus, full screen, and controls already in view are left alone. */
+  var header=document.querySelector('.hdr'),ctls=box.querySelector('.ctls'),ring=8;
+  function uncover(el){
+    if(open||!header||document.activeElement!==el)return;
+    var edge=header.getBoundingClientRect().bottom,hidden=edge-(el.getBoundingClientRect().top-ring);
+    if(edge>0&&hidden>0)window.scrollBy(0,-Math.ceil(hidden));
+  }
+  if(ctls)ctls.addEventListener('focusin',function(e){
+    var el=e.target,keyboard=true;
+    if(placing||open)return;
+    try{keyboard=el.matches(':focus-visible');}catch(err){}
+    if(!keyboard)return;
+    uncover(el);
+    /* Once more after the browser's own scroll for focus has settled. */
+    if(window.requestAnimationFrame)requestAnimationFrame(function(){uncover(el);});
+  });
+
+  /* The area menu is a real select that waits for the live map. While it carries aria-disabled="true" it must
+     not open or change, so the mouse, touch and key events that would do either are cancelled.
+     Every guard checks the attribute when the event arrives: remove it and the menu works normally. */
+  if(!area)return;
+  /* Keys that open the list or move the selection, with or without a modifier held. */
+  var keys=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Up','Down','Left','Right','Home','End','PageUp','PageDown','Enter',' ','Spacebar','F4'],
+      held=area.selectedIndex;
+  function waiting(){return area.getAttribute('aria-disabled')==='true';}
+  function cancel(e){if(waiting())e.preventDefault();}
+  /* Cancelling the press also cancels focus, so give it back, marked as pointer focus so the page does not move. */
+  function cancelPress(e){if(waiting()){e.preventDefault();placing=true;area.focus({preventScroll:true,focusVisible:false});placing=false;}}
+  function cancelKey(e){
+    if(!waiting())return;
+    /* A single character is type-ahead. With Cmd, Ctrl or Alt held it is a shortcut and passes. */
+    var typed=e.key&&e.key.length===1&&!e.metaKey&&!e.ctrlKey&&!e.altKey;
+    if(keys.indexOf(e.key)>-1||typed)e.preventDefault();
+  }
+  ['pointerdown','mousedown','touchstart'].forEach(function(type){area.addEventListener(type,cancelPress,{passive:false});});
+  ['click','touchend'].forEach(function(type){area.addEventListener(type,cancel,{passive:false});});
+  ['keydown','keypress','keyup'].forEach(function(type){area.addEventListener(type,cancelKey);});
+  /* Backstop for any route not covered above. */
+  ['input','change'].forEach(function(type){area.addEventListener(type,function(){
+    if(waiting()){area.selectedIndex=held;}else{held=area.selectedIndex;}
+  });});
+})();
+</script>
+</body>
+</html>
