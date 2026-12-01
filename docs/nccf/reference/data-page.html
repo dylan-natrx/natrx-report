@@ -6,7 +6,9 @@
 <meta name="robots" content="noindex">
 <title>North Carolina Coastal Wetland Shoreline Change, 2012 to 2022</title>
 <link rel="icon" href="/images/favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;600;700;800&family=Familjen+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@600;700;800&family=Familjen+Grotesk:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 /* Colour tokens */
 :root{
@@ -14,25 +16,54 @@
   --ink-70:rgba(18,29,84,.7); --ink-22:rgba(18,29,84,.22); --ink-10:rgba(18,29,84,.1);
   --paper:#FAFAFA; /* Page background. */
   --header-h:71px; /* Height of the sticky header, border included. 104px under 900px, where the nav takes its own row. */
+  --sec-pad:clamp(88px,11vw,160px); /* Space above each section. */
+  --h1:clamp(44px,5.6vw,76px); /* Size of the page heading. */
+  --sans:'Familjen Grotesk','Familjen Fallback',system-ui,sans-serif;
+  --display:'Darker Grotesque','Darker Fallback',sans-serif;
+  --mono:'IBM Plex Mono','Plex Mono Fallback',ui-monospace,monospace;
 }
+/* Fallback faces sized to the web fonts, so text keeps its line breaks when the web fonts arrive. */
+@font-face{font-family:'Familjen Fallback';src:local('Arial'),local('ArialMT');font-weight:400;size-adjust:94.42%;ascent-override:108%;descent-override:24.4%;line-gap-override:0%;unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027}
+@font-face{font-family:'Familjen Fallback';src:local('Arial Italic'),local('Arial-ItalicMT');font-weight:400;font-style:italic;size-adjust:91.64%;ascent-override:111.3%;descent-override:25.1%;line-gap-override:0%;unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027}
+@font-face{font-family:'Familjen Fallback';src:local('Arial'),local('ArialMT');font-weight:500;size-adjust:96.65%;ascent-override:105.5%;descent-override:23.8%;line-gap-override:0%;unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027}
+@font-face{font-family:'Familjen Fallback';src:local('Arial Bold'),local('Arial-BoldMT');font-weight:600;size-adjust:90.64%;ascent-override:112.5%;descent-override:25.4%;line-gap-override:0%;unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027}
+@font-face{font-family:'Darker Fallback';src:local('Arial Bold'),local('Arial-BoldMT');font-weight:600;size-adjust:79.54%;ascent-override:133.3%;descent-override:37.7%;line-gap-override:0%;unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027}
+@font-face{font-family:'Darker Fallback';src:local('Arial Bold'),local('Arial-BoldMT');font-weight:700;size-adjust:82.1%;ascent-override:129.1%;descent-override:36.5%;line-gap-override:0%;unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027}
+@font-face{font-family:'Darker Fallback';src:local('Arial Bold'),local('Arial-BoldMT');font-weight:800;size-adjust:87.49%;ascent-override:121.2%;descent-override:34.3%;line-gap-override:0%;unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027}
+@font-face{font-family:'Plex Mono Fallback';src:local('Courier New'),local('CourierNewPSMT');size-adjust:100%;ascent-override:102%;descent-override:27%;line-gap-override:0%;unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027}
 body{margin:0;background:var(--paper);color:var(--ink);
-  font-family:'Familjen Grotesk',system-ui,sans-serif;font-size:17px;line-height:1.5}
+  font-family:var(--sans);font-size:17px;line-height:1.5}
+strong{font-weight:600}
 
 /* Shared pieces */
 a{color:var(--ink)}a:hover{color:var(--em)}
+a,.dl,.copy-btn{transition:color .15s ease,background-color .15s ease}
+@media (prefers-reduced-motion:reduce){a,.dl,.copy-btn{transition:none}}
 .wrap{max-width:1200px;margin:0 auto;padding-left:clamp(20px,5vw,80px);padding-right:clamp(20px,5vw,80px)}
-.sec{padding-top:clamp(88px,11vw,160px)}
+.sec{padding-top:var(--sec-pad)}
 .two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:72px}
-.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase}
-.h2{font-family:'Darker Grotesque',sans-serif;font-weight:600;font-size:52px;line-height:.9;letter-spacing:-.025em;margin:10px 0 0}
+.mono{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase}
+.h2{font-family:var(--display);font-weight:600;font-size:52px;line-height:.9;letter-spacing:-.025em;margin:10px 0 0}
 .eyebrow{color:var(--em)}
 .muted{color:var(--ink-70)}
 .lede{font-size:19px;line-height:1.4;margin:0}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.nw{white-space:nowrap}
+/* Headings and short blocks break into even lines. Running text avoids a short last line. */
+.h1,.h2,.row-title,.stat-label,.contact-q,.facts>span,.related a,.funding-note,.title .lede{text-wrap:balance}
+p,.use-list li,.cite-box,.row-note,.ftr-note,.ftab td{text-wrap:pretty}
+/* A line of items split by dots. When it wraps, each new line starts at the text and its dot is clipped away. */
+.facts{--sep:.4em;display:flex;flex-wrap:wrap;overflow:hidden;column-gap:calc(var(--sep) * 1.5)}
+.facts.mono{--sep:1.52em}
+.facts>*+*{margin-left:calc(var(--sep) * -1)}
+.sep{display:inline-block;width:var(--sep);white-space:pre}
+/* Labels that state a fact are set a step larger than the section labels. */
+.row>.mono,.license,.about-meta,.ftab caption{font-size:11.5px}
 
-/* In-page targets stop below the sticky header. The map keeps the full viewport. */
-#about,#use,#downloads,#cite{scroll-margin-top:var(--header-h)}
-#map{scroll-margin-top:0}
+/* In-page links land with the section label 48px under the sticky header, and the panel 32px under it.
+   The map's own offset is set in the map block: its top edge lands at the bottom of the header. */
+#about,#downloads,#cite{scroll-margin-top:calc(var(--header-h) + 48px - var(--sec-pad))}
+#use{scroll-margin-top:calc(var(--header-h) + 32px - var(--sec-pad))}
 /* A control reached by keyboard stays clear of the sticky header and the bottom of the window.
    This affects focus only, not where the in-page links land. */
 main a,main button,main select{scroll-margin-top:calc(var(--header-h) + 12px);scroll-margin-bottom:12px}
@@ -61,23 +92,26 @@ main a,main button,main select{scroll-margin-top:calc(var(--header-h) + 12px);sc
 .nav a:last-child:focus-visible::after{left:1.5px;right:1.5px}
 
 /* Title block */
-.title{padding-top:clamp(48px,6vw,88px);align-items:end}
-.h1{font-family:'Darker Grotesque',sans-serif;font-weight:700;font-size:clamp(44px,5.6vw,76px);line-height:.84;letter-spacing:-.028em;margin:18px 0 0}
-.h1 span{color:var(--em)}
+.title{padding-top:clamp(48px,6vw,88px);align-items:start}
+.h1{font-family:var(--display);font-weight:700;font-size:var(--h1);line-height:.84;letter-spacing:-.028em;margin:18px 0 0}
+.h1 span{color:var(--em);white-space:nowrap}
+/* Beside the heading, the intro starts level with the capitals of the heading's first line. */
+@media (min-width:901px){.title>div:last-child{padding-top:calc(25.8px + var(--h1) * .237)}}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
 .dl{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:500;font-size:15px}
 .dl:hover{background:var(--em);color:var(--paper)}
-.dl-line,.dl-line:hover{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
-.partners{display:flex;align-items:center;gap:28px;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid var(--ink-22)}
-.logo-nccf{height:58px;width:auto}
-.logo-acc{height:50px;width:auto}
-.credit{font-size:13px;color:var(--ink-70)}
+.dl-line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.dl-line:hover,.copy-btn:hover{background:var(--ink);color:var(--paper)}
+/* Both logos share one row and scale together when the column is narrow. The credit sits beneath. */
+.partners{--pw:calc(min(100%,367.5px) - 28px);display:grid;grid-template-columns:calc(var(--pw) * .459) calc(var(--pw) * .541);gap:16px 28px;align-items:center;margin-top:28px;padding-top:20px;border-top:1px solid var(--ink-22)}
+.partners img{width:100%;height:auto}
+.credit{grid-column:1/-1;font-size:13px;color:var(--ink-70)}
 
 /* Stat bar */
 .stats-sec{padding-top:clamp(56px,7vw,104px);padding-bottom:clamp(56px,7vw,104px)}
 .stats{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr);gap:40px;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink-22)}
 .stats>div{padding:36px 0 30px}
-.num{font-family:'Darker Grotesque',sans-serif;font-weight:800;font-size:clamp(84px,10.5vw,150px);line-height:.74;letter-spacing:-.045em}
+.num{font-family:var(--display);font-weight:800;font-size:clamp(84px,10.5vw,150px);line-height:.74;letter-spacing:-.045em}
 .num-loss{color:#C8431F}
 .stat-label{font-size:18px;line-height:1.3;margin-top:22px}
 .stats>div:nth-child(1) .stat-label{max-width:16em}
@@ -85,8 +119,9 @@ main a,main button,main select{scroll-margin-top:calc(var(--header-h) + 12px);sc
 .stats>div:nth-child(3) .stat-label{max-width:15em}
 
 /* Map */
-/* The section keeps the map's height, so the page holds its place while the map is full screen. */
-#map{--map-h:clamp(600px,100vh,960px);min-height:var(--map-h)}
+/* The section keeps the map's height, so the page holds its place while the map is full screen.
+   In-page links land with the map's top edge at the bottom of the sticky header. */
+#map{--map-h:clamp(600px,100vh,960px);min-height:var(--map-h);scroll-margin-top:var(--header-h)}
 .mapbox{position:relative;--h:var(--map-h);height:var(--h);overflow:hidden;background:#0B1238;color:var(--paper)}
 .mapbox.full{position:fixed;inset:0;z-index:60;--h:100vh}
 @supports (height:100dvh){.mapbox.full{--h:100dvh}}
@@ -124,39 +159,73 @@ html.map-full{overflow:hidden}
   .pop{left:calc(round(to-zero,var(--sl),var(--g)) + round(down,round(var(--sw) * 73.7 / 100 + 18px,var(--f)),var(--g)));
     margin-top:calc(var(--sw) * -.25 + round(down,round(var(--sw) / 2 * 20.3 / 100 - 22px,var(--f)),var(--g)))}
 }
-.pop-name{font-family:'Darker Grotesque',sans-serif;font-weight:700;font-size:28px;line-height:1;margin-top:2px}
+.pop-name{font-family:var(--display);font-weight:700;font-size:28px;line-height:1;margin-top:2px}
 .pop-data{margin:12px 0 0;display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-size:14px}
+.pop-data dt{text-wrap:balance}
 .pop-data dd{margin:0;font-weight:600}
 .pop-data .loss{color:#C8431F}
-/* Static map placeholder: end. One more placeholder rule, for the popup, is in the 900px block below. */
+/* The sample popup is hidden where it would meet the controls or leave the map: a map under 1080px wide,
+   under 600px tall, taller than it is wide, or much wider than it is tall. From 1900px wide it sits
+   clear of the Full screen button, so it stays until the map is nearly three times as wide as it is tall. */
+#map-root{container-type:size}
+@container (max-width:1079px) or (max-height:599px) or (max-aspect-ratio:1/1) or ((min-aspect-ratio:11/5) and (max-width:1899px)) or (min-aspect-ratio:29/10){
+  .pop{display:none}
+}
+/* Static map placeholder: end. One more placeholder rule, for the popup, follows the legend rules below. */
 
 /* Controls and legend. Siblings of #map-root, placed against the map box and painted above it.
-   The strip that holds the controls lets touches and drags through to the map. Only the controls take them. */
-.ctls{position:absolute;left:24px;right:24px;top:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;pointer-events:none}
+   --map-g is their inset from the map's edges: the page gutter on phones, 24px from 480px up. */
+.mapbox{--map-g:clamp(20px,5vw,24px)}
+/* The strip that holds the controls lets touches and drags through to the map. Only the controls take them. */
+.ctls{position:absolute;left:var(--map-g);right:var(--map-g);top:var(--map-g);display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;pointer-events:none}
 .ctls>*{pointer-events:auto}
+/* Every control is 46px tall, borders included. */
 .seg{display:flex;border:1px solid rgba(250,250,250,.3);background:rgba(11,18,56,.82)}
-.seg button,.ctl{min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--paper);font:500 13px 'Familjen Grotesk',sans-serif;cursor:pointer}
+.seg button,.ctl{min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--paper);font:500 13px var(--sans);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
-.area{min-height:46px;min-width:230px;padding:0 12px;background:rgba(11,18,56,.82);color:var(--paper);border:1px solid rgba(250,250,250,.3);border-radius:0;font:500 13px 'Familjen Grotesk',sans-serif}
+.area{min-height:46px;min-width:230px;padding:0 12px;background:rgba(11,18,56,.82);color:var(--paper);border:1px solid rgba(250,250,250,.3);border-radius:0;font:500 13px var(--sans)}
 /* The Full screen button sits above everything else in the map, the legend included, so it can always be reached. */
-.fs{position:relative;z-index:2;margin-left:auto;display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(250,250,250,.3);background:rgba(11,18,56,.82)}
+.fs{position:relative;z-index:2;min-height:46px;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid rgba(250,250,250,.3);background:rgba(11,18,56,.82);transition:background-color .15s ease}
+@media (hover:hover){.fs:hover{background-color:rgba(56,62,93,.85)}}
+@media (prefers-reduced-motion:reduce){.fs{transition:none}}
 /* Controls marked aria-disabled take focus and do nothing, so they do not offer a hand cursor. */
 .mapbox [aria-disabled="true"]{cursor:default}
 /* Focus on the map: the page's ring in paper, with navy on both sides of it so it reads on any map colour. */
 .mapbox :focus-visible{outline-color:var(--paper);box-shadow:0 0 0 7px #0B1238}
-.legend{position:absolute;left:24px;bottom:24px;width:250px;background:rgba(11,18,56,.88);border:1px solid rgba(250,250,250,.3);padding:16px 18px}
+/* Under 720px the controls do not fit one row. They form a block at most 420px wide: the two switches fill the
+   first row, the area menu and Full screen share the second. Where those two do not fit side by side,
+   Full screen takes a row of its own at full width. */
+@media (max-width:719px){
+  .ctls{max-width:420px}
+  .seg{flex:1 1 calc(60% - 8px);box-sizing:border-box}
+  .seg+.seg{flex-basis:calc(40% - 6px)}
+  .seg button{flex:1 1 0}
+  .area{flex:1000 1 176px;min-width:0}
+  .fs{flex:1 1 auto;margin-left:0;padding:0 12px;gap:8px}
+}
+.legend{position:absolute;left:var(--map-g);bottom:var(--map-g);width:250px;background:rgba(11,18,56,.88);border:1px solid rgba(250,250,250,.3);padding:16px 18px}
+/* The title breaks into even lines where it does not fit one. */
+.legend>.mono{text-wrap:balance}
 .legend-rows{display:grid;grid-template-columns:14px 1fr;gap:7px 12px;align-items:center;margin-top:12px;font-size:14px}
 .legend-rows .dot{width:12px;height:12px;border-radius:50%}
 .legend-note{font-size:12.5px;line-height:1.35;margin-top:12px;color:rgba(250,250,250,.7)}
+/* Each sentence of the note stays whole and wraps as one piece. */
+.legend-note span{display:inline-block}
+/* On a narrow phone the legend spans the map. */
+@media (max-width:400px){.legend{right:var(--map-g);width:auto}}
+/* No sample popup on small screens, for browsers without container queries (part of the static map placeholder). */
+@media (max-width:900px){.pop{display:none}}
 /* Full screen in a short window, such as a phone on its side: the legend is hidden so the map stays usable.
    The second case is a narrow window, where the controls take three rows. The map box is never this short when closed. */
-@media (max-height:420px),(max-height:440px) and (max-width:420px){
+@media (max-height:420px),(max-height:470px) and (max-width:420px){
   .mapbox.full .legend{display:none}
 }
 
 /* About the data */
+/* Running text is capped to a readable line length. */
+.title .lede,.about-lede{max-width:34em}
 .about-lede{margin-top:28px}
-.about-note{margin:18px 0 0;color:rgba(18,29,84,.82)}
+.about-note{margin:18px 0 0;max-width:30em;color:rgba(18,29,84,.82)}
 .about-meta{margin-top:32px}
 .ftab-scroll{overflow-x:auto}
 .ftab{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.35}
@@ -164,29 +233,32 @@ html.map-full{overflow:hidden}
 .ftab tr{border-top:1px solid var(--ink-22)}
 .ftab tr:first-child{border-top:2px solid var(--ink)}
 .ftab tr:last-child{border-bottom:1px solid var(--ink-22)}
-.ftab th{text-align:left;vertical-align:top;padding:11px 20px 11px 0;font:500 12.5px 'IBM Plex Mono',monospace;white-space:nowrap}
-.ftab td{padding:11px 0}
+.ftab th{text-align:left;vertical-align:baseline;padding:11px 20px 11px 0;font:500 12.5px/1.3 var(--mono);white-space:nowrap}
+.ftab td{vertical-align:baseline;padding:11px 0;max-width:30em}
 
 /* How to use this data */
 .use-panel{background:var(--ink);color:var(--paper);padding:clamp(28px,4vw,56px)}
 .use-panel .eyebrow{color:#6FD3BD}
 .use-panel .h2{color:var(--paper)}
-.use-list{margin:32px 0 0;padding:0;list-style:none;font-size:17px;line-height:1.4;columns:2 320px;column-gap:56px}
+.use-list{margin:32px 0 -16px;padding:0;list-style:none;font-size:17px;line-height:1.4;columns:2 280px;column-gap:56px}
 .use-list li{break-inside:avoid;padding:16px 0;border-top:1px solid rgba(250,250,250,.3)}
 /* The inline link keeps its two words on one line. An invisible layer 12px above and below the text takes the tap,
    so the target is at least 44px tall while the text stays where it is. The focus ring sits 2px off the text,
    clear of the words either side. */
-.use-list a,.use-list a:hover{color:var(--paper);position:relative;white-space:nowrap}
+.use-list a{color:var(--paper);position:relative;white-space:nowrap}
+.use-list a:hover{color:#6FD3BD}
 .use-list a::after{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px}
 .use-list a:focus-visible{outline-offset:2px}
 
 /* Downloads */
-.dl-intro{margin:20px 0 32px;max-width:40em}
-.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,2fr) auto;gap:24px;align-items:center;padding:20px 0;border-top:1px solid var(--ink-22)}
+.dl-intro{margin:28px 0 32px;max-width:30em}
+/* Title, format, size and button. Format and size keep fixed columns so they line up down the list. */
+.row{display:grid;grid-template-columns:minmax(0,1fr) 170px 210px auto;gap:24px;align-items:center;padding:20px 0;border-top:1px solid var(--ink-22)}
+.row>.mono{white-space:nowrap}
 .row-first{border-top:2px solid var(--ink)}
 .row-last{border-bottom:1px solid var(--ink-22)}
-.row-title{font-weight:600;font-size:19px}
-.row-note{font-size:14.5px;color:rgba(18,29,84,.82)}
+.row-title{font-weight:600;font-size:19px;line-height:1.2}
+.row-note{margin-top:4px;font-size:14.5px;line-height:1.4;color:rgba(18,29,84,.82)}
 .license{margin-top:20px}
 /* Disabled download button. The hidden ::before sizes it like the other rows' buttons, which keeps the
    column aligned, and the label is centred over that. */
@@ -196,13 +268,14 @@ html.map-full{overflow:hidden}
 
 /* Citation, funding, contact, related */
 .cite-sec{padding-bottom:clamp(88px,11vw,160px)}
-.cite-box{margin-top:28px;padding:24px;border:1.5px solid var(--ink);font-size:17px;line-height:1.45}
-.copy-btn{margin-top:12px;min-height:44px;padding:0 20px;background:transparent;border:0;box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink);font:500 15px 'Familjen Grotesk',sans-serif;cursor:pointer}
+.cite-box{box-sizing:content-box;max-width:34em;margin-top:28px;padding:24px;border:1.5px solid var(--ink);font-size:17px;line-height:1.45}
+.copy-btn{margin-top:12px;min-height:44px;padding:0 20px;background:transparent;border:0;box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink);font:500 15px var(--sans);cursor:pointer}
 .funding-head{margin-top:56px}
-.funding{margin:14px 0 0;font-size:15.5px;line-height:1.45}
-.funding-note{margin:14px 0 0;font-size:13.5px;line-height:1.45;color:rgba(18,29,84,.82)}
+.funding{margin:14px 0 0;max-width:31em;font-size:15.5px;line-height:1.45}
+.funding-note{margin:14px 0 0;max-width:36em;font-size:13.5px;line-height:1.45;color:rgba(18,29,84,.82)}
 .contact{padding:16px 0;border-top:1px solid var(--ink-22)}
 .contact-first{margin-top:22px;border-top:2px solid var(--ink)}
+.contact-first+.contact{border-bottom:1px solid var(--ink-22)}
 .contact-q{font-weight:600}
 .related-head{margin-top:40px}
 .related{margin-top:22px;display:flex;flex-direction:column}
@@ -220,15 +293,37 @@ html.map-full{overflow:hidden}
 .ftr-note{font-size:14px;line-height:1.45;max-width:36em}
 .ftr-logo{height:30px;width:auto;opacity:.9}
 
+/* The field table stacks each name above its description while the column is narrow. */
+@media (max-width:1100px){
+  .ftab th,.ftab td{display:block;padding-right:0}
+  .ftab th{padding-bottom:0;white-space:normal;word-break:break-word}
+  .ftab td{padding-top:4px;font-size:16px}
+}
+/* Stats keep three columns down to 720px, then stack. */
+@media (min-width:720px) and (max-width:900px){
+  .stats{gap:24px}
+  .stats>div{padding:30px 0 26px}
+  .stat-label{font-size:16px}
+}
+@media (max-width:719px){
+  .stats{grid-template-columns:minmax(0,1fr);gap:0}
+  .stats>div{padding:22px 0}
+}
+/* Download rows on tablets: title across the top, then format and size beside the button. */
+@media (min-width:481px) and (max-width:1023px){
+  .row{grid-template-columns:minmax(0,1fr) auto;gap:6px 20px}
+  .row>:first-child{grid-column:1/-1;margin-bottom:8px}
+  .row>.mono{grid-column:1}
+  .row>.dl{grid-column:2;grid-row:2/4;align-self:center}
+}
+/* Download rows on phones: one column, with a full-width button. */
+@media (max-width:480px){
+  .row{grid-template-columns:minmax(0,1fr);gap:10px}
+}
 @media (max-width:900px){
   :root{--header-h:104px}
   .two{grid-template-columns:minmax(0,1fr);gap:40px}
-  .stats{grid-template-columns:minmax(0,1fr);gap:0}
-  .stats>div{padding:22px 0}
-  .row{grid-template-columns:minmax(0,1fr);gap:10px}
   .h2{font-size:40px}
-  /* Evens out the two lines of this heading, so no word sits alone on the last line. */
-  .use-panel .h2{text-wrap:balance}
   /* The nav scrolls sideways inside itself here, so the tap target height comes from the nav's own bottom margin. */
   .nav{order:3;width:100%;overflow-x:auto;gap:24px;border-top:1px solid var(--ink-22);margin-bottom:-12.25px}
   .nav a{margin-bottom:0}
@@ -242,6 +337,8 @@ html.map-full{overflow:hidden}
   .nav{border-top-color:transparent}
   .nav.nav-keys{margin-left:-8px;padding-left:8px}
   .nav.nav-keys a:last-child{padding-right:8px}
+  /* While more links wait to the right, the row fades out at its right edge. The script sets .nav-more. */
+  .nav.nav-more:not(.nav-keys){-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 44px),transparent)}
   .hdr-in{position:relative}
   .hdr-in::after{content:"";position:absolute;top:58px;left:clamp(20px,5vw,80px);right:clamp(20px,5vw,80px);height:1px;background:var(--ink-22);pointer-events:none}
   /* Focus frames in the header sit inside the rows here, clear of the rule between them. */
@@ -253,13 +350,6 @@ html.map-full{overflow:hidden}
   .brand:focus-visible,.story-link:focus-visible{outline:0}
   .brand:focus-visible::after,.story-link:focus-visible::after{content:"";position:absolute;top:6px;bottom:6px;left:-6px;right:-6px;border:2px solid var(--ink)}
   .brand:focus-visible::after{top:7px;bottom:7px}
-  .ftab th,.ftab td{display:block;padding-right:0}
-  .ftab th{padding-bottom:0;white-space:normal;word-break:break-word}
-  .ftab td{padding-top:4px;font-size:16px}
-  /* Map: no sample popup (part of the static map placeholder), and the legend and controls sit 12px in. */
-  .pop{display:none}
-  .legend{left:12px;right:12px;bottom:12px;width:auto}
-  .ctls{left:12px;right:12px;top:12px}
 }
 </style>
 </head>
@@ -283,7 +373,7 @@ html.map-full{overflow:hidden}
 
 <section class="wrap two title">
 <div>
-<div class="mono eyebrow">Open data · North Carolina Coastal Federation</div>
+<div class="mono eyebrow facts"><span class="nw">Open data</span> <span class="nw"><span class="sep">· </span>North Carolina Coastal Federation</span></div>
 <h1 class="h1">North Carolina Coastal Wetland Shoreline Change, <span>2012 to 2022</span></h1>
 <div class="cta">
 <a href="#map" class="dl">Explore the map</a>
@@ -291,11 +381,11 @@ html.map-full{overflow:hidden}
 </div>
 </div>
 <div>
-<p class="lede">Marsh-edge erosion rates for about 2,500 miles of North Carolina coastal wetland shoreline, produced for the North Carolina Coastal Federation as part of the Atlantic Conservation Coalition Climate Pollution Reduction Grant.</p>
+<p class="lede">Marsh-edge erosion rates for about 2,500&nbsp;miles of North Carolina coastal wetland shoreline, produced for the North Carolina Coastal Federation as part of the Atlantic Conservation Coalition Climate Pollution Reduction&nbsp;Grant.</p>
 <div class="partners">
 <img src="/images/nccf-data/nccf-logo.png" alt="North Carolina Coastal Federation" class="logo-nccf" width="419" height="156">
 <img src="/images/nccf-data/acc-logo.png" alt="Atlantic Conservation Coalition, a natural and working lands partnership" class="logo-acc" width="900" height="245">
-<div class="credit">Analysis by Natrx</div>
+<div class="credit">Analysis&nbsp;by&nbsp;Natrx</div>
 </div>
 </div>
 </section>
@@ -304,7 +394,7 @@ html.map-full{overflow:hidden}
 <div class="stats">
 <div>
 <div class="num">~2,500</div>
-<div class="stat-label"><strong>miles</strong> of marsh-edge shoreline measured across 39 analysis areas</div>
+<div class="stat-label"><strong>miles</strong> of marsh-edge shoreline measured across 39&nbsp;analysis&nbsp;areas</div>
 </div>
 <div>
 <div class="num">82%</div>
@@ -312,7 +402,7 @@ html.map-full{overflow:hidden}
 </div>
 <div>
 <div class="num num-loss">44%</div>
-<div class="stat-label">of all land lost comes from the <strong>fastest-eroding 10%</strong> of shoreline</div>
+<div class="stat-label">of all land lost comes from the <strong><span class="nw">fastest-eroding</span> 10%</strong> of&nbsp;shoreline</div>
 </div>
 </div>
 </section>
@@ -355,7 +445,7 @@ html.map-full{overflow:hidden}
 <span class="dot" style="background:#DAD7CC"></span><span>-0.5 to 0.5, near stable</span>
 <span class="dot" style="background:#62AEEA"></span><span>Above 0.5, gaining land</span>
 </div>
-<div class="legend-note">Negative means erosion. Click any point for its numbers.</div>
+<div class="legend-note"><span>Negative means erosion.</span> <span>Click any point for its numbers.</span></div>
 </div>
 </div>
 </section>
@@ -364,9 +454,9 @@ html.map-full{overflow:hidden}
 <div>
 <div class="mono eyebrow">About the data</div>
 <h2 class="h2" id="about-heading">What was measured, and how</h2>
-<p class="lede about-lede">This dataset measures how the outer edge of North Carolina's coastal marshes moved between 2012 and 2022. Shoreline positions were mapped from 1-meter NAIP aerial imagery, every land and water classification was reviewed by a person, and change rates were computed at about 50-meter intervals along the marsh edge.</p>
-<p class="about-note">Interior marsh ponds are left out, because pond expansion follows a different process that a shoreline trend does not capture well.</p>
-<div class="mono muted about-meta">77,138 points · 39 analysis areas · WGS84 (EPSG:4326)</div>
+<p class="lede about-lede">This dataset measures how the outer edge of North&nbsp;Carolina's coastal marshes moved between 2012&nbsp;and&nbsp;2022. Shoreline positions were mapped from <span class="nw">1-meter&nbsp;NAIP</span> aerial imagery, every land and water classification was reviewed by a&nbsp;person, and change rates were computed at about <span class="nw">50-meter&nbsp;intervals</span> along the&nbsp;marsh&nbsp;edge.</p>
+<p class="about-note">Interior marsh ponds are left out, because pond expansion follows a different process that a shoreline trend does&nbsp;not&nbsp;capture&nbsp;well.</p>
+<div class="mono muted about-meta facts"><span class="nw">77,138&nbsp;points</span> <span class="nw"><span class="sep">· </span>39&nbsp;analysis&nbsp;areas</span> <span class="nw"><span class="sep">· </span>WGS84&nbsp;(EPSG:4326)</span></div>
 </div>
 <div class="ftab-scroll">
 <table class="ftab">
@@ -375,10 +465,10 @@ html.map-full{overflow:hidden}
 <tr><th scope="row">site</th><td>Analysis area name</td></tr>
 <tr><th scope="row">site_id</th><td>Analysis area ID</td></tr>
 <tr><th scope="row">id</th><td>Point ID within the analysis area</td></tr>
-<tr><th scope="row">land_change_ft_per_year</th><td>Rate of shoreline change from a linear trend through all images, in feet per year. Negative is erosion, positive is land gained.</td></tr>
-<tr><th scope="row">r_squared</th><td>How consistent the trend is, from 0 to 1. Higher means steadier change over the decade.</td></tr>
-<tr><th scope="row">epr_ft_per_year</th><td>End-point rate: change between 2012 and 2022 only, in feet per year</td></tr>
-<tr><th scope="row">nsm_ft</th><td>Net shoreline movement from 2012 to 2022, in feet</td></tr>
+<tr><th scope="row">land_change_ft_per_year</th><td>Rate of shoreline change from a linear trend through all images, in&nbsp;feet&nbsp;per&nbsp;year. Negative is erosion, positive is&nbsp;land&nbsp;gained.</td></tr>
+<tr><th scope="row">r_squared</th><td>How consistent the trend is, from 0&nbsp;to&nbsp;1. Higher means steadier change over&nbsp;the&nbsp;decade.</td></tr>
+<tr><th scope="row">epr_ft_per_year</th><td>End-point rate: change between 2012&nbsp;and&nbsp;2022 only, in&nbsp;feet&nbsp;per&nbsp;year</td></tr>
+<tr><th scope="row">nsm_ft</th><td>Net shoreline movement from&nbsp;2012&nbsp;to&nbsp;2022, in&nbsp;feet</td></tr>
 </tbody>
 </table>
 </div>
@@ -389,10 +479,10 @@ html.map-full{overflow:hidden}
 <div class="mono eyebrow">Read this before you use it</div>
 <h2 class="h2" id="use-heading">How to use this data</h2>
 <ul class="use-list">
-<li><strong>It is a record of the past.</strong> Rates describe change from 2012 to 2022 and show where shorelines have been retreating. They do not forecast future loss.</li>
-<li><strong>Future loss is likely greater.</strong> Sea-level rise, storms and interior marsh loss are not modeled, so vulnerable sites may lose more than these rates suggest.</li>
-<li><strong>Use it to compare and prioritize.</strong> The data is best for comparing locations and finding erosion hotspots for field follow-up. Treat the rate at any single site as an estimate.</li>
-<li><strong>Methods and limits are in the report.</strong> See the <a href="#downloads">final report</a> for the full method and its limitations.</li>
+<li><strong>It is a record of the past.</strong> Rates describe change from&nbsp;2012&nbsp;to&nbsp;2022 and show where shorelines have been retreating. They&nbsp;do&nbsp;not forecast&nbsp;future&nbsp;loss.</li>
+<li><strong>Future loss is likely greater.</strong> <span class="nw">Sea-level&nbsp;rise,</span> storms and interior marsh loss are not modeled, so vulnerable sites may lose more than these&nbsp;rates&nbsp;suggest.</li>
+<li><strong>Use it to compare and prioritize.</strong> The data is best for comparing locations and finding erosion hotspots for field <span class="nw">follow-up.</span> Treat the rate at any single site as&nbsp;an&nbsp;estimate.</li>
+<li><strong>Methods and limits are in the report.</strong> See the <a href="#downloads">final report</a> for the full method and its&nbsp;limitations.</li>
 </ul>
 </div>
 </section>
@@ -400,9 +490,9 @@ html.map-full{overflow:hidden}
 <section id="downloads" aria-labelledby="downloads-heading" class="wrap sec">
 <div class="mono eyebrow">Downloads</div>
 <h2 class="h2" id="downloads-heading">Get the data</h2>
-<p class="dl-intro">One dataset in three formats, plus the final report. These links are permanent, so they are safe to cite and link from other portals.</p>
+<p class="dl-intro">One dataset in three formats, plus the final&nbsp;report. These links are permanent, so they are safe to cite and link from&nbsp;other&nbsp;portals.</p>
 <div class="row row-first">
-<div><div class="row-title">Shoreline change points, marsh edge</div><div class="row-note">The primary file. Best for GIS software such as QGIS or ArcGIS.</div></div>
+<div><div class="row-title">Shoreline change points, marsh edge</div><div class="row-note">The primary file. Best for GIS software such as QGIS or&nbsp;ArcGIS.</div></div>
 <div class="mono">GeoPackage (.gpkg)</div><div class="mono muted">15 MB</div>
 <a href="/data/files/nc_sca_1m_2012-2022_marsh_edge.gpkg" download class="dl" aria-label="Download GeoPackage">Download</a>
 </div>
@@ -412,12 +502,12 @@ html.map-full{overflow:hidden}
 <a href="/data/files/nc_sca_1m_2012-2022_marsh_edge_geojson.zip" download class="dl" aria-label="Download GeoJSON, zipped">Download</a>
 </div>
 <div class="row">
-<div><div class="row-title">Shoreline change points, spreadsheet</div><div class="row-note">Latitude, longitude and every field, for Excel or Google Sheets.</div></div>
+<div><div class="row-title">Shoreline change points, spreadsheet</div><div class="row-note">Latitude, longitude and every field, for Excel or Google&nbsp;Sheets.</div></div>
 <div class="mono">CSV</div><div class="mono muted">9.8 MB</div>
 <a href="/data/files/nc_sca_1m_2012-2022_marsh_edge.csv" download class="dl" aria-label="Download CSV">Download</a>
 </div>
 <div class="row row-last">
-<div><div class="row-title">Prioritizing Coastal Restoration Sites in North Carolina</div><div class="row-note">The final report, with methods and limitations.</div></div>
+<div><div class="row-title">Prioritizing Coastal Restoration Sites in North&nbsp;Carolina</div><div class="row-note">The final report, with methods and limitations.</div></div>
 <div class="mono">PDF</div><div class="mono muted">[FILE SIZE]</div>
 <button type="button" class="dl dl-soon" disabled><span>Coming soon</span></button>
 </div>
@@ -428,22 +518,22 @@ html.map-full{overflow:hidden}
 <div>
 <div class="mono eyebrow">Citation</div>
 <h2 class="h2" id="cite-heading">How to cite</h2>
-<div class="cite-box" id="citation">North Carolina Coastal Federation. 2026. <em>North Carolina Coastal Wetland Shoreline Change, 2012 to 2022.</em> Prepared by Natrx for the Atlantic Conservation Coalition Climate Pollution Reduction Grant.</div>
+<div class="cite-box" id="citation">North&nbsp;Carolina Coastal Federation. 2026. <em>North&nbsp;Carolina Coastal Wetland Shoreline Change, 2012&nbsp;to&nbsp;2022.</em> Prepared by&nbsp;Natrx for the Atlantic Conservation Coalition Climate Pollution Reduction&nbsp;Grant.</div>
 <button type="button" class="copy-btn" id="copy-citation"><span id="copy-citation-label">Copy citation</span></button>
 <span class="vh" id="copy-citation-status" role="status" aria-live="polite"></span>
 <div class="mono eyebrow funding-head">Funding</div>
-<p class="funding">The Atlantic Conservation Coalition is a partnership of state agencies and nonprofit organizations working together to protect and restore coastal habitats, peatlands and forests across the eastern United States. It is funded by a $421 million Climate Pollution Reduction Grant from the EPA and includes North Carolina, South Carolina, Virginia, Maryland and The Nature Conservancy.</p>
+<p class="funding">The Atlantic Conservation Coalition is a partnership of state agencies and nonprofit organizations working together to protect and restore coastal habitats, peatlands and forests across the eastern United States. It is funded by a $421&nbsp;million Climate Pollution Reduction&nbsp;Grant from the&nbsp;EPA and includes North&nbsp;Carolina, South&nbsp;Carolina, Virginia, Maryland and The&nbsp;Nature&nbsp;Conservancy.</p>
 <p class="funding-note">[EPA FUNDING ACKNOWLEDGEMENT AND DISCLAIMER, WORDING FROM NCCF]</p>
 </div>
 <div>
 <div class="mono eyebrow">Contact</div>
-<div class="contact contact-first"><div class="contact-q">Questions about the data</div><div>[NAME], Natrx · [EMAIL]</div></div>
-<div class="contact"><div class="contact-q">Questions about the program</div><div>[NAME], North Carolina Coastal Federation · [EMAIL]</div></div>
+<div class="contact contact-first"><div class="contact-q">Questions about the data</div><div class="facts"><span class="nw">[NAME], Natrx</span> <span class="nw"><span class="sep">· </span>[EMAIL]</span></div></div>
+<div class="contact"><div class="contact-q">Questions about the program</div><div class="facts"><span>[NAME], North&nbsp;Carolina Coastal&nbsp;Federation</span> <span class="nw"><span class="sep">· </span>[EMAIL]</span></div></div>
 <div class="mono eyebrow related-head">Related</div>
 <div class="related">
-<a href="https://nccf.natrx.report/">The story behind the data, an 8 minute read →</a>
-<a href="https://www.nccoast.org/resources">North Carolina Coastal Federation resources →</a>
-<a href="https://www.dncr.nc.gov/atlantic-conservation-coalition">Atlantic Conservation Coalition →</a>
+<a href="https://nccf.natrx.report/">The story behind the&nbsp;data,&nbsp;an 8&nbsp;minute read&nbsp;→</a>
+<a href="https://www.nccoast.org/resources">North&nbsp;Carolina Coastal&nbsp;Federation resources&nbsp;→</a>
+<a href="https://www.dncr.nc.gov/atlantic-conservation-coalition">Atlantic Conservation Coalition&nbsp;→</a>
 </div>
 </div>
 </section>
@@ -452,7 +542,7 @@ html.map-full{overflow:hidden}
 
 <footer class="ftr">
 <div class="wrap ftr-in">
-<div class="ftr-note">Data owned by the North Carolina Coastal Federation. Analysis by Natrx for the Atlantic Conservation Coalition Climate Pollution Reduction Grant.</div>
+<div class="ftr-note">Data owned by the North&nbsp;Carolina Coastal Federation. Analysis&nbsp;by&nbsp;Natrx for the Atlantic Conservation Coalition Climate Pollution Reduction&nbsp;Grant.</div>
 <img src="/images/nccf-data/natrx-white.svg" alt="Natrx" class="ftr-logo" width="2417" height="704">
 </div>
 </footer>
@@ -501,7 +591,7 @@ html.map-full{overflow:hidden}
 
 /* Nav: under 900px the row scrolls sideways. A link reached by keyboard is brought fully into
    the row, with room for its focus frame, which reaches 8px past the link. The .nav-keys class
-   gives the row that room, and is only styled under 900px. */
+   gives the row that room, and .nav-more fades its right edge. Both are only styled under 900px. */
 (function(){
   var nav=document.querySelector('.nav');
   if(!nav)return;
@@ -511,8 +601,14 @@ html.map-full{overflow:hidden}
     if(l.left-room<n.left){nav.scrollLeft-=n.left-l.left+room;}
     else if(l.right+room>n.right){nav.scrollLeft+=l.right-n.right+room;}
   }
+  /* .nav-more marks a row with links still out of view to the right. */
+  function cue(){nav.classList.toggle('nav-more',nav.scrollLeft+nav.clientWidth<nav.scrollWidth-2);}
+  nav.addEventListener('scroll',cue,{passive:true});
+  window.addEventListener('resize',cue);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(cue);
+  cue();
   nav.addEventListener('focusout',function(e){
-    if(!e.relatedTarget||!nav.contains(e.relatedTarget))nav.classList.remove('nav-keys');
+    if(!e.relatedTarget||!nav.contains(e.relatedTarget)){nav.classList.remove('nav-keys');cue();}
   });
   nav.addEventListener('focusin',function(e){
     var link=e.target,keyboard=true;
@@ -581,8 +677,8 @@ html.map-full{overflow:hidden}
     if(open&&(e.key==='Escape'||e.key==='Esc')){e.preventDefault();toggle();}
   },true);
 
-  /* The map lands at the very top of the window, so the sticky header can sit over the controls.
-     A control reached by keyboard is brought out from under it, ring included, by the smallest scroll that does it.
+  /* When the page is scrolled so the sticky header sits over the controls, a control reached by keyboard
+     is brought out from under it, ring included, by the smallest scroll that does it.
      Mouse and touch focus, full screen, and controls already in view are left alone. */
   var header=document.querySelector('.hdr'),ctls=box.querySelector('.ctls'),ring=8;
   function uncover(el){

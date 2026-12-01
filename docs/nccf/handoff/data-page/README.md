@@ -1,16 +1,21 @@
-# NCCF data page: final design review screenshots
+# NCCF data page: design review screenshots
 
-Taken on 30 November 2026 from a local production build of `docs/nccf/reference/data-page.html` as committed with this folder (`next start`, opened at `/data?tenant=nccf`), beside the approved `reference.html` in the `_data-page-handoff` folder.
-All shots are full page, Chromium, viewport 800 tall, scale 1, with one recorded set of Google Fonts files replayed for both pages.
+Taken on 30 November 2026 from a local production build of `docs/nccf/reference/data-page.html` as committed with this folder, beside `reference.html` from the `_data-page-handoff` folder.
+All shots are full page, Chromium, viewport 800 tall, scale 1, at 375, 768, 1024, 1280 and 1920 wide. Google Fonts files were recorded once and replayed.
 
-- `build-375.png`, `build-768.png`, `build-1280.png`, `build-1920.png`: the build at each width.
-- `reference-375.png` to `reference-1920.png`: the approved reference at the same widths.
-- `side-by-side-375.png` to `side-by-side-1920.png`: reference on the left, build on the right, labelled.
-- `diff-375.png` to `diff-1920.png`: the build dimmed, with every pixel that differs from the reference in magenta.
+- `build-<width>.png`: the build. `reference-<width>.png`: the reference.
+- `side-by-side-<width>.png`: reference on the left, build on the right, labelled.
+- `diff-<width>.png`: the build dimmed, with every pixel that differs from the reference in magenta.
 
-Approved differences. Items 1, 2 and 4 are the only things the diffs show at these four widths:
-1. Downloads: the CSV row shows `9.8 MB` where the reference shows `[FILE SIZE]`, and the Report PDF button is a disabled "Coming soon" control.
-2. Under 900px, the heading "How to use this data" is rebalanced so "data" does not sit alone on the last line (seen at 375).
-3. The "final report" link in "How to use this data" is kept on one line, which moves a line break at some tablet widths. It does not show at these four widths.
-4. At 1280, the text inside the map's zoom-to-area select sits 1px lower than in the reference.
-5. Focus styles, the "Copied" state and the working full screen map do not show at rest.
+The build was first matched to the reference pixel for pixel. A design polish round then improved on it deliberately, so the diff images now show intended differences across most of the page. Page heights differ too.
+
+What differs from the reference, on purpose:
+- No orphaned words: wrapping controls and non-breaking spaces throughout.
+- Title block aligned to the top, with both logos on one row and the credit beneath.
+- Stats three across from 720px. Body line lengths capped.
+- Field table stacked up to 1100px, with names and descriptions on one baseline.
+- Two-column download rows on tablets. A true italic in the citation. Hover states.
+- Fact labels at 11.5px. A fade on the phone nav while more links wait to the right.
+- Nav jumps land 48px under the header. The map lands under the header with its controls visible.
+- Map controls form one block on phones. The legend keeps its natural width.
+- From earlier rounds: the CSV size reads `9.8 MB`, the report PDF button is a disabled "Coming soon", and the "final report" link stays on one line.

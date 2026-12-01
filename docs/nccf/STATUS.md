@@ -1806,13 +1806,35 @@ Vercel preview. Not merged. The story page was not touched.
   saves them, but a file URL opened directly can display in the browser.
 - Bracketed placeholders are waiting on NCCF: the licence, two contacts, the EPA acknowledgement
   and the report PDF size.
-- Three handoff images carry embedded content credentials.
+- The three handoff images `coast-points.svg`, `natrx-white.svg` and `acc-logo.png` under
+  `public/images/nccf-data/` carry embedded content credentials, as delivered in the handoff folder.
 - The source data has a site named `hyde_country_airport` (probably county) and 20,112 rows with
   empty `epr_ft_per_year` and `nsm_ft`.
 - The last Production deployment is in Error and the live build is weeks old, so a merge ships
   everything since.
 - Stale comments about the old `/data` exclusion remain in `src/app/projects/nccf/route.ts:22`,
   `docs/SESSION_HANDOFF.md` and `docs/nccf/DESIGN-DIRECTION.md`.
+
+### The design polish round
+
+- **Why it happened.** The owner looked at the preview and saw orphaned words and other design
+  deficiencies. Earlier reviews had judged the build against the reference and treated the
+  reference's own flaws as acceptable.
+- **What changed.** Wrapping controls and non-breaking spaces throughout, so no word sits alone on a
+  last line. The title block aligns to the top, with both logos on one row and the credit beneath.
+  Stats run three across from 720px. Body line lengths are capped. The field table stacks up to
+  1100px and sets names and descriptions on one baseline. Download rows have a two-column layout on
+  tablets. The citation uses a true italic, and fallback font faces are sized to the web fonts.
+  Hover states, fact labels at 11.5px and a fade on the phone nav were added. Nav jumps land 48px
+  under the header. The map lands under the header with its controls visible, its controls form one
+  block on phones, and the legend keeps its natural width from 401px.
+- **The build now departs from the reference on purpose.** The diff images in
+  `docs/nccf/handoff/data-page/` show intended differences, listed in the README there.
+- **The lesson.** A design review must judge the page itself across the whole width range, with an
+  orphan scan of every text block. Comparing with a reference is not enough.
+- **Watch for.** Wrapping relies on `text-wrap` balance and pretty, with non-breaking spaces as the
+  fallback. Everything was tested in Chromium only, so Safari, Firefox and a real iPhone still need
+  a pass. Fallback font metrics were measured on macOS only.
 
 ### Next step
 
