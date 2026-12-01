@@ -1760,3 +1760,61 @@ Everything on the session 11 list stands. **Nothing opened in this session is st
 closed on Dylan’s instruction that copy supplied by the client stands on the client’s authority.
 `CLAIMS.md` carries it as CONFIRMED (client-supplied) with the provenance recorded. The DNCR
 question closed on the same instruction, with the funding paragraph released unchanged.
+
+---
+
+## Session 13, 2026-11-30: the public data page
+
+A second NCCF page, separate from the story. Built on branch `nccf-data-page` and stopped at a
+Vercel preview. Not merged. The story page was not touched.
+
+### What was done
+
+- **The page.** A public data page for the nccf tenant at `/data`.
+  `src/app/projects/nccf/data/route.ts` serves `docs/nccf/reference/data-page.html` unchanged, the
+  same way the story route serves its file. The page is noindex (header and meta tag) and linked
+  from nowhere.
+- **The downloads.** Three files at `/data/files/`, from `public/data/files/`: the GeoPackage, the
+  zipped GeoJSON, and a CSV generated from the GeoPackage with nine columns and 77,138 rows. The
+  report PDF row holds a disabled "Coming soon" button.
+- **The map.** A static placeholder inside `#map-root`, with a working full screen toggle. The
+  basemap, view and area controls are inert.
+- **The one shared platform change.** The middleware matcher token `data` became `data/`. The bare
+  path `/data` now reaches the tenant rewrite, and files inside `/data/` stay static. Side effects
+  found in testing: on the gated demo tenant the bare `/data` now redirects to login where it used
+  to 404, and on the apex host it now redirects where it used to 404. The story page and BOP were
+  verified byte for byte unchanged against a build of main.
+- **Review screenshots.** `docs/nccf/handoff/data-page/` holds the build beside the approved
+  reference at 375, 768, 1280 and 1920, with a README listing the approved differences.
+
+### What went wrong, and how it was solved
+
+- The page was first built at another address, because the matcher excluded anything starting with
+  `data`. It moved to `/data` once the matcher change was approved.
+- Google Fonts sometimes serves a second set of font files with different metrics, which wrecks
+  screenshot diffs. Record one set and replay it for both pages.
+- Playwright's `locator.click()` hangs on `aria-disabled` controls. Use coordinates or `force`.
+- A native select's text can sit 1px differently after it is laid out again at a fractional y. The
+  page now settles the area select once on load.
+
+### Watch for
+
+- **The dataset is already public.** The repo is public, so the files were public as soon as the
+  branch was pushed, while the licence line is still a placeholder.
+- The data files are not noindex in production. Only the page is.
+- Vercel serves the files with `content-disposition: inline`. The page's `download` attribute still
+  saves them, but a file URL opened directly can display in the browser.
+- Bracketed placeholders are waiting on NCCF: the licence, two contacts, the EPA acknowledgement
+  and the report PDF size.
+- Three handoff images carry embedded content credentials.
+- The source data has a site named `hyde_country_airport` (probably county) and 20,112 rows with
+  empty `epr_ft_per_year` and `nsm_ft`.
+- The last Production deployment is in Error and the live build is weeks old, so a merge ships
+  everything since.
+- Stale comments about the old `/data` exclusion remain in `src/app/projects/nccf/route.ts:22`,
+  `docs/SESSION_HANDOFF.md` and `docs/nccf/DESIGN-DIRECTION.md`.
+
+### Next step
+
+Step 3, the live map, which replaces the contents of `#map-root` only. Then NCCF's placeholders.
+Then merge.
