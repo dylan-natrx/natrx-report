@@ -21,13 +21,13 @@ Numbers that cannot be sourced do not get published, however good they sound.
 
 | Claim | Value | Status | Notes |
 |---|---|---|---|
-| Transects analyzed | 93,004 | CONFIRMED | Figure 1. The public webmap carries 93,418 points across 39 layers; the ~400 difference is filtering. |
-| Median shoreline change | -0.72 ft/yr | CONFIRMED | Erosion |
-| Transects retreating faster than 1 ft/yr | 40.7% | CONFIRMED | |
-| Transects retreating faster than 2 ft/yr | 23.5% | CONFIRMED | |
-| Transects retreating faster than 5 ft/yr | 8.3% | CONFIRMED | |
-| 5th-percentile transect | -6.77 ft/yr | CONFIRMED | |
-| **The worst tenth of the eroding shoreline accounts for 45.81% of all land lost** | **45.81%** | **CONFIRMED and published 2026-09-20, replacing 43.44%.** Method of record below. Regenerate with `node scripts/nccf-concentration.mjs`. | **Publish 43.44.** Matches `nccf-figdata.json`, which is the computation of record. 43.5 is the rounded internal figure and 43 was a display rounding in draft 2; both are superseded for publication. | Notes: the strongest number in the dataset and the one Nick endorses for the headline. Computed from the individual shoreline-change transect points, all ~76k eroding points equally weighted. **Not from the hexagon layer.** Robustness: filtering to points with regression r² ≥ 0.5, the top decile still accounts for ~39%. It holds. **Published wording, 2026-10-12: both places this claim appears on the page now qualify it to the study area. See "The 2026-10-08 round" at the end of this file.** |
+| Transects analyzed | 77,138 | CONFIRMED 2026-12-01 | Final dataset `nc_sca_1m_2012-2022_marsh_edge.gpkg`, ponds removed. The page says "about 77,000". Was 93,004 (Figure 1; the public webmap carried 93,418 points across 39 layers, interior marsh ponds included). See "Figures updated to the final dataset, 2026-12-01" at the end of this file. |
+| Median shoreline change | -0.67 ft/yr (8.0 inches) | CONFIRMED 2026-12-01 | Erosion. Final dataset, 77,138 points. Was -0.72 ft/yr on the old pull. |
+| Transects retreating faster than 1 ft/yr | 37.5% | CONFIRMED 2026-12-01 | Final dataset: 28,898 of 77,138. Was 40.7% on the old pull. |
+| Transects retreating faster than 2 ft/yr | 23.5% | CONFIRMED on the old pull only | Not on the page. Computed on the superseded 93,418-point pull and not recomputed on the final dataset. |
+| Transects retreating faster than 5 ft/yr | 8.3% | CONFIRMED on the old pull only | Not on the page. Same caveat as the row above. |
+| 5th-percentile transect | -6.77 ft/yr | CONFIRMED on the old pull only | Not on the page. Same caveat as the row above. |
+| **The worst tenth of the eroding shoreline accounts for 44% of all land lost** | **44%** | **Published 2026-12-01, replacing 45.81%.** Basis: the analyst's brief, citing his final report on the final dataset (77,138 points, ponds removed). History: 45.81% was CONFIRMED and published 2026-09-20, replacing 43.44%, on the old pull. See "Figures updated to the final dataset, 2026-12-01" at the end of this file. The old method of record is below. Regenerate with `node scripts/nccf-concentration.mjs`. | **Publish 43.44.** Matches `nccf-figdata.json`, which is the computation of record. 43.5 is the rounded internal figure and 43 was a display rounding in draft 2; both are superseded for publication. | Notes: the strongest number in the dataset and the one Nick endorses for the headline. Computed from the individual shoreline-change transect points, all ~76k eroding points equally weighted. **Not from the hexagon layer.** Robustness: filtering to points with regression r² ≥ 0.5, the top decile still accounts for ~39%. It holds. **Published wording, 2026-10-12: both places this claim appears on the page now qualify it to the study area. See "The 2026-10-08 round" at the end of this file.** |
 | Study period | 2012–2022 | CONFIRMED | |
 | Resolution | 1 meter | CONFIRMED | |
 | Temporal data points | 5 (2012, 2014, 2016, 2019, 2022) | CONFIRMED | Nick 07-22. Intended lower bound ~2010, in practice 2012. |
@@ -87,7 +87,7 @@ For publication, still obtain a dated artifact (notebook, commit, or message) so
 | Analysis | Footprint | Resolution | Status | Notes |
 |---|---|---|---|---|
 | Change analysis (wide screen) | ~4,000 sq mi | area-based | **PENDING confirm** | Nick 07-22: "I wouldn't be surprised" it was 4,000, but "I'd have to check." The public "4,000 square mile study" figure refers to this one. |
-| Shoreline change analysis (granular) | ~800 sq mi / **~2,500 mi of shoreline** | 1 meter | **CONFIRMED 2,500, CTO written confirmation 2026-09-20. Closed 2026-09-22.** Exterior marsh only, ponds removed: the original 2,900 included ponds, the interior marsh water bodies, and Nick removed them. This is shoreline length. The published transect widths sum to about 1,550 mi, which measures transect footprint, so the two numbers are not expected to match. Page statistics describe the published dataset of 93,418 points. See "2,500 miles of shoreline, confirmed 2026-09-20" below. | Nick, 2026-09-20, in writing: 2,500 miles, exterior marsh only. Superseded: "~2,900 miles of shoreline including internal water features." |
+| Shoreline change analysis (granular) | ~800 sq mi / **~2,500 mi of shoreline** | 1 meter | **CONFIRMED 2,500, CTO written confirmation 2026-09-20. Closed 2026-09-22.** Exterior marsh only, ponds removed: the original 2,900 included ponds, the interior marsh water bodies, and Nick removed them. This is shoreline length. The published transect widths sum to about 1,550 mi, which measures transect footprint, so the two numbers are not expected to match. Page statistics described the published dataset of 93,418 points until 2026-12-01; they now describe the final dataset of 77,138 points, ponds removed. See "2,500 miles of shoreline, confirmed 2026-09-20" below. | Nick, 2026-09-20, in writing: 2,500 miles, exterior marsh only. Superseded: "~2,900 miles of shoreline including internal water features." |
 
 | North Carolina's total estuarine shoreline | **more than 12,000 miles** | **CONFIRMED, sourced 2026-08-28** | NC DEQ, Division of Coastal Management, Estuarine Shoreline Mapping Project: "the first ever continuous digital map of more than 12,000 miles of estuarine shoreline in North Carolina." **This is the state total. The 2,500 miles is what this project measured, roughly a fifth of it.** (Was "2,900 ... roughly a quarter" until 2026-09-20; the ratio moved with the figure.) State both figures rather than publishing a computed percentage: the two counts come from different methods. Resolves the PENDING on the one-pager's 12,000 figure. |
 | Shoreline geometry | ~2,500 mi of shoreline inside ~800 sq mi | CONFIRMED (derived from two confirmed figures; mileage corrected 2026-09-20, the 800 sq mi was not revisited) | The measure of how convoluted this coast is, and the reason the granular pass is expensive. Publishable only in service of the two-pass logic. |
@@ -148,7 +148,7 @@ Avoid the word "cheap" in copy. It undersells the work.
 | Data eases permitting and reduces cost | CONFIRMED | Jacob: "the regulators and permit reviewers, we definitely want to see as much data as possible, so it definitely helps move everything along more efficiently." |
 | Prior method required more upfront field verification | CONFIRMED | Jacob: "you would have to go out and do a lot more upfront pre-site verification and looking at rates... Now we have the shorelines prioritized, so that's step one done." |
 | Permit submission targeted within ~6 months, construction within ~2 years | CONFIRMED as intent | Jacob 08-17. Frame as his stated timeline, not a commitment. |
-| Datasets and tool public on the Federation site by fall 2026, via ArcGIS Online | CONFIRMED as intent | Jacob: "It'll certainly all be publicly available by this fall at some point." No date. The page cannot promise one. |
+| Datasets and tool public on the Federation site by fall 2026, via ArcGIS Online | CONFIRMED as intent | Jacob: "It'll certainly all be publicly available by this fall at some point." No date. The page cannot promise one. **2026-12-01: the page now reads "this winter", changed on Dylan's instruction. Was "this fall". No new statement from the Federation is on file here.** |
 | No site moved up or down once the data landed | CONFIRMED | Jacob, asked directly: "Not really." **The page cannot claim the data surprised the experts.** |
 
 ---
@@ -190,7 +190,7 @@ supersedes the news-article sourcing on the grant.**
 | NCCF's share | ~$30M | **CONFIRMED, client-sourced** | |
 | **What the $30M funds** | **eight large-scale coastal restoration projects** | **CONFIRMED, new** | Jacob: NCCF leads "the coastal habitat enhancement initiative in North Carolina implementing eight large scale coastal restoration projects." Concrete and cleared. |
 | Scope of those projects | salt marsh, seagrass beds, and marsh migration corridors | CONFIRMED | Broader than our page's "600 acres of marsh." The 600-acre target stands; do not imply marsh is the only habitat. |
-| Publication timing | mapping tool **hoped for November** | CONFIRMED as intent | Jacob: "hope to have it ready by November." **Frame as hope, never as a date.** The page's "this fall" survives. |
+| Publication timing | mapping tool **hoped for November** | CONFIRMED as intent | Jacob: "hope to have it ready by November." **Frame as hope, never as a date.** The page's "this fall" survived until 2026-12-01, when it became "this winter". |
 | Dataset licensing | **none** | CONFIRMED | "There shouldn't be any licensing terms." |
 | RCCP | **North Carolina Resilient Coastal Communities Program** | CONFIRMED | Our interview notes render it "RCPP," which is wrong. Not on the page. |
 
@@ -267,7 +267,7 @@ Every claim found live in `reference/vanishing-edge-draft2.html` that had no ent
 | "A single project runs well into six figures..." | Beat 3 | **CUT 2026-08-28, applied** | Unsourced. No construction cost exists anywhere in this register. Dylan's call: the beat carries its weight from the physical reality of marine construction, not from a figure we would have to defend. Sentence struck rather than sourced. |
 | "North Carolina has about 2,900 miles of shoreline..." | Interactive, note 0 | **FIXED 2026-08-28** | Was a factual error: 2,900 is the measured footprint, not the state total. Now states both, the state's 12,000+ and this project's 2,900. (Note 0 no longer carries a project figure; the project figure elsewhere on the page is 2,500 since 2026-09-20.) |
 | "Nothing like it had been done here before" | Beat 2, coast band figcaption | **CLEARED** | Not in this register but sanctioned by `EDITORIAL.md`: "The page can say plainly that no comparable dataset existed. Nick, who built it, cannot point to one. Stating that is reporting." Entered here so it stops being relitigated. |
-| "about 93,000" measurement spots | Beat 4, interactive note 3 | CONFIRMED | Rounds 93,004. The page carries no exact transect figure and 93,418 appears nowhere in the build. |
+| "about 77,000" measurement spots | Beat 4, Beat 5, interactive note 3 | CONFIRMED 2026-12-01 | Rounds 77,138, the final dataset. The page carries no exact transect figure. Was "about 93,000", rounding 93,004. |
 | "several million dollars" for the traditional approach | Beat 5 | CONFIRMED | Correctly softens the PENDING $3.5–5M. Keep the hedge. |
 | "less than four percent" of the variance | Beat 5 | CONFIRMED | Matches r² = 0.038. Satisfies the overclaim rule. |
 
@@ -312,7 +312,11 @@ The one-pager is written largely in future tense ("is mapping," "will have") und
   neighbouring transects), so the footprint runs short of the shoreline it samples.
 - **The two numbers are not expected to match.** They measure different things, and the gap between
   them is not evidence of an error in either.
-- **Page statistics describe the published dataset of 93,418 points.** Every figure on the page is
+- **Corrected 2026-12-01: the page's statistics no longer describe the 93,418-point dataset.** The
+  analyst delivered the final dataset with interior marsh ponds removed, 77,138 points, and wrote
+  that the older files are superseded. The figures changed on the page that day are listed in
+  "Figures updated to the final dataset, 2026-12-01" at the end of this file. The rest of this
+  bullet is the 2026-09-22 record: every figure on the page was
   computed over those points as published. The CTO will not be consulted again on whether pond
   transects are among them, so that question is closed by decision rather than answered. The
   analysis below of why it cannot be answered from the data stands as the record of that.
@@ -360,7 +364,8 @@ line geometry from the ArcGIS source, whose direction would classify every ring.
 
 **One sentence to watch.** Beat 4 now reads "Natrx set about 93,000 fixed points along those 2,500
 miles." If any of those points sit on ponds, that sentence puts pond transects on exterior-only
-shoreline. Unchanged pending the above.
+shoreline. Unchanged pending the above. **Closed 2026-12-01:** the final dataset has the ponds
+removed and the sentence now reads "about 77,000 fixed points".
 
 ---
 
@@ -412,6 +417,10 @@ for his definition, or state what the transects cover is an editorial call.
 ---
 
 ## The concentration figure: 45.81% replaces 43.44%, decided 2026-09-20
+
+**Superseded on the page 2026-12-01.** The page now publishes 44%, from the analyst's final report
+on the final dataset. Everything in this section describes the old 93,418-point pull and stays as
+history. See "Figures updated to the final dataset, 2026-12-01" at the end of this file.
 
 Regenerate with `node scripts/nccf-concentration.mjs`. Committed so this is never derived from
 scratch a third time.
@@ -547,6 +556,9 @@ allocation, not the counties. Carteret has 490 surveyed miles against Dare's 220
 
 ## The interactive's top band, computed 2026-09-02
 
+**Old pull.** The table and claims in this section were computed on the 93,418-point pull and
+have not been redrawn or recomputed. See "Open with the analyst" at the end of this file.
+
 Derived in this repo from the 39 layers. Rate thresholds are the ones already published in
 this register (1, 2, 5 ft/yr); the 10 ft/yr cut is new and exists to separate the extreme
 from the merely fast, because "over 5" otherwise holds everything from 5 to 46.
@@ -600,3 +612,53 @@ describe different things.
 |---|---|---|
 | Bulkheads and riprap increase erosion nearby, require costly repairs, and provide no ecological benefit | **CONFIRMED (client-supplied)** | The Federation's own wording, supplied in the 2026-10-08 review round and published on Beat 3 2026-10-12. **The client is the source.** Unblocked 2026-10-12 on Dylan's instruction: copy that came from NCCF stands on NCCF's authority, and no citation chase is needed. Recorded here so the provenance is on file if it is ever challenged. Three assertions in one sentence: nearby erosion (flanking), repair cost, ecological value. |
 | EPA disclaimer, assistance agreement 3D25824 | **REQUIRED, NON-EDITABLE** | Supplied by the client, 2026-10-12. Legally mandated boilerplate for the award. Runs verbatim in the footer as a single text node. **Do not reword, re-break, abbreviate, split, or paraphrase it, and do not let a copy pass "tighten" it.** Full text in the footer's `.fdisc` block in `vanishing-edge-draft2.html`. Note that it names the **North Carolina Department of Natural and Cultural Resources** as the recipient, which the page's funding paragraph does not mention. See the open question dated 2026-10-12. |
+
+---
+
+## Figures updated to the final dataset, 2026-12-01
+
+The analyst delivered the final dataset, `nc_sca_1m_2012-2022_marsh_edge.gpkg` (table `erosion`),
+with interior marsh ponds removed: 77,138 points, 63,414 of them eroding. He wrote that the older
+files are superseded. The page's statistics had been computed on the older pull of 93,418 points,
+which included the ponds. Seven pieces of text changed on the page on 2026-12-01, approved by
+Dylan. No design, layout or drawn data changed.
+
+Recomputed in this session directly from the GeoPackage, read-only.
+
+| Claim on the page | New value | Basis | Date | Was |
+|---|---|---|---|---|
+| The headline call-out, Beat 5 | **44%** | The analyst's brief, citing his final report on the final dataset: "44% of all land lost comes from the fastest-eroding 10% of shoreline." Checked here: ranking the 63,414 eroding points by rate, the top tenth by count carry 44.38% of the summed rate. | 2026-12-01 | 45.81% (published 2026-09-20, old pull, length weighted) |
+| "Measured across 63,414 eroding points", the call-out's caption | **63,414** | Final dataset: points with `land_change_ft_per_year` below zero, of 77,138. | 2026-12-01 | 76,052 |
+| "about 77,000" points, in three places: Beat 4 "Natrx set about 77,000 fixed points", Beat 5 "Half of those 77,000 spots", interactive note 3 | **about 77,000** | Final dataset: 77,138 points, ponds removed. | 2026-12-01 | about 93,000 (rounding 93,004) |
+| "pulling back faster than eight inches per year", Beat 5 | **eight inches** | Final dataset: the median rate over all 77,138 points is -0.669 ft/yr, which is 8.0 inches. 50.1% of points are retreating faster than 8 inches a year. | 2026-12-01 | eight and a half inches (median -0.72 ft/yr) |
+| "More than a third are losing more than a foot.", Beat 5 | **more than a third** | Final dataset: 28,898 of 77,138 points, 37.5%, retreat faster than 1 ft/yr. | 2026-12-01 | "Four in ten" (40.7%) |
+| Bar chart label, "A typical eroding spot on this coast" | **0.9 ft** | Final dataset: the median erosion rate over the 63,414 eroding points is 0.89 ft/yr. | 2026-12-01 | 0.7 ft (the all-points median, 0.72) |
+| "go public on the Federation's website this winter", Beat 7 | **this winter** | Dylan's instruction, 2026-12-01. Not a data figure. Still an intent, with no date promised. | 2026-12-01 | this fall |
+
+**Two things to know about the rows above.**
+
+- **The 44% and the old method of record are different methods.** The section "The concentration
+  figure" above set a length-weighted method of record for the old pull. On the final dataset that
+  method returns 46.29% (7,410 points covering a tenth of the 1,096 miles of eroding transect
+  width). The equal-weight method returns 44.38%, which matches the analyst's 44%. The page
+  publishes the analyst's figure. "Nearly half" holds under both.
+- **The typical-spot bar was relabelled, not redrawn.** Only the printed figure changed, by
+  instruction. The bar's drawn length is still the one set for 0.7 ft. At this scale the
+  difference is about a third of one percent of the chart's width.
+
+**The peak is unchanged.** The worst point in the final dataset is -45.91 ft/yr at Navy Shell, so
+"45.9 ft" on the chart and "about 46 feet" in the prose stand.
+
+### Open with the analyst
+
+Three statements on the page were deliberately left unchanged on 2026-12-01. Each needs the
+analyst before it moves.
+
+- **"About 17 miles of shore are losing more than 10 feet a year"** (the interactive's legend).
+  Not reproducible from the final data, where 1,099 points, 1.4%, retreat faster than 10 ft/yr.
+  The figure is a property of the interactive's own drawn lines on the old pull, and those were
+  not redrawn.
+- **"Hyde County is close behind"** (Beat 5). With the ponds removed Hyde is no longer clearly
+  second. The county table above was computed on the old pull.
+- **"less than four percent"** of the variance (Beat 4). Computed on the old data. The
+  correlation was not rerun on the final dataset.

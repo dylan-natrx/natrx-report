@@ -774,7 +774,7 @@ footer{margin-bottom:0}
     <p class="rv d2">Measuring 2,500 miles of shoreline across ten years of photographs, finely enough to catch a marsh edge moving two feet in a year, is not work a person can do with a magnifier and a light table. There is simply too much of it. And the field check that would normally back it up is not available either, because much of this coast cannot be reached on foot.</p>
     <p class="rv d3">Natrx built its analysis system, <button type='button' class='glosslink' data-term='natrx-assess'><em>Natrx Assess</em></button>, for exactly this. A model reads every image and decides, pixel by pixel, what is land and what is water. The rates of retreat come from the same shoreline change methods coastal scientists have used for decades, and a person overrules the model wherever the imagery is ambiguous.</p>
     <p class="rv d4">The project ran in two passes, and the reason is that the coast is not a simple line. It’s a maze of creeks, bays and marsh islands. Measuring all of that precisely is slow and expensive, so the first pass was wide and quick, and the second was run only where more precision warranted the additional cost. The first pass looked at every pixel in an image and decided one thing about it: marsh, or not marsh. Do that for one year, do it again for a later one, subtract one from the other, and what is left is everywhere the marsh went away. It covered everything fast. It did not tell you how fast any one place is moving.</p>
-    <p class="rv ">The second was narrow and exact. Natrx set about 93,000 fixed points along those 2,500 miles, each one on land with a line running from it out to the water’s edge. In five sets of aerial photographs spanning 2012 to 2022, the models traced that line to the edge of the marsh grass. Measure the same line five times across a decade and the shoreline’s movement at that spot becomes a rate, in feet per year.</p>
+    <p class="rv ">The second was narrow and exact. Natrx set about 77,000 fixed points along those 2,500 miles, each one on land with a line running from it out to the water’s edge. In five sets of aerial photographs spanning 2012 to 2022, the models traced that line to the edge of the marsh grass. Measure the same line five times across a decade and the shoreline’s movement at that spot becomes a rate, in feet per year.</p>
     <p class="rv ">The wide pass narrowed the coast to the stretches worth a closer look. Which of those
       got measured in detail was settled with the Federation, working closely with its partners.</p>
   </div>
@@ -845,22 +845,22 @@ footer{margin-bottom:0}
   <div class="sheet"><div class="col">
     <div class="mono kick rv">The finding</div>
     <h2 class="rv d1">The loss is not spread evenly</h2>
-    <p class="rv d2">Half of those 93,000 spots are pulling back faster than eight and a half inches per year. Four in ten are losing more than a foot.</p>
+    <p class="rv d2">Half of those 77,000 spots are pulling back faster than eight inches per year. More than a third are losing more than a foot.</p>
     <p class="rv d3">Rank every eroding spot from fastest to slowest, and the worst tenth of them accounts for this.</p>
   </div>
     <div class="sg rv">
-      <div class="sgnum">45.81<small>%</small></div>
+      <div class="sgnum">44<small>%</small></div>
       <div class="sgover">
         <p>Nearly half of all the land lost came from one tenth of the eroding shoreline.</p>
       </div>
     </div>
-    <div class="cap mono">Measured across 76,052 eroding points, 2012 to 2022.</div>
+    <div class="cap mono">Measured across 63,414 eroding points, 2012 to 2022.</div>
     <div class="col" style="margin-top:8vh">
     <p class="rv ">At the worst single spot measured, the marsh edge pulled back about 46 feet in one year. Dare County, on the sound side of the Outer Banks, is eroding fastest. Hyde County, on the mainland to the southwest, is close behind.</p>
   </div>
     <div class="scale rv">
  <div class="srow"><div class="slab mono">A typical eroding<br>spot on this coast</div>
-  <div class="bar" style="--w:1.29%"><svg class="barsvg" aria-hidden="true"><defs><pattern id="hsbar" width="7.5" height="7.5" patternUnits="userSpaceOnUse" patternTransform="rotate(14.0362)"><circle cx="3.75" cy="3.75" r="2.85" fill="#fff"/></pattern><mask id="mskbar"><rect width="100%" height="100%" fill="url(#hsbar)"/></mask></defs><g filter="url(#tbDot)"><rect class="bfill" y="0" height="100%" mask="url(#mskbar)"/></g></svg><div class="num">0.7 ft</div></div></div>
+  <div class="bar" style="--w:1.29%"><svg class="barsvg" aria-hidden="true"><defs><pattern id="hsbar" width="7.5" height="7.5" patternUnits="userSpaceOnUse" patternTransform="rotate(14.0362)"><circle cx="3.75" cy="3.75" r="2.85" fill="#fff"/></pattern><mask id="mskbar"><rect width="100%" height="100%" fill="url(#hsbar)"/></mask></defs><g filter="url(#tbDot)"><rect class="bfill" y="0" height="100%" mask="url(#mskbar)"/></g></svg><div class="num">0.9 ft</div></div></div>
  <div class="srow hot"><div class="slab mono">The worst spot<br>measured</div>
   <div class="bar" style="--w:82%"><svg class="barsvg" aria-hidden="true"><g filter="url(#tbDot)"><rect class="bfill" y="0" height="100%" mask="url(#mskbar)"/></g></svg><div class="num">45.9 ft</div></div></div>
 </div>
@@ -907,7 +907,7 @@ footer{margin-bottom:0}
       <blockquote>None of this happens in a vacuum. There are a lot of smart and dedicated people working on salt marshes all along this coast, and our goal is to build on what they’re doing.</blockquote>
       <div class="attr mono">Jacob Boyd</div>
     </div>
-    <p class="rv ">The datasets and the mapping tools go public on the Federation’s website this fall. Anyone will be able to look up their own stretch of shoreline.</p>
+    <p class="rv ">The datasets and the mapping tools go public on the Federation’s website this winter. Anyone will be able to look up their own stretch of shoreline.</p>
     <div class="closing rv">
       <blockquote>Now we have the shorelines prioritized. That’s <em>step one done</em> for a lot of the
         project areas. My team is excited to move these projects forward.</blockquote>
@@ -1152,7 +1152,7 @@ secs.forEach(s=>spy.observe(s));
   const NOTES=[
    'The coastline, before analysis. More than 12,000 miles of it, much of which cannot be reached on foot.',
    'Pictures of the same marsh in two different years show where it turned into open water, only. It doesn\u2019t say how fast the shore is moving, only where a closer look is worthwhile.',
-   'Aerial photographs from between 2012 and 2022 analyzed at one meter resolution produced about 93,000 measured points along the same coast, roughly one every hundred feet. A lot of it is barely moving. The orange is where the shore is retreating fastest.'];
+   'Aerial photographs from between 2012 and 2022 analyzed at one meter resolution produced about 77,000 measured points along the same coast, roughly one every hundred feet. A lot of it is barely moving. The orange is where the shore is retreating fastest.'];
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const svg=$('ncSvg'), FULL=[152,20,848,533], MID=[382.0,120.0,566.0,356.0];
   const NARROW=matchMedia('(max-width:900px)');
