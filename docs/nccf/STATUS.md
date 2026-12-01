@@ -1854,15 +1854,21 @@ Vercel preview. Not merged. The story page was not touched.
   call for the owner.
 - **A third, small round.** A third independent critique found the page close and left five small
   items, now built: title buttons full width on narrow phones, the "How to use" rules aligned
-  across columns, the field table stacked up to 1287px, a small arrow cue beside the phone nav when
-  links are hidden, and map controls and legend on the content column's edges at every width.
+  across columns, the field table stacked up to 1287px, and map controls and legend on the content
+  column's edges at every width. The fifth, a small arrow cue beside the phone nav when links are
+  hidden, was added here and then removed in the fourth round.
 - **Function review of the second round.** It passed 22 of 22 and noted that stat numerals could
   break mid-number under enlarged text spacing. Numerals now never break, and a small script steps
   their size down only when a reader's text spacing makes one wider than its column.
-- **Watch for, third round.** Full-page screenshots resize the window and so change the map's
-  height, which makes before and after captures around the map unreliable unless the viewport is
-  fixed. A test agent ended the session by killing a parent process, so stop servers only by the
-  PID recorded at launch.
+- **Watch for, third round.** The map's height follows the window, so captures taken at a
+  different window height than the one being compared will show a different map height. Fix the
+  viewport before comparing. A test agent ended the session by killing a parent process, so stop
+  servers only by the PID recorded at launch.
+- **A fourth, very small round.** A fourth independent critique found the page clean apart from
+  four small items, now built. The nav arrow cue added in the third round was removed because it
+  read as fussy. The field table was simplified to three states, with no two-column layout on
+  desktop. The title intro's rag was fixed between 1168 and 1327px. The citation box spans its
+  column on tablets.
 
 ### Next step
 

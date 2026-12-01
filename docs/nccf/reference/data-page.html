@@ -99,6 +99,8 @@ main a,main button,main select{scroll-margin-top:calc(var(--header-h) + 12px);sc
 .title{padding-top:clamp(48px,6vw,88px);align-items:start}
 .h1{font-family:var(--display);font-weight:700;font-size:var(--h1);line-height:.84;letter-spacing:-.028em;margin:18px 0 0}
 .h1 span{display:inline-block;color:var(--em)}
+/* On wide screens the intro wraps as running text, which fills its lines better there than even lines do. */
+@media (min-width:1168px){.title .lede{text-wrap:pretty}}
 /* Beside the heading, the intro starts level with the capitals of the heading's first line. */
 @media (min-width:901px){.title>div:last-child{padding-top:calc(25.8px + var(--h1) * .237)}}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px;container-type:inline-size}
@@ -245,13 +247,14 @@ html.map-full{overflow:hidden}
 .about-note{margin:18px 0 0;max-width:30em;color:rgba(18,29,84,.82)}
 .about-meta{margin-top:32px}
 .ftab-scroll{overflow-x:auto}
-.ftab{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.35}
+.ftab{width:100%;border-collapse:collapse;font-size:16px;line-height:1.35}
 .ftab caption{text-align:left;padding-bottom:22px}
 .ftab tr{border-top:1px solid var(--ink-22)}
 .ftab tr:first-child{border-top:2px solid var(--ink)}
 .ftab tr:last-child{border-bottom:1px solid var(--ink-22)}
-.ftab th{text-align:left;vertical-align:baseline;padding:11px 20px 11px 0;font:500 12.5px/1.3 var(--mono);white-space:nowrap}
-.ftab td{vertical-align:baseline;padding:11px 0;max-width:30em}
+/* Each field name sits above its description. */
+.ftab th{display:block;text-align:left;padding:11px 0 0;font:500 12.5px/1.3 var(--mono);word-break:break-word}
+.ftab td{display:block;padding:4px 0 11px;max-width:30em}
 
 /* How to use this data */
 .use-panel{background:var(--ink);color:var(--paper);padding:clamp(28px,4vw,56px)}
@@ -311,16 +314,11 @@ html.map-full{overflow:hidden}
 .ftr-note{font-size:14px;line-height:1.45;max-width:36em}
 .ftr-logo{height:30px;width:auto;opacity:.9}
 
-/* The field table stacks each name above its description where its column is narrow: on phones, and
-   beside the text on small desktops. On tablets it has the full width and keeps two columns. */
-@media (max-width:599px),(min-width:901px) and (max-width:1287px){
-  .ftab th,.ftab td{display:block;padding-right:0}
-  .ftab th{padding-bottom:0;white-space:normal;word-break:break-word}
-  .ftab td{padding-top:4px;font-size:16px}
-}
+/* On tablets the field table has the full page width, so names sit beside descriptions on one baseline. */
 @media (min-width:600px) and (max-width:900px){
-  .ftab th{padding-right:28px}
-  .ftab td{font-size:16px;max-width:28em}
+  .ftab th,.ftab td{display:table-cell;vertical-align:baseline}
+  .ftab th{padding:11px 28px 11px 0;white-space:nowrap;word-break:normal}
+  .ftab td{padding:11px 0;max-width:28em}
 }
 /* Stats keep three columns down to 720px, then stack. While the columns are narrow the middle one gives
    width to the outer two, so each label sets in two lines. */
@@ -352,6 +350,7 @@ html.map-full{overflow:hidden}
 @media (max-width:339px){:root{--h1:42px}}
 @media (max-width:900px){
   :root{--header-h:104px}
+  .cite-box{max-width:none}
   .two{grid-template-columns:minmax(0,1fr);gap:40px}
   .h2{font-size:40px}
   /* The nav scrolls sideways inside itself here, so the tap target height comes from the nav's own bottom margin. */
@@ -374,10 +373,6 @@ html.map-full{overflow:hidden}
   .nav.nav-less{--end-l:transparent}
   .nav.nav-more:not(.nav-keys),.nav.nav-less:not(.nav-keys){-webkit-mask-image:linear-gradient(to right,var(--end-l,#000),#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),var(--end-r,#000));mask-image:linear-gradient(to right,var(--end-l,#000),#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),var(--end-r,#000))}
   .hdr-in{position:relative}
-  /* Where links are out of view and no cut-off link shows it, a small arrow in the page margin does. The script sets .cue-r and .cue-l. */
-  .hdr.cue-r::after,.hdr.cue-l::before{content:"";position:absolute;top:78px;width:6px;height:6px;border:solid var(--ink-70);border-width:1.5px 1.5px 0 0;pointer-events:none}
-  .hdr.cue-r::after{right:calc(clamp(20px,5vw,80px) / 2 - 5px);transform:rotate(45deg)}
-  .hdr.cue-l::before{left:calc(clamp(20px,5vw,80px) / 2 - 5px);transform:rotate(-135deg)}
   .hdr-in::after{content:"";position:absolute;top:58px;left:clamp(20px,5vw,80px);right:clamp(20px,5vw,80px);height:1px;background:var(--ink-22);pointer-events:none}
   /* Focus frames in the header sit inside the rows here, clear of the rule between them. */
   .nav a:focus-visible::after{top:6px;bottom:6px;left:-8px;right:-6px}
@@ -631,7 +626,7 @@ html.map-full{overflow:hidden}
    the row, with room for its focus frame, which reaches 8px past the link. The .nav-keys class
    gives the row that room, and .nav-more and .nav-less fade its edges. All three are only styled under 900px. */
 (function(){
-  var nav=document.querySelector('.nav'),header=document.querySelector('.hdr');
+  var nav=document.querySelector('.nav');
   if(!nav)return;
   function reveal(link){
     var n=nav.getBoundingClientRect(),l=link.getBoundingClientRect(),room=12;
@@ -642,21 +637,13 @@ html.map-full{overflow:hidden}
   /* .nav-more marks a row with links out of view to the right, .nav-less one with links out of view to the left. */
   function cue(){
     var n=nav.getBoundingClientRect(),links=nav.querySelectorAll('a'),range=document.createRange(),
-        more=nav.scrollLeft+nav.clientWidth<nav.scrollWidth-2,less=nav.scrollLeft>2,
-        keys=nav.classList.contains('nav-keys'),left=44,right=44,cutLeft=false,cutRight=false,i,t;
-    nav.classList.toggle('nav-more',more);
-    nav.classList.toggle('nav-less',less);
+        left=44,right=44,i,t;
+    nav.classList.toggle('nav-more',nav.scrollLeft+nav.clientWidth<nav.scrollWidth-2);
+    nav.classList.toggle('nav-less',nav.scrollLeft>2);
     /* Each fade is at most 44px and ends before the text of the nearest link that is fully in view. */
     for(i=0;i<links.length;i++){
       range.selectNodeContents(links[i]);t=range.getBoundingClientRect();
       if(t.left>=n.left-.5&&t.right<=n.right+.5){left=Math.min(left,t.left-n.left);right=Math.min(right,n.right-t.right);}
-      /* A link counts as cut off at an edge when at least 6px of its text still shows there. */
-      if(t.left<n.left-.5&&t.right>n.left+6)cutLeft=true;
-      if(t.right>n.right+.5&&t.left<n.right-6)cutRight=true;
-    }
-    if(header){
-      header.classList.toggle('cue-r',more&&!cutRight&&!keys);
-      header.classList.toggle('cue-l',less&&!cutLeft&&!keys);
     }
     nav.style.setProperty('--fade-l',Math.max(0,Math.floor(left))+'px');
     nav.style.setProperty('--fade-r',Math.max(0,Math.floor(right))+'px');
@@ -673,7 +660,7 @@ html.map-full{overflow:hidden}
     if(!link||link.tagName!=='A')return;
     try{keyboard=link.matches(':focus-visible');}catch(err){}
     /* Room for the frame only while the keyboard is in the row. A tap or click leaves the row as it was. */
-    nav.classList.toggle('nav-keys',keyboard);cue();
+    nav.classList.toggle('nav-keys',keyboard);
     if(!keyboard)return;
     reveal(link);
     /* Once more after the browser's own scroll for focus has settled. */

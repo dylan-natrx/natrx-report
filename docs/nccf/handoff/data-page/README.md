@@ -15,11 +15,11 @@ What differs from the reference, on purpose:
 - Section headings scale between 40 and 52px.
 - Title block aligned to the top, with both logos on one row and the credit beneath. Title buttons full width on narrow phones.
 - Stats three across from 720px, with every label in two lines at every width. Body line lengths capped.
-- Field table in two columns on tablets and from 1288px, stacked on phones and between 901 and 1287px, with names and descriptions on one baseline.
+- Field table in two columns on tablets (600 to 900px), with names and descriptions on one baseline, and stacked on phones and from 901px up.
 - The "How to use" rules aligned across its two columns.
 - The four download row buttons are one size.
 - Two-column download rows on tablets. A true italic in the citation. Hover states.
-- Fact labels at 11.5px. The phone nav fades on both edges while more links wait beyond them, with a small arrow cue beside it when links are hidden.
+- Fact labels at 11.5px. The phone nav fades on both edges while more links wait beyond them.
 - Nav jumps land 48px under the header. The map lands under the header with its controls visible.
 - The map is as tall as the window minus the header, so the map and its legend fit under the header after the jump.
 - Map controls form one block on phones. The legend keeps its natural width. Both sit on the content column's edges at every width.
