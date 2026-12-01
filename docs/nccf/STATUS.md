@@ -1852,6 +1852,17 @@ Vercel preview. Not merged. The story page was not touched.
 - **Watch for, second round.** On phones with browser bars showing, the map's 600px minimum height
   can still cut the legend's bottom edge after the jump. Lowering the minimum on phones is an open
   call for the owner.
+- **A third, small round.** A third independent critique found the page close and left five small
+  items, now built: title buttons full width on narrow phones, the "How to use" rules aligned
+  across columns, the field table stacked up to 1287px, a small arrow cue beside the phone nav when
+  links are hidden, and map controls and legend on the content column's edges at every width.
+- **Function review of the second round.** It passed 22 of 22 and noted that stat numerals could
+  break mid-number under enlarged text spacing. Numerals now never break, and a small script steps
+  their size down only when a reader's text spacing makes one wider than its column.
+- **Watch for, third round.** Full-page screenshots resize the window and so change the map's
+  height, which makes before and after captures around the map unreliable unless the viewport is
+  fixed. A test agent ended the session by killing a parent process, so stop servers only by the
+  PID recorded at launch.
 
 ### Next step
 

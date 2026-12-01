@@ -51,7 +51,7 @@ a,.dl,.copy-btn{transition:color .15s ease,background-color .15s ease}
 /* Words kept together on one line. Where the line is too short to hold them they wrap inside the group, so nothing
    overflows. On the smallest phones the wider groups flow as plain text. */
 .nw{display:inline-block}
-@media (max-width:339px){.nw-wide{display:inline}}
+@media (max-width:336px){.nw-wide{display:inline}}
 /* Headings and short blocks break into even lines. Running text avoids a short last line. */
 .h1,.h2,.row-title,.stat-label,.contact-q,.facts>span,.funding-note,.title .lede{text-wrap:balance}
 p,.use-list li,.cite-box,.row-note,.ftr-note,.ftab td{text-wrap:pretty}
@@ -101,7 +101,9 @@ main a,main button,main select{scroll-margin-top:calc(var(--header-h) + 12px);sc
 .h1 span{display:inline-block;color:var(--em)}
 /* Beside the heading, the intro starts level with the capitals of the heading's first line. */
 @media (min-width:901px){.title>div:last-child{padding-top:calc(25.8px + var(--h1) * .237)}}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px;container-type:inline-size}
+/* When the column is too narrow for the two title buttons side by side, each takes the full width. */
+@container (max-width:326px){.cta .dl{flex:1 1 100%}}
 .dl{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:500;font-size:15px}
 .dl:hover{background:var(--em);color:var(--paper)}
 .dl-line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
@@ -115,7 +117,8 @@ main a,main button,main select{scroll-margin-top:calc(var(--header-h) + 12px);sc
 .stats-sec{padding-top:clamp(56px,7vw,104px);padding-bottom:clamp(56px,7vw,104px)}
 .stats{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:40px;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink-22)}
 .stats>div{padding:28px 0 40px}
-.num{font-family:var(--display);font-weight:800;font-size:clamp(84px,10.5vw,150px);line-height:.74;letter-spacing:-.045em}
+/* A numeral never breaks. The script near the end of the page steps its size down if it cannot fit its column. */
+.num{width:fit-content;font-family:var(--display);font-weight:800;font-size:clamp(84px,10.5vw,150px);line-height:.74;letter-spacing:-.045em;white-space:nowrap;overflow-wrap:normal}
 .num-loss{color:#C8431F}
 .stat-label{font-size:18px;line-height:1.3;margin-top:22px}
 .stats>div:nth-child(1) .stat-label{max-width:16em}
@@ -171,10 +174,9 @@ html.map-full{overflow:hidden}
 .pop-data dd{margin:0;font-weight:600}
 .pop-data .loss{color:#C8431F}
 /* The sample popup is hidden where it would meet the controls or leave the map: a map under 1080px wide,
-   under 600px tall, taller than it is wide, or much wider than it is tall. From 2064px wide it sits
-   clear of the Full screen button, so it stays until the map is nearly three times as wide as it is tall. */
+   under 600px tall, taller than it is wide, or more than 2.1 times as wide as it is tall. */
 #map-root{container-type:size}
-@container (max-width:1079px) or (max-height:599px) or (max-aspect-ratio:1/1) or ((min-aspect-ratio:21/10) and (max-width:2063px)) or (min-aspect-ratio:29/10){
+@container (max-width:1079px) or (max-height:599px) or (max-aspect-ratio:1/1) or (min-aspect-ratio:21/10){
   .pop{display:none}
 }
 /* The place labels are hidden on a map under 600px tall, where they would sit under the controls. */
@@ -182,10 +184,11 @@ html.map-full{overflow:hidden}
 /* Static map placeholder: end. One more placeholder rule, for the popup, follows the legend rules below. */
 
 /* Controls and legend. Siblings of #map-root, placed against the map box and painted above it.
-   --map-g is their inset from the map's sides. It equals the page gutter, so they share the left and right
-   edges of the page content up to 1333px wide, where the content column stops growing with the window.
+   --map-g is their inset from the map's sides. It follows the page content: the page gutter up to 1333px wide,
+   then the edges of the 1200px content column. In full screen there is no column, so it stays at the gutter.
    --map-gy is their inset from the map's top and bottom. */
-.mapbox{--map-g:clamp(20px,5vw,66.67px);--map-gy:clamp(20px,5vw,32px)}
+.mapbox{--map-g:max(clamp(20px,5vw,66.67px),calc(50% - 600px));--map-gy:clamp(20px,5vw,32px)}
+.mapbox.full{--map-g:clamp(20px,5vw,66.67px)}
 /* The strip that holds the controls lets touches and drags through to the map. Only the controls take them. */
 .ctls{position:absolute;left:var(--map-g);right:var(--map-g);top:var(--map-gy);display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;pointer-events:none}
 .ctls>*{pointer-events:auto}
@@ -214,7 +217,7 @@ html.map-full{overflow:hidden}
   .seg{flex:1 1 calc(60% - 8px);box-sizing:border-box}
   .seg+.seg{flex-basis:calc(40% - 6px)}
   .seg button{flex:1 1 0}
-  .area{flex:1000 1 185px;min-width:0;padding:0 30px 0 12px;background-position:right 10px center}
+  .area{flex:1000 1 189px;min-width:0;padding:0 30px 0 12px;background-position:right 10px center}
   .fs{flex:1 1 auto;margin-left:0;padding:0 12px;gap:8px}
 }
 .legend{position:absolute;left:var(--map-g);bottom:var(--map-gy);width:250px;background:rgba(11,18,56,.88);border:1px solid rgba(250,250,250,.3);padding:16px 18px}
@@ -256,6 +259,8 @@ html.map-full{overflow:hidden}
 .use-panel .h2{color:var(--paper)}
 .use-list{margin:32px 0 -16px;padding:0;list-style:none;font-size:17px;line-height:1.4;columns:2 280px;column-gap:56px}
 .use-list li{break-inside:avoid;padding:16px 0;border-top:1px solid rgba(250,250,250,.3)}
+/* From the width where the list has two columns it is a grid filled down each column, so the rules line up across. */
+@media (min-width:752px){.use-list{columns:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;grid-auto-flow:column;column-gap:56px}}
 /* The inline link keeps its two words on one line. An invisible layer 12px above and below the text takes the tap,
    so the target is at least 44px tall while the text stays where it is. The focus ring sits 2px off the text,
    clear of the words either side. */
@@ -308,7 +313,7 @@ html.map-full{overflow:hidden}
 
 /* The field table stacks each name above its description where its column is narrow: on phones, and
    beside the text on small desktops. On tablets it has the full width and keeps two columns. */
-@media (max-width:599px),(min-width:901px) and (max-width:1199px){
+@media (max-width:599px),(min-width:901px) and (max-width:1287px){
   .ftab th,.ftab td{display:block;padding-right:0}
   .ftab th{padding-bottom:0;white-space:normal;word-break:break-word}
   .ftab td{padding-top:4px;font-size:16px}
@@ -332,7 +337,7 @@ html.map-full{overflow:hidden}
   .stats>div{padding:22px 0}
 }
 /* Download rows on tablets: title across the top, then format and size beside the button. */
-@media (min-width:481px) and (max-width:1123px){
+@media (min-width:481px) and (max-width:1143px){
   .row{grid-template-columns:minmax(0,1fr) auto;gap:6px 20px}
   .row>:first-child{grid-column:1/-1;margin-bottom:8px}
   .row>.mono{grid-column:1}
@@ -343,9 +348,8 @@ html.map-full{overflow:hidden}
   .row{grid-template-columns:minmax(0,1fr);gap:10px}
   .row>.mono+.mono{margin-top:-6px}
 }
-/* The smallest phones: a slightly smaller page heading, and full-width title buttons. */
+/* The smallest phones: a slightly smaller page heading. */
 @media (max-width:339px){:root{--h1:42px}}
-@media (max-width:359px){.cta .dl{flex:1 1 100%}}
 @media (max-width:900px){
   :root{--header-h:104px}
   .two{grid-template-columns:minmax(0,1fr);gap:40px}
@@ -370,6 +374,10 @@ html.map-full{overflow:hidden}
   .nav.nav-less{--end-l:transparent}
   .nav.nav-more:not(.nav-keys),.nav.nav-less:not(.nav-keys){-webkit-mask-image:linear-gradient(to right,var(--end-l,#000),#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),var(--end-r,#000));mask-image:linear-gradient(to right,var(--end-l,#000),#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),var(--end-r,#000))}
   .hdr-in{position:relative}
+  /* Where links are out of view and no cut-off link shows it, a small arrow in the page margin does. The script sets .cue-r and .cue-l. */
+  .hdr.cue-r::after,.hdr.cue-l::before{content:"";position:absolute;top:78px;width:6px;height:6px;border:solid var(--ink-70);border-width:1.5px 1.5px 0 0;pointer-events:none}
+  .hdr.cue-r::after{right:calc(clamp(20px,5vw,80px) / 2 - 5px);transform:rotate(45deg)}
+  .hdr.cue-l::before{left:calc(clamp(20px,5vw,80px) / 2 - 5px);transform:rotate(-135deg)}
   .hdr-in::after{content:"";position:absolute;top:58px;left:clamp(20px,5vw,80px);right:clamp(20px,5vw,80px);height:1px;background:var(--ink-22);pointer-events:none}
   /* Focus frames in the header sit inside the rows here, clear of the rule between them. */
   .nav a:focus-visible::after{top:6px;bottom:6px;left:-8px;right:-6px}
@@ -623,7 +631,7 @@ html.map-full{overflow:hidden}
    the row, with room for its focus frame, which reaches 8px past the link. The .nav-keys class
    gives the row that room, and .nav-more and .nav-less fade its edges. All three are only styled under 900px. */
 (function(){
-  var nav=document.querySelector('.nav');
+  var nav=document.querySelector('.nav'),header=document.querySelector('.hdr');
   if(!nav)return;
   function reveal(link){
     var n=nav.getBoundingClientRect(),l=link.getBoundingClientRect(),room=12;
@@ -634,13 +642,21 @@ html.map-full{overflow:hidden}
   /* .nav-more marks a row with links out of view to the right, .nav-less one with links out of view to the left. */
   function cue(){
     var n=nav.getBoundingClientRect(),links=nav.querySelectorAll('a'),range=document.createRange(),
-        left=44,right=44,i,t;
-    nav.classList.toggle('nav-more',nav.scrollLeft+nav.clientWidth<nav.scrollWidth-2);
-    nav.classList.toggle('nav-less',nav.scrollLeft>2);
+        more=nav.scrollLeft+nav.clientWidth<nav.scrollWidth-2,less=nav.scrollLeft>2,
+        keys=nav.classList.contains('nav-keys'),left=44,right=44,cutLeft=false,cutRight=false,i,t;
+    nav.classList.toggle('nav-more',more);
+    nav.classList.toggle('nav-less',less);
     /* Each fade is at most 44px and ends before the text of the nearest link that is fully in view. */
     for(i=0;i<links.length;i++){
       range.selectNodeContents(links[i]);t=range.getBoundingClientRect();
       if(t.left>=n.left-.5&&t.right<=n.right+.5){left=Math.min(left,t.left-n.left);right=Math.min(right,n.right-t.right);}
+      /* A link counts as cut off at an edge when at least 6px of its text still shows there. */
+      if(t.left<n.left-.5&&t.right>n.left+6)cutLeft=true;
+      if(t.right>n.right+.5&&t.left<n.right-6)cutRight=true;
+    }
+    if(header){
+      header.classList.toggle('cue-r',more&&!cutRight&&!keys);
+      header.classList.toggle('cue-l',less&&!cutLeft&&!keys);
     }
     nav.style.setProperty('--fade-l',Math.max(0,Math.floor(left))+'px');
     nav.style.setProperty('--fade-r',Math.max(0,Math.floor(right))+'px');
@@ -657,12 +673,39 @@ html.map-full{overflow:hidden}
     if(!link||link.tagName!=='A')return;
     try{keyboard=link.matches(':focus-visible');}catch(err){}
     /* Room for the frame only while the keyboard is in the row. A tap or click leaves the row as it was. */
-    nav.classList.toggle('nav-keys',keyboard);
+    nav.classList.toggle('nav-keys',keyboard);cue();
     if(!keyboard)return;
     reveal(link);
     /* Once more after the browser's own scroll for focus has settled. */
     if(window.requestAnimationFrame)requestAnimationFrame(function(){if(document.activeElement===link)reveal(link);});
   });
+})();
+
+/* Stat numerals: if a reader's own text spacing makes one wider than its column, all three step down in
+   size together until it fits. At the page's own settings this changes nothing. */
+(function(){
+  var nums=document.querySelectorAll('.num'),busy=false,again=false,i;
+  if(!nums.length)return;
+  function fit(){
+    var ratio=1,i,width,room;
+    if(busy){again=true;return;}
+    busy=true;
+    for(i=0;i<nums.length;i++)nums[i].style.fontSize='';
+    for(i=0;i<nums.length;i++){
+      width=nums[i].getBoundingClientRect().width;room=nums[i].parentNode.clientWidth;
+      if(room>0&&width>room+.5)ratio=Math.min(ratio,room/width);
+    }
+    for(i=0;i<nums.length;i++){
+      if(ratio<1){nums[i].style.fontSize=Math.floor(parseFloat(getComputedStyle(nums[i]).fontSize)*ratio)+'px';}
+      else if(!nums[i].getAttribute('style')){nums[i].removeAttribute('style');}
+    }
+    /* Ignore the size changes this pass caused, then run once more if anything else asked meanwhile. */
+    requestAnimationFrame(function(){requestAnimationFrame(function(){busy=false;if(again){again=false;fit();}});});
+  }
+  window.addEventListener('resize',fit);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+  if(window.ResizeObserver){var watch=new ResizeObserver(fit);for(i=0;i<nums.length;i++)watch.observe(nums[i]);}
+  fit();
 })();
 
 /* Map: the Full screen button, keyboard focus under the sticky header, and the disabled area menu. */
