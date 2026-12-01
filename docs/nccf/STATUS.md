@@ -1891,10 +1891,10 @@ Same branch, `nccf-data-page`. Stopped at a Vercel preview again. Not merged.
 ### What step 3 built
 
 - **The live map.** A Mapbox GL map inside `#map-root`, in place of the static placeholder.
-- **Lazy start.** Nothing loads until a sixth of the map is on screen, or a map control, the "Map"
-  link or "Explore the map" is used. A Mapbox map load is billed when the map initialises, so a
+- **Lazy start.** Nothing loads until the visitor gives a sign near the map, or uses a map control,
+  the "Map" link or "Explore the map". A Mapbox map load is billed when the map initialises, so a
   visitor who never reaches the map costs nothing.
-- **Basemaps.** Satellite and Street.
+- **Basemaps.** Satellite and Street. Street is Mapbox's pale `light-v11` style.
 - **Points.** All 77,138 points in one layer, coloured by rate in the legend's five bins.
 - **Popup.** A click or tap opens the nearest point's area name, rate, net movement and trend
   consistency.
@@ -1906,30 +1906,61 @@ Same branch, `nccf-data-page`. Stopped at a Vercel preview again. Not merged.
 ### Files
 
 - `public/data/map/points.geojson`: all 77,138 points. Coordinates at 5 decimals. Properties are
-  `a` site id, `r` rate at 2 decimals, `q` R squared at 2 decimals, and `n` net movement at
-  1 decimal, absent where the source is null.
+  `a` site id, `b` colour bin from the unrounded source value, `r` rate rounded once to 1 decimal,
+  `q` R squared at 2 decimals, and `n` net movement at 1 decimal, absent where the source is null.
 - `public/data/map/areas.json`: the 39 areas, each with an id, a name and a bounding box.
 - `public/data/map/vendor/`: Mapbox GL JS 3.23.1, served from the site's own origin, with its
   licence.
 - `src/app/projects/nccf/data/route.ts`: replaces the token placeholder in the page from
-  `NEXT_PUBLIC_MAPBOX_TOKEN` at request time.
+  `NEXT_PUBLIC_MAPBOX_TOKEN`. It reads the variable at run time, by a form the bundler does not
+  inline, so a changed value takes effect without a rebuild. Proved with dummy values: a build made
+  with one value served the value set when the server started, and an empty attribute when the
+  variable was missing or did not start with `pk.`.
 
 ### Watch for
 
-- **Production appears to have no value for `NEXT_PUBLIC_MAPBOX_TOKEN`.** The page shows the
-  static fallback there until it is set.
+- **Production very likely does have a value for `NEXT_PUBLIC_MAPBOX_TOKEN`.** The live BOP bundle
+  carries a working token, so the map would go live in production on merge.
 - The token is public and currently unrestricted by URL.
 - Mapbox adds third-party requests to `api.mapbox.com` and `events.mapbox.com`, and writes three
   `mapbox.eventData` keys to localStorage.
-- Rounding rates to 2 decimals moves 290 points (0.38%) into the neighbouring colour bin. In
-  exchange, a point's colour always agrees with the number shown.
+- Each popup rate is rounded once from the source, and each colour comes from the unrounded source
+  value. So 2,797 points (3.6%) just past a legend boundary show the boundary figure itself. That
+  is expected.
 - Area names are the data's own slugs in title case and need the owner's review.
-- On a slow 4G phone the map takes about 12 seconds to go live, almost all of it the 0.9 MB points
-  file. A columnar file of about 0.43 MB would roughly halve that.
+- On a slow 4G phone the map takes about 12 seconds to go live, almost all of it the points file,
+  which is about 0.83 MB gzip and about 0.9 MB brotli. A columnar file of about 0.43 MB would
+  roughly halve that.
 - Everything was tested in Chromium with software WebGL only. Safari, Firefox, real phones and a
   real GPU still need a pass.
 - Headless tests need software WebGL flags, or the page correctly falls back to the static image.
+- Mapbox's library writes the token into its own "Improve this map" link in the live DOM. Test
+  scripts must redact it before logging the map's DOM, links or request addresses.
+- The Mapbox account behind the token is not a Natrx-named account. The owner needs to confirm
+  where map loads bill.
+- The map starts only on a sign from the visitor: a scroll, wheel, touch or key press near the map,
+  the pointer moving over it, focus, a map control or a link to the map. An idle load makes no
+  Mapbox request at any window size.
+- A start no longer fails on a single tile, glyph or sprite error. A start that has not finished
+  after 90 seconds is abandoned.
+
+### Review round 1
+
+Three independent reviews of the first live map preview: safety 14 of 18 with four narrow fails,
+design not signed with six must-fix items, function 19 of 22. The main findings, all fixed:
+
+- Double rounding in the popup. Figures are now rounded once from the source.
+- The opening view overstated loss through draw order. Points now draw in file order.
+- The map started unprompted on tall windows.
+- The attribution was collapsed on wide maps. It is now full above 640px and compact below.
+- The legend covered the data on phones. Under 760px it is now a button with five dots.
+- Tablet framing.
+- Points sat under roads on the street basemap, which is now a pale basemap with a soft underlay.
+- The library's default gesture hints. The hint is now a small chip.
+- One failed request abandoned the map.
+- There was no way back to the whole coast. There is now a "Show the whole coast" button, with
+  camera bounds and a minimum zoom.
 
 ### Next step
 
-Review of the live map on the preview, then the owner's calls, then merge.
+A second review round on the new preview, then the owner's calls, then merge.

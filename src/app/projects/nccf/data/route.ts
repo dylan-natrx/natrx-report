@@ -7,9 +7,13 @@ import { join } from 'path'
  * returned as written, with one substitution: the placeholder for the map
  * access token is replaced with the value of NEXT_PUBLIC_MAPBOX_TOKEN.
  *
- * The token is a public one and is read when the request is handled. If the
- * variable is missing or malformed the placeholder becomes an empty string,
- * and the page keeps its static map image.
+ * The token is a public one. It is read from the server's environment each
+ * time a request is handled. Next.js replaces a plain
+ * process.env.NEXT_PUBLIC_* reference with the value present at build time,
+ * so the variable's name is passed as a value, which the build leaves alone.
+ * If the variable is missing or malformed when the request arrives, the
+ * placeholder becomes an empty string and the page keeps its static map
+ * image.
  *
  * The middleware matcher excludes "data/" with its slash. Files inside
  * /data/ stay static and skip the middleware, and the bare path /data
@@ -34,16 +38,17 @@ const page = readFileSync(
 )
 
 const TOKEN_PLACEHOLDER = '%%MAPBOX_TOKEN%%'
+const TOKEN_VARIABLE = ['NEXT_PUBLIC', 'MAPBOX', 'TOKEN'].join('_')
 
-function mapToken(): string {
-  const value = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? ''
+function mapToken(env: NodeJS.ProcessEnv): string {
+  const value = env[TOKEN_VARIABLE] ?? ''
   return /^pk\.[A-Za-z0-9._-]+$/.test(value) ? value : ''
 }
 
 export const dynamic = 'force-dynamic'
 
 export function GET() {
-  return new Response(page.replace(TOKEN_PLACEHOLDER, mapToken()), {
+  return new Response(page.replace(TOKEN_PLACEHOLDER, mapToken(process.env)), {
     headers: {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store',

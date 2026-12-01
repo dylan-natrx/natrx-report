@@ -148,32 +148,54 @@ html.map-full{overflow:hidden}
 #map-root{position:absolute;inset:0;isolation:isolate}
 
 /* Static image. It shows until the live map has painted, and stays if the live map cannot start.
-   It sits on a stage twice as wide as the map is tall and never narrower than the box, centred top to bottom,
-   shifted to keep the coast in view. --sw is the stage width and --sl its left edge. */
+   It sits on a stage twice as wide as the map is tall, at most twice as wide as the map and never narrower
+   than it, centred top to bottom, shifted to keep the coast in view. --sw is the stage width and --sl its left edge. */
 #map-root{
-  --sw:max(100%,calc(var(--h) * 2));
+  --sw:max(100%,min(calc(var(--h) * 2),200%));
   --sl:clamp(calc(100% - var(--sw)),calc(50% - var(--sw) * .63),0px)}
+@media (max-width:599px){#map-root{--sl:clamp(calc(100% - var(--sw)),calc(50% - var(--sw) * .56),0px)}}
 .coast{position:absolute;top:50%;left:var(--sl);width:var(--sw);aspect-ratio:2/1;transform:translateY(-50%);object-fit:cover}
 
 /* Live map. It is drawn in its own element inside #map-root and fades in over the static image. */
 #map-live{position:absolute;inset:0;opacity:0;transition:opacity .3s ease}
 .mapbox.live #map-live{opacity:1}
 @media (prefers-reduced-motion:reduce){#map-live{transition:none}}
-/* The map library's logo and attribution keep their own look and sit on the map's insets. */
+/* The map library's logo keeps its own look. It and the attribution sit on the map's insets. */
 #map-root .mapboxgl-ctrl-bottom-left{left:var(--map-g);bottom:var(--map-gy)}
 #map-root .mapboxgl-ctrl-bottom-right{right:var(--map-g);bottom:var(--map-gy)}
 #map-root .mapboxgl-ctrl-bottom-left .mapboxgl-ctrl,#map-root .mapboxgl-ctrl-bottom-right .mapboxgl-ctrl{margin:0}
+/* Attribution in the look of the map's controls: full text on maps wider than 640px, the library's compact form below. */
+#map-root .mapboxgl-ctrl-attrib{min-height:24px;border-radius:0;background:#0B1238;box-shadow:inset 0 0 0 1px rgba(250,250,250,.3);color:var(--paper);font:400 12px/20px var(--sans);padding:2px 10px}
+#map-root .mapboxgl-ctrl-attrib a{color:var(--paper)}
+#map-root .mapboxgl-ctrl-attrib.mapboxgl-compact{padding:0 24px 0 0;min-width:0}
+#map-root .mapboxgl-ctrl-attrib-button{border-radius:0;background-color:transparent;filter:invert(1)}
+#map-root .mapboxgl-ctrl-attrib-button:focus{box-shadow:none}
+#map-root .mapboxgl-ctrl-attrib-button:focus-visible{outline:2px solid var(--paper);outline-offset:3px;box-shadow:0 0 0 7px #0B1238}
+/* In its compact form the opened attribution is a panel on a row of its own, above the logo's row and as wide as
+   the map's contents, so every credit can be read and the logo stays clear. The script moves the legend above it. */
+#map-root .mapboxgl-ctrl-attrib.mapboxgl-compact-show{padding:0 24px 0 0}
+#map-root .mapboxgl-ctrl-attrib a{white-space:nowrap}
+#map-root .mapboxgl-ctrl-attrib.mapboxgl-compact-show .mapboxgl-ctrl-attrib-inner{position:absolute;right:0;bottom:calc(100% + 10px);width:max-content;max-width:var(--attrib-w,240px);box-sizing:border-box;padding:4px 10px;background:#0B1238;box-shadow:inset 0 0 0 1px rgba(250,250,250,.3)}
+/* The library's gesture hints as a small chip in the middle of the visible map, with no scrim. The script sets --hint-y. */
+#map-root .mapboxgl-scroll-zoom-blocker,#map-root .mapboxgl-touch-pan-blocker{top:var(--hint-y,50%);left:50%;width:max-content;max-width:calc(100% - var(--map-g) * 2);height:auto;transform:translate(-50%,-50%);padding:13px 18px;background:#0B1238;border:1px solid rgba(250,250,250,.3);color:var(--paper);font-family:var(--sans)!important;font-size:13px!important;font-weight:500;line-height:1.3;text-align:center}
+@media (prefers-reduced-motion:reduce){#map-root .mapboxgl-scroll-zoom-blocker,#map-root .mapboxgl-touch-pan-blocker{transition:none!important}}
 /* Keyboard focus on the map itself: a ring drawn inside the map's edge, paper between two bands of navy. */
 #map-root .mapboxgl-canvas:focus-visible{outline:0;box-shadow:none}
 #map-root .mapboxgl-canvas-container:has(.mapboxgl-canvas:focus-visible)::after{content:"";position:absolute;inset:2px;pointer-events:none;box-shadow:inset 0 0 0 2px #0B1238,inset 0 0 0 4px var(--paper),inset 0 0 0 6px #0B1238}
 
+/* While the live map is loading: a thin line along the map's top edge, and the waiting controls dimmed. */
+.mapbox.starting::after{content:"";position:absolute;z-index:3;top:0;left:0;width:40%;height:2px;background:var(--paper);animation:map-loading 1.4s ease-in-out infinite}
+@keyframes map-loading{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.mapbox.starting::after{width:100%;animation:none;opacity:.6}}
+.mapbox.starting [aria-disabled="true"]{opacity:.55}
+
 /* Popup for a chosen point, and the ring that marks the point. The script places both. */
-.pop{position:absolute;left:0;top:0;width:248px;background:var(--paper);color:var(--ink);padding:16px 18px;overflow:auto}
-.pop[hidden],.pin[hidden],.zoom[hidden]{display:none}
+.pop{position:absolute;left:0;top:0;width:268px;background:var(--paper);color:var(--ink);padding:16px 18px;overflow:auto;box-shadow:0 0 0 1px rgba(11,18,56,.16),0 10px 28px rgba(11,18,56,.28)}
+.pop[hidden],.pin[hidden]{display:none}
 .pop-name{font-family:var(--display);font-weight:700;font-size:28px;line-height:1;margin:2px 24px 0 0}
-.pop-data{margin:12px 0 0;display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-size:14px}
+.pop-data{margin:12px 0 0;display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px}
 .pop-data dt{text-wrap:balance}
-.pop-data dd{margin:0;font-weight:600}
+.pop-data dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pop-data .loss{color:#C8431F}
 .pop-x{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .mapbox .pop-x:focus-visible{outline-color:var(--ink);outline-offset:-8px;box-shadow:none}
@@ -201,10 +223,16 @@ html.map-full{overflow:hidden}
 /* The icon points outward to open and inward to close. */
 .fs .ic-in,.fs[aria-pressed="true"] .ic-out{display:none}
 .fs[aria-pressed="true"] .ic-in{display:inline}
-/* Zoom buttons: a column at the map's right edge, under the other controls. Shown once the live map is ready. */
-.zoom{position:absolute;right:0;top:calc(100% + 12px);flex-direction:column}
+/* Zoom buttons: a column at the map's right edge, under the other controls. They fade in with the live map. */
+.zoom{position:absolute;right:0;top:calc(100% + 12px);flex-direction:column;opacity:0;visibility:hidden;transition:opacity .3s ease}
+.mapbox.live .zoom{opacity:1;visibility:visible}
 .zoom button{width:44px;padding:0;display:flex;align-items:center;justify-content:center}
 .zoom button+button{border-top:1px solid rgba(250,250,250,.3)}
+.zoom button:focus-visible{position:relative;z-index:1}
+.zoom button[aria-disabled="true"]{opacity:.45}
+@media (prefers-reduced-motion:reduce){.zoom{transition:none}}
+/* From 1024px the area menu has room for the longest name. */
+@media (min-width:1024px){.area{width:284px;min-width:284px}}
 /* Working controls lighten on hover, as Full screen does. */
 .seg button,.area{transition:background-color .15s ease}
 @media (hover:hover){.seg button:not([aria-disabled="true"]):not([aria-pressed="true"]):hover,.area:not([aria-disabled="true"]):hover{background-color:rgba(56,62,93,.85)}}
@@ -225,28 +253,44 @@ html.map-full{overflow:hidden}
   .area{flex:1000 1 189px;min-width:0;padding:0 30px 0 12px;background-position:right 10px center}
   .fs{flex:1 1 auto;margin-left:0;padding:0 12px;gap:8px}
 }
-.legend{position:absolute;left:var(--map-g);bottom:var(--map-gy);width:250px;background:rgba(11,18,56,.88);border:1px solid rgba(250,250,250,.3);padding:16px 18px}
+/* Legend. It sits above the row that holds the map library's logo. */
+.legend{position:absolute;left:var(--map-g);bottom:calc(var(--map-gy) + 34px);width:250px;background:rgba(11,18,56,.88);border:1px solid rgba(250,250,250,.3);padding:16px 18px}
 /* The title breaks into even lines where it does not fit one. */
-.legend>.mono{text-wrap:balance}
-.legend-rows{display:grid;grid-template-columns:14px 1fr;gap:7px 12px;align-items:center;margin-top:12px;font-size:14px}
+.legend-title,.legend-head>span:first-child{text-wrap:balance}
+.legend-rows{display:grid;gap:7px;margin:12px 0 0;padding:0;list-style:none;font-size:14px}
+.legend-rows li{display:grid;grid-template-columns:14px 1fr;gap:0 12px;align-items:center}
 .legend-rows .dot{width:12px;height:12px;border-radius:50%}
 .legend-note{font-size:12.5px;line-height:1.35;margin-top:12px;color:rgba(250,250,250,.7)}
 /* Each sentence of the note stays whole and wraps as one piece. */
 .legend-note span{display:inline-block}
+/* From 760px the title is plain text. Under 760px it is a button that opens and closes the rest of the legend,
+   and the closed legend is one row: the title and the five colours. */
+.legend-head{display:none}
+@media (max-width:759px){
+  .legend-title{display:none}
+  .legend-head{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;margin:-14px 0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+  .legend-dots{flex:none;display:flex;align-items:center;gap:4px}
+  .legend-dots i{width:12px;height:12px;border-radius:50%}
+  .legend-dots svg{margin-left:8px;transition:transform .15s ease}
+  .legend-head[aria-expanded="true"] .legend-dots i{display:none}
+  .legend-head[aria-expanded="true"] .legend-dots svg{transform:rotate(180deg)}
+  .legend.shut{width:auto;right:var(--map-g);max-width:420px;box-sizing:border-box;padding:13px 16px}
+  .legend.shut .legend-body{display:none}
+  .mapbox .legend-head:focus-visible{outline-offset:8px}
+  .mapbox .legend-head[aria-expanded="true"]:focus-visible{outline-offset:2px}
+  .legend-head~.legend-body .legend-rows{margin-top:22px}
+}
+@media (max-width:759px) and (prefers-reduced-motion:reduce){.legend-dots svg{transition:none}}
 /* On a narrow phone the legend spans the map. */
 @media (max-width:400px){.legend{right:var(--map-g);width:auto}}
-/* Over the live map the controls and legend are more solid, so place names behind them do not show through. */
-.mapbox.live .seg,.mapbox.live .area,.mapbox.live .fs,.mapbox.live .legend{background-color:rgba(11,18,56,.94)}
-@media (hover:hover){.mapbox.live .fs:hover,.mapbox.live .area:hover{background-color:rgba(56,62,93,.96)}}
-/* With the live map running, the legend moves up to sit above the map library's logo. */
-.legend{transition:transform .3s ease}
-.mapbox.live .legend{transform:translateY(-34px)}
-@media (prefers-reduced-motion:reduce){.legend{transition:none}}
+/* Over the live map the controls and legend are opaque, so nothing behind them shows through. */
+.mapbox.live .seg,.mapbox.live .area,.mapbox.live .fs,.mapbox.live .legend{background-color:#0B1238}
+@media (hover:hover){.mapbox.live .fs:hover,.mapbox.live .area:hover,.mapbox.live .seg button:not([aria-pressed="true"]):hover{background-color:#383E5D}}
 /* Under 760px an open popup takes the legend's place. */
 @media (max-width:759px){.mapbox.has-pop .legend{display:none}}
 /* Full screen in a short window, such as a phone on its side: the legend is hidden so the map stays usable.
-   The narrower cases are windows where the controls take more rows. The map box is never this short when closed. */
-@media (max-height:480px),(max-height:530px) and (max-width:420px),(max-height:600px) and (max-width:400px){
+   The map box is never this short when closed. */
+@media (max-height:480px){
   .mapbox.full .legend{display:none}
 }
 
@@ -458,7 +502,7 @@ html.map-full{overflow:hidden}
 </div>
 <!-- Ring and popup for a chosen point, filled and placed by the script. -->
 <div class="pin" id="map-pin" hidden></div>
-<div class="pop" id="map-pop" hidden><div id="map-pop-body"></div><button type="button" class="pop-x" id="map-pop-x" aria-label="Close"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l10 10M11 1L1 11"/></svg></button></div>
+<div class="pop" id="map-pop" role="group" hidden><div id="map-pop-body"></div><button type="button" class="pop-x" id="map-pop-x" aria-label="Close"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l10 10M11 1L1 11"/></svg></button></div>
 <span class="vh" id="map-status" role="status" aria-live="polite"></span>
 <!-- Controls marked aria-disabled take focus, are announced as unavailable and do nothing. The script enables them when the live map is ready. -->
 <div class="ctls">
@@ -466,18 +510,21 @@ html.map-full{overflow:hidden}
 <div class="seg" role="group" aria-label="View"><button type="button" aria-pressed="true" aria-disabled="true">2D</button><button type="button" aria-pressed="false" aria-disabled="true">3D</button></div>
 <select class="area" id="map-area" aria-label="Zoom to an analysis area" aria-disabled="true"><option>Zoom to an analysis area</option></select>
 <button type="button" class="ctl fs" id="fs" aria-pressed="false"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path class="ic-out" d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/><path class="ic-in" d="M1 5h4V1M9 1v4h4M13 9H9v4M5 13V9H1"/></svg><span id="fsl">Full screen</span></button>
-<div class="seg zoom" id="map-zoom" role="group" aria-label="Zoom" hidden><button type="button" aria-label="Zoom in"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 1v12M1 7h12"/></svg></button><button type="button" aria-label="Zoom out"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 7h12"/></svg></button></div>
+<div class="seg zoom" id="map-zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 1v12M1 7h12"/></svg></button><button type="button" aria-label="Zoom out"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 7h12"/></svg></button><button type="button" aria-label="Show the whole coast"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="2.5" width="12" height="9"/><circle cx="7" cy="7" r="1.6" fill="currentColor" stroke="none"/></svg></button></div>
 </div>
-<div class="legend">
-<div class="mono">Shoreline change, feet per year</div>
-<div class="legend-rows">
-<span class="dot" style="background:#F0452B"></span><span>Faster than -4</span>
-<span class="dot" style="background:#F58B4C"></span><span>-4 to -2</span>
-<span class="dot" style="background:#F3C98B"></span><span>-2 to -0.5</span>
-<span class="dot" style="background:#DAD7CC"></span><span>-0.5 to 0.5, near stable</span>
-<span class="dot" style="background:#62AEEA"></span><span>Above 0.5, gaining land</span>
-</div>
+<div class="legend" id="map-legend">
+<div class="mono legend-title">Shoreline change, feet per year</div>
+<button type="button" class="legend-head mono" id="map-legend-head" aria-expanded="true" aria-controls="map-legend-body"><span>Shoreline change, feet per year</span><span class="legend-dots" aria-hidden="true"><i style="background:#F0452B"></i><i style="background:#F58B4C"></i><i style="background:#F3C98B"></i><i style="background:#DAD7CC"></i><i style="background:#62AEEA"></i><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 6.5l5-5 5 5"/></svg></span></button>
+<div class="legend-body" id="map-legend-body">
+<ul class="legend-rows" role="list">
+<li><span class="dot" style="background:#F0452B"></span><span>Faster than -4</span></li>
+<li><span class="dot" style="background:#F58B4C"></span><span>-4 to -2</span></li>
+<li><span class="dot" style="background:#F3C98B"></span><span>-2 to -0.5</span></li>
+<li><span class="dot" style="background:#DAD7CC"></span><span>-0.5 to 0.5, near stable</span></li>
+<li><span class="dot" style="background:#62AEEA"></span><span>Above 0.5, gaining land</span></li>
+</ul>
 <div class="legend-note"><span>Negative means erosion.</span> <span>Click any point for its numbers.</span></div>
+</div>
 </div>
 </div>
 </section>
@@ -810,31 +857,55 @@ html.map-full{overflow:hidden}
     if(waiting()){area.selectedIndex=held;}else{held=area.selectedIndex;}
   });});
 
-  /* Live map. Nothing is loaded until the map is on screen or one of its controls or links is used.
-     If it cannot start, the static image and the disabled controls stay as they are. */
+  /* Legend on small screens: under 760px it starts closed, as one row, and its title opens and closes it. */
+  var legend=document.getElementById('map-legend'),legendHead=document.getElementById('map-legend-head');
+  if(!legend||!legendHead)return;
+  function setLegend(openIt){
+    legend.classList.toggle('shut',!openIt);
+    legendHead.setAttribute('aria-expanded',openIt?'true':'false');
+  }
+  setLegend(false);
+  legendHead.addEventListener('click',function(){
+    setLegend(legend.classList.contains('shut'));
+    if(refit)refit();
+  });
+
+  /* Live map. Nothing is loaded until the visitor scrolls or points to the map, or uses one of its controls
+     or links. If it cannot start, the static image and the disabled controls stay as they are. */
   var mapRoot=document.getElementById('map-root'),still=mapRoot&&mapRoot.querySelector('.coast'),
       pin=document.getElementById('map-pin'),pop=document.getElementById('map-pop'),
       popBody=document.getElementById('map-pop-body'),popX=document.getElementById('map-pop-x'),
       status=document.getElementById('map-status'),zoom=document.getElementById('map-zoom'),
-      legend=box.querySelector('.legend'),segs=box.querySelectorAll('.seg button');
-  if(!mapRoot||!still||!pin||!pop||!popBody||!popX||!status||!zoom||!legend||segs.length<6)return;
+      segs=box.querySelectorAll('.seg button'),refit=null;
+  if(!mapRoot||!still||!pin||!pop||!popBody||!popX||!status||!zoom||segs.length<7)return;
   var token=box.getAttribute('data-token')||'',
       VENDOR='/data/map/vendor/mapbox-gl-3.23.1',POINTS='/data/map/points.geojson',AREAS='/data/map/areas.json',
-      STYLES=['mapbox://styles/mapbox/satellite-streets-v12','mapbox://styles/mapbox/streets-v12'],
+      STYLES=['mapbox://styles/mapbox/satellite-streets-v12','mapbox://styles/mapbox/light-v11'],
       EXTENT=[[-77.57469,34.41757],[-75.59707,35.93975]],
-      map=null,liveEl=null,started=false,ready=false,failed=false,names={},extents={},
-      styleIndex=0,tilted=false,chosen=null,watcher=null,resizer=null;
+      /* The camera stays within this frame around the dataset, so the coast cannot be lost. */
+      LIMIT=[[-82.5,31.5],[-71.5,38.8]],PATIENCE=90000,
+      COLOURS=['#F0452B','#F58B4C','#F3C98B','#DAD7CC','#62AEEA'],
+      /* Where the static image sits on the earth: longitude at its left and right edges, and two rows of known latitude. */
+      IMAGE={west:-78.91787,east:-74.58302,rowA:43.9/700,latA:35.93975,rowB:645.6/700,latB:34.41757},
+      map=null,liveEl=null,pointsUrl=null,started=false,ready=false,failed=false,names={},extents={},
+      styleIndex=0,tilted=false,chosen=null,resizer=null,wanted=null,switching=false,kept={},patience=null,said=null,low=0;
 
-  function still_motion(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
+  function calm(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
+  function loading(on){
+    box.classList.toggle('starting',on);
+    status.textContent=on?'Loading the map':'';
+  }
   function giveUp(why){
     if(failed)return;
     failed=true;ready=false;
     /* Addresses are cut at the query string, so no access token reaches the console. */
     console.warn('Shoreline map: the live map did not start ('+String(why).replace(/\?\S*/g,'')+'). The static image stays in its place.');
-    hidePopup();
+    hidePopup();loading(false);
+    if(patience){clearTimeout(patience);patience=null;}
     if(resizer){resizer.disconnect();resizer=null;}
     if(map){try{map.remove();}catch(err){}map=null;}
     if(liveEl&&liveEl.parentNode){liveEl.parentNode.removeChild(liveEl);}liveEl=null;
+    if(pointsUrl){URL.revokeObjectURL(pointsUrl);pointsUrl=null;}
     box.classList.remove('live');
   }
   function loadScript(src){
@@ -854,80 +925,141 @@ html.map-full{overflow:hidden}
   function start(){
     if(started)return;
     started=true;
-    if(watcher){watcher.disconnect();watcher=null;}
+    stopWatching();
     if(!/^pk\.[A-Za-z0-9._-]+$/.test(token)){giveUp('no access token');return;}
-    if(!window.Promise||!window.fetch||!window.WebGLRenderingContext){giveUp('this browser cannot draw it');return;}
+    if(!window.Promise||!window.fetch||!window.URL||!window.WebGLRenderingContext){giveUp('this browser cannot draw it');return;}
+    loading(true);
+    /* A start that has not finished after a minute and a half is abandoned. The slowest start measured,
+       on a 60 KB/s connection, took 36 seconds. */
+    patience=setTimeout(function(){if(!ready)giveUp('it took too long');},PATIENCE);
     Promise.all([
       loadStyle(VENDOR+'.css'),loadScript(VENDOR+'.js'),
-      fetch(AREAS).then(function(r){if(!r.ok)throw new Error('the list of areas did not load');return r.json();})
+      fetch(AREAS).then(function(r){if(!r.ok)throw new Error('the list of areas did not load');return r.json();}),
+      /* The points are fetched once and kept. The map reads them from memory after every change of basemap. */
+      fetch(POINTS).then(function(r){if(!r.ok)throw new Error('the points did not load');return r.blob();})
     ]).then(function(got){
+      if(failed)return;
       if(!window.mapboxgl||!window.mapboxgl.supported()){throw new Error('WebGL is not available');}
       got[2].forEach(function(a){names[a.id]=a.name;extents[a.id]=[[a.bbox[0],a.bbox[1]],[a.bbox[2],a.bbox[3]]];});
+      pointsUrl=URL.createObjectURL(got[3]);
       build(got[2]);
     }).catch(function(err){giveUp(err&&err.message?err.message:'an error');});
   }
 
-  /* Room the controls, the legend and the logo take from each side of the map, so a fitted view stays clear of them. */
-  function clearRoom(){
+  /* Mercator height of a latitude, and back. */
+  function north(lat){return Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));}
+  function latitude(y){return (2*Math.atan(Math.exp(y))-Math.PI/2)*180/Math.PI;}
+  /* The view that puts the live map exactly where the static image is, so the swap does not move the coast. */
+  function imageView(){
+    var b=box.getBoundingClientRect(),s=still.getBoundingClientRect();
+    if(!s.width||!s.height)return null;
+    var fx=(b.left+b.width/2-s.left)/s.width,fy=(b.top+b.height/2-s.top)/s.height,
+        yA=north(IMAGE.latA),yB=north(IMAGE.latB),
+        y=yA+(fy-IMAGE.rowA)/(IMAGE.rowB-IMAGE.rowA)*(yB-yA);
+    return {center:[IMAGE.west+fx*(IMAGE.east-IMAGE.west),latitude(y)],
+            zoom:Math.log(s.width*360/((IMAGE.east-IMAGE.west)*512))/Math.LN2};
+  }
+
+  /* Room the controls, the legend, the logo and the attribution take from each side of the map, so a fitted
+     view stays clear of them. From 760px the legend can be cleared at the left or at the bottom, whichever
+     leaves the bounds larger. Under 760px the bottom is kept for the closed legend. */
+  function clearRoom(bounds){
     var b=box.getBoundingClientRect(),c=ctls.getBoundingClientRect(),
         g=ctls.firstElementChild.getBoundingClientRect().left-b.left,
         gy=parseFloat(getComputedStyle(ctls).top)||20,
-        z=zoom.hidden?null:zoom.getBoundingClientRect(),
-        l=legend.offsetParent?legend.getBoundingClientRect():null,
-        room={top:c.bottom-b.top+20,right:(z?b.right-z.left:g)+20,bottom:gy+50,left:g+20};
-    if(l){
-      if(l.width>b.width-g*2-60){room.bottom=b.bottom-l.top+16;}else{room.left=l.right-b.left+20;}
+        z=zoom.getBoundingClientRect(),l=legend.offsetParent?legend.getBoundingClientRect():null,
+        top=c.bottom-b.top+20,right=b.right-z.left+20,low=gy+50,
+        side={top:top,right:right,bottom:low,left:g+20},under={top:top,right:right,bottom:low,left:g+20},
+        shape,scale;
+    if(!l)return side;
+    under.bottom=b.bottom-l.top+16;
+    if(b.width<760){
+      if(!legend.classList.contains('shut')){under.bottom=gy+34+legendHead.offsetHeight+16;}
+      return under;
     }
-    /* On a small map the legend may leave too little room. The view then runs under it. */
-    if(b.height-room.top-room.bottom<160){room.bottom=gy+50;}
-    if(b.width-room.left-room.right<160){room.left=g+20;}
-    if(b.height-room.top-room.bottom<80){room.top=20;}
-    return room;
+    side.left=l.right-b.left+20;
+    shape=(bounds[1][0]-bounds[0][0])*Math.PI/180/Math.max(north(bounds[1][1])-north(bounds[0][1]),1e-9);
+    scale=function(r){
+      var w=b.width-r.left-r.right,h=b.height-r.top-r.bottom;
+      return w<=0||h<=0?0:Math.min(w/shape,h);
+    };
+    return scale(under)>scale(side)?under:side;
   }
-  function fit(bounds,now){
+  function fit(bounds,now,limit){
     if(!map)return;
-    map.fitBounds(bounds,{padding:clearRoom(),maxZoom:17,bearing:map.getBearing(),pitch:map.getPitch(),
-      duration:now||still_motion()?0:1400,essential:true});
+    map.fitBounds(bounds,{padding:clearRoom(bounds),maxZoom:limit||17,bearing:map.getBearing(),pitch:map.getPitch(),
+      duration:now||calm()?0:1400,essential:true});
   }
 
-  /* Points are coloured by rate with the legend's five colours. Faster erosion is drawn on top. */
+  /* Each basemap is quietened after it loads: no roads, shields or points of interest at the opening view,
+     and softer imagery, so the shoreline points lead. Layers a style does not have are skipped. */
+  function quieten(){
+    var layers=map.getStyle().layers,i,l;
+    function from(id,z){var x=map.getLayer(id);if(x)map.setLayerZoomRange(id,Math.max(z,x.minzoom||0),x.maxzoom||24);}
+    if(styleIndex===0){
+      for(i=0;i<layers.length;i++){l=layers[i];if(l.type==='line'&&/^(road|bridge|tunnel)/.test(l.id))from(l.id,11);}
+      if(map.getLayer('satellite')){map.setPaintProperty('satellite','raster-saturation',-0.35);map.setPaintProperty('satellite','raster-brightness-max',0.82);}
+    }
+    from('road-number-shield',12);from('poi-label',14);from('airport-label',13);
+    if(map.getLayer('transit-label'))map.setLayoutProperty('transit-label','visibility','none');
+  }
+  /* Points are coloured by their bin with the legend's five colours, and drawn in file order, which runs along
+     the shore. They sit above roads and below place names. */
   function addPoints(){
-    var layers=map.getStyle().layers,before,i;
-    for(i=0;i<layers.length;i++){if(layers[i].type==='symbol'){before=layers[i].id;break;}}
-    map.addSource('points',{type:'geojson',data:POINTS,attribution:''});
+    var layers=map.getStyle().layers,before,lastRoad=-1,i;
+    for(i=0;i<layers.length;i++){if(layers[i].type==='line'&&/^(road|bridge|tunnel|ferry|aeroway)/.test(layers[i].id))lastRoad=i;}
+    for(i=lastRoad+1;i<layers.length;i++){if(layers[i].type==='symbol'){before=layers[i].id;break;}}
+    quieten();
+    map.addSource('points',{type:'geojson',data:pointsUrl});
+    /* On the pale basemap the two palest colours would vanish into the land at small scales. A soft navy
+       underlay, a little wider than the points and drawn beneath all of them, gives the shoreline an edge
+       there without ringing each point. It fades out as the points gain their own outline. */
+    if(styleIndex===1){
+      map.addLayer({id:'points-under',type:'circle',source:'points',
+        paint:{'circle-color':'#0B1238',
+          'circle-radius':['interpolate',['linear'],['zoom'],6,1.9,9,2.6,12,3.9,13.5,5],
+          'circle-opacity':['interpolate',['linear'],['zoom'],6,0.3,11.5,0.3,13.5,0],
+          'circle-pitch-alignment':'map'}},before);
+    }
     map.addLayer({id:'points',type:'circle',source:'points',
-      layout:{'circle-sort-key':['step',['get','r'],4,-4,3,-2,2,-0.5,0,0.5000001,1]},
       paint:{
-        'circle-color':['step',['get','r'],'#F0452B',-4,'#F58B4C',-2,'#F3C98B',-0.5,'#DAD7CC',0.5000001,'#62AEEA'],
-        'circle-radius':['interpolate',['linear'],['zoom'],6,1.4,9,2,12,3.2,15,5.5,18,9],
+        'circle-color':['match',['get','b'],0,COLOURS[0],1,COLOURS[1],2,COLOURS[2],3,COLOURS[3],4,COLOURS[4],COLOURS[3]],
+        'circle-radius':['interpolate',['linear'],['zoom'],6,1.2,9,1.8,12,3,15,5.5,18,9],
         'circle-stroke-color':'#0B1238',
-        'circle-stroke-width':['interpolate',['linear'],['zoom'],10,0,13,0.75,16,1.25],
+        'circle-stroke-width':['interpolate',['linear'],['zoom'],11.5,0,13.5,0.75,16,1.25],
         'circle-pitch-alignment':'map'
       }},before);
     if(tilted)addRelief();
   }
   function addRelief(){
     if(!map.getSource('relief')){map.addSource('relief',{type:'raster-dem',url:'mapbox://mapbox.mapbox-terrain-dem-v1',tileSize:512,maxzoom:14});}
-    map.setTerrain({source:'relief',exaggeration:2});
-    map.setFog({});
+    map.setTerrain({source:'relief',exaggeration:1});
+    map.setFog({range:[1,12],color:'#1a2660','high-color':'#0B1238','space-color':'#0B1238','horizon-blend':0.08,'star-intensity':0});
   }
 
   function build(list){
+    var view=imageView()||{center:[(EXTENT[0][0]+EXTENT[1][0])/2,(EXTENT[0][1]+EXTENT[1][1])/2],zoom:7};
     liveEl=document.createElement('div');liveEl.id='map-live';mapRoot.appendChild(liveEl);
     window.mapboxgl.accessToken=token;
     try{
       map=new window.mapboxgl.Map({container:liveEl,style:STYLES[0],projection:'mercator',
-        bounds:EXTENT,fitBoundsOptions:{padding:clearRoom()},
+        center:view.center,zoom:view.zoom,
         attributionControl:false,logoPosition:'bottom-left',cooperativeGestures:!open,
+        maxBounds:LIMIT,minZoom:5.5,fadeDuration:calm()?0:300,
         dragRotate:false,touchPitch:false,pitchWithRotate:true,maxPitch:70,
         locale:{'Map.Title':still.getAttribute('alt')||'Map'}});
     }catch(err){giveUp('WebGL is not available');return;}
-    map.addControl(new window.mapboxgl.AttributionControl({compact:true}),'bottom-right');
+    /* The library decides the attribution's form: full text on maps wider than 640px, compact below. */
+    map.addControl(new window.mapboxgl.AttributionControl(),'bottom-right');
     map.touchZoomRotate.disableRotation();map.keyboard.disableRotation();
     map.on('style.load',addPoints);
+    /* Only what the map cannot run without stops it: the basemap's style, the access token, or the points.
+       A failed tile, font range or icon sheet is left to the library, which carries on without it. */
     map.on('error',function(e){
-      var msg=e&&e.error&&e.error.message?e.error.message:'a map error';
-      if(!ready||(e&&e.sourceId==='points')){giveUp(msg);}
+      var err=(e&&e.error)||{},msg=err.message||'a map error',url=String(err.url||''),
+          part=!!(e&&(e.tile||(e.sourceId&&e.sourceId!=='points')))||/\/fonts\/|\/sprite|\/v4\/|\/tiles\//.test(url)||/\/fonts\/|sprite/.test(msg),
+          fatal=(e&&e.sourceId==='points')||(!part&&(/\/styles\/v1\//.test(url+msg)||err.status===401||err.status===403));
+      if(fatal&&(!ready||e.sourceId==='points')){giveUp(msg);}
     });
     /* The first time the map is idle with the points in place, it takes over from the static image. */
     function firstPaint(){
@@ -936,32 +1068,109 @@ html.map-full{overflow:hidden}
       goLive(list);
     }
     map.once('idle',firstPaint);
+    /* The map takes keyboard focus as a whole, so it is brought out from under the sticky header first. */
+    map.getCanvas().addEventListener('focus',function(){
+      var keyboard=true,clear=function(){
+        if(open||!header||!map||document.activeElement!==map.getCanvas())return;
+        var hidden=header.getBoundingClientRect().bottom-box.getBoundingClientRect().top;
+        if(hidden>0)window.scrollBy(0,-Math.ceil(hidden));
+      };
+      try{keyboard=map.getCanvas().matches(':focus-visible');}catch(err){}
+      if(!keyboard||placing)return;
+      clear();
+      if(window.requestAnimationFrame)requestAnimationFrame(clear);
+    });
     map.on('click',pick);
     map.on('move',place);
+    map.on('moveend',function(){place();dropIfHidden();limits();});
+    map.on('zoom',limits);
+    /* When the visitor moves the map by hand, the area menu no longer describes the view. */
+    map.on('movestart',function(e){if(e.originalEvent)forgetArea();});
     map.on('mousemove','points',function(){map.getCanvas().style.cursor='pointer';});
     map.on('mouseleave','points',function(){map.getCanvas().style.cursor='';});
-    if(window.ResizeObserver){resizer=new ResizeObserver(function(){if(map){map.resize();place();}});resizer.observe(mapRoot);}
-    else{window.addEventListener('resize',function(){if(map){map.resize();place();}});}
+    if(window.ResizeObserver){resizer=new ResizeObserver(function(){if(map){map.resize();credits();place();hint();limits();}});resizer.observe(mapRoot);}
+    else{window.addEventListener('resize',function(){if(map){map.resize();credits();place();hint();limits();}});}
+    /* The compact attribution opens and closes by a class the library sets. */
+    if(window.MutationObserver){
+      var note=liveEl.querySelector('.mapboxgl-ctrl-attrib');
+      if(note){new MutationObserver(function(){credits();place();}).observe(note,{attributes:true,attributeFilter:['class']});}
+    }
+    window.addEventListener('scroll',hint,{passive:true});
   }
   function goLive(list){
-    ready=true;
+    ready=true;loading(false);
+    if(patience){clearTimeout(patience);patience=null;}
     list.forEach(function(a){var o=document.createElement('option');o.value=String(a.id);o.textContent=a.name;area.appendChild(o);});
     [segs[0],segs[1],segs[2],segs[3],area].forEach(function(el){el.removeAttribute('aria-disabled');});
-    zoom.hidden=false;
     /* The library's gesture hints are visual prompts. They are kept out of the reading order. */
     Array.prototype.forEach.call(liveEl.querySelectorAll('.mapboxgl-scroll-zoom-blocker,.mapboxgl-touch-pan-blocker'),function(el){el.setAttribute('aria-hidden','true');});
+    hint();credits();limits();
     box.classList.add('live');
-    /* The legend has moved up to clear the logo, so the first view is fitted once more, without animation. */
-    fit(EXTENT,true);
-    setTimeout(function(){if(ready&&still.parentNode){still.parentNode.removeChild(still);}},still_motion()?0:400);
+    /* The map starts where the image was. Once it has faded in, the image goes and the view eases to the whole dataset. */
+    var done=false,after=function(){
+      if(done||!ready)return;
+      done=true;
+      if(still.parentNode){still.parentNode.removeChild(still);}
+      if(!map.isMoving()&&area.selectedIndex===0&&!chosen){fit(EXTENT);}
+    };
+    if(calm()){after();}
+    else{
+      liveEl.addEventListener('transitionend',function(e){if(e.target===liveEl)after();});
+      setTimeout(after,1500);
+    }
+  }
+  refit=function(){if(ready&&area.selectedIndex===0&&!chosen){fit(EXTENT);}};
+
+  /* The gesture hint sits in the middle of the part of the map that is on screen and clear of the header and controls. */
+  function hint(){
+    if(!liveEl)return;
+    var b=box.getBoundingClientRect(),c=ctls.getBoundingClientRect(),
+        head=header&&!open?header.getBoundingClientRect().bottom:0,
+        top=Math.max(c.bottom+16,head+16,0),bottom=Math.min(b.bottom-90,window.innerHeight-16);
+    liveEl.style.setProperty('--hint-y',(bottom-top>60?(top+bottom)/2-b.top:b.height/2)+'px');
   }
 
-  /* Controls. Each one starts the map if it has not started, and acts once the map is ready. */
+  /* When the compact attribution is open, the legend and the popup card sit above its panel. */
+  function credits(){
+    if(!liveEl)return;
+    var b=box.getBoundingClientRect(),g=ctls.firstElementChild.getBoundingClientRect().left-b.left,
+        note=liveEl.querySelector('.mapboxgl-ctrl-attrib'),inner=note&&note.querySelector('.mapboxgl-ctrl-attrib-inner'),
+        shown=!!(note&&inner&&note.classList.contains('mapboxgl-compact')&&note.classList.contains('mapboxgl-compact-show'));
+    liveEl.style.setProperty('--attrib-w',Math.max(b.width-g*2,120)+'px');
+    low=shown?inner.offsetHeight+10:0;
+    if(low){legend.style.marginBottom=low+'px';}else{legend.style.marginBottom='';if(!legend.getAttribute('style'))legend.removeAttribute('style');}
+  }
+  /* The lowest zoom the frame around the dataset allows at this size, and the zoom buttons' state at each end. */
+  function floor(){
+    var b=box.getBoundingClientRect(),
+        wide=Math.log(b.width*360/((LIMIT[1][0]-LIMIT[0][0])*512))/Math.LN2,
+        tall=Math.log(b.height*2*Math.PI/((north(LIMIT[1][1])-north(LIMIT[0][1]))*512))/Math.LN2;
+    return Math.max(map.getMinZoom(),wide,tall);
+  }
+  function limits(){
+    if(!map)return;
+    var z=map.getZoom(),set=function(el,off){if(off){el.setAttribute('aria-disabled','true');}else{el.removeAttribute('aria-disabled');}};
+    set(segs[4],z>=map.getMaxZoom()-0.01);set(segs[5],z<=floor()+0.01);
+  }
+
+  /* Controls. Each one acts once the map is ready. */
   function press(a,b){a.setAttribute('aria-pressed','true');b.setAttribute('aria-pressed','false');}
   function setStyle(i){
     if(!ready||i===styleIndex)return;
-    styleIndex=i;press(segs[i],segs[1-i]);
-    map.setStyle(STYLES[i],{diff:false});
+    if(switching)return;
+    /* The other basemap's style is fetched first and kept. If it cannot be had, nothing changes: the map and
+       the pressed button stay as they were. */
+    var apply=function(style){
+      switching=false;
+      if(!ready)return;
+      kept[i]=style;styleIndex=i;press(segs[i],segs[1-i]);
+      map.setStyle(style,{diff:false});
+    };
+    if(kept[i]){apply(kept[i]);return;}
+    switching=true;
+    fetch(STYLES[i].replace('mapbox://styles/','https://api.mapbox.com/styles/v1/')+'?access_token='+token)
+      .then(function(r){if(!r.ok)throw new Error('no style');return r.json();})
+      .then(apply).catch(function(){switching=false;});
   }
   function setTilt(on){
     if(!ready||on===tilted)return;
@@ -969,19 +1178,20 @@ html.map-full{overflow:hidden}
     if(on){
       addRelief();
       map.dragRotate.enable();map.touchZoomRotate.enableRotation();map.touchPitch.enable();map.keyboard.enableRotation();
-      map.easeTo({pitch:58,duration:still_motion()?0:900,essential:true});
+      map.easeTo({pitch:58,duration:calm()?0:900,essential:true});
     }else{
       map.dragRotate.disable();map.touchZoomRotate.disableRotation();map.touchPitch.disable();map.keyboard.disableRotation();
-      map.easeTo({pitch:0,bearing:0,duration:still_motion()?0:900,essential:true});
+      map.easeTo({pitch:0,bearing:0,duration:calm()?0:900,essential:true});
       map.setTerrain(null);map.setFog(null);
     }
   }
+  function forgetArea(){if(area.selectedIndex!==0){area.selectedIndex=0;held=0;}}
   /* Quick presses add up: each one moves on from the zoom the last one asked for. */
-  var wanted=null;
   function step(by){
     if(!ready)return;
-    wanted=(wanted!==null&&map.isMoving()?wanted:map.getZoom())+by;
-    map.easeTo({zoom:wanted,duration:still_motion()?0:300,essential:true});
+    forgetArea();
+    wanted=Math.min(Math.max((wanted!==null&&map.isMoving()?wanted:map.getZoom())+by,floor()),map.getMaxZoom());
+    map.easeTo({zoom:wanted,duration:calm()?0:300,essential:true});
   }
   segs[0].addEventListener('click',function(){setStyle(0);});
   segs[1].addEventListener('click',function(){setStyle(1);});
@@ -989,17 +1199,18 @@ html.map-full{overflow:hidden}
   segs[3].addEventListener('click',function(){setTilt(true);});
   segs[4].addEventListener('click',function(){step(1);});
   segs[5].addEventListener('click',function(){step(-1);});
+  segs[6].addEventListener('click',function(){if(ready){forgetArea();fit(EXTENT);}});
   area.addEventListener('change',function(){
     if(!ready)return;
     var id=area.value;
-    fit(extents[id]||EXTENT);
+    if(extents[id]){fit(extents[id],false,15.5);}else{fit(EXTENT);}
   });
 
   /* Popup. A click or tap picks the nearest point within 14px. A click on empty map closes it. */
-  /* A number to a fixed count of decimals, halves rounded away from zero, with a plain hyphen for negatives. */
+  /* A number to a fixed count of decimals, as stored, with a plain hyphen for negatives and no negative zero. */
   function digits(v,places){
-    var scale=Math.pow(10,places),n=Math.floor(Math.round(Math.abs(v)*scale*100)/100+0.5);
-    return (v<0&&n>0?'-':'')+(n/scale).toFixed(places);
+    var text=Math.abs(v).toFixed(places);
+    return (v<0&&Number(text)!==0?'-':'')+text;
   }
   function row(dl,name,value,loss){
     var dt=document.createElement('dt'),dd=document.createElement('dd');
@@ -1009,26 +1220,31 @@ html.map-full{overflow:hidden}
   }
   function showPopup(f){
     var p=f.properties,head=document.createElement('div'),name=document.createElement('div'),dl=document.createElement('dl'),
-        rate=digits(p.r,1),said;
+        rate=digits(p.r,1),text;
     head.className='mono eyebrow';head.textContent='Analysis area';
-    name.className='pop-name';name.textContent=names[p.a]||'';
+    name.className='pop-name';name.id='map-pop-name';name.textContent=names[p.a]||'';
     dl.className='pop-data';
-    said=head.textContent+', '+name.textContent+'. ';
-    said+=row(dl,'Rate of change',rate+' ft/yr',rate.charAt(0)==='-');
-    if(typeof p.n==='number'){said+=row(dl,'Net movement, 2012 to 2022',digits(p.n,1)+' ft',false);}
-    said+=row(dl,'Trend consistency (R²)',digits(p.q,2),false);
+    text=head.textContent+', '+name.textContent+'. ';
+    text+=row(dl,'Rate of change',rate+' ft/yr',rate.charAt(0)==='-');
+    if(typeof p.n==='number'){text+=row(dl,'Net movement, 2012 to 2022',digits(p.n,1)+' ft',false);}
+    text+=row(dl,'Trend consistency (R²)',digits(p.q,2),false);
     popBody.textContent='';popBody.appendChild(head);popBody.appendChild(name);popBody.appendChild(dl);
     chosen=f.geometry.coordinates.slice(0,2);
+    pop.setAttribute('aria-labelledby','map-pop-name');
     pop.hidden=false;pin.hidden=false;box.classList.add('has-pop');
     pop.scrollTop=0;
-    status.textContent=said;
+    /* The popup is announced once, politely, and the announcement is then cleared so its text is not met twice. */
+    status.textContent=text;
+    if(said)clearTimeout(said);
+    said=setTimeout(function(){if(status.textContent===text)status.textContent='';said=null;},2000);
     place(true);
   }
   function hidePopup(){
     if(pop.hidden)return false;
     var inside=pop.contains(document.activeElement);
     pop.hidden=true;pin.hidden=true;chosen=null;status.textContent='';
-    pop.removeAttribute('style');pin.removeAttribute('style');
+    if(said){clearTimeout(said);said=null;}
+    pop.removeAttribute('style');pin.removeAttribute('style');pop.classList.remove('card');
     box.classList.remove('has-pop');
     if(inside&&map){map.getCanvas().focus({preventScroll:true});}
     return true;
@@ -1045,6 +1261,22 @@ html.map-full{overflow:hidden}
     if(best){showPopup(best);}else{hidePopup();}
   }
   function overlaps(a,b,gap){return a.left<b.right+gap&&a.right>b.left-gap&&a.top<b.bottom+gap&&a.bottom>b.top-gap;}
+  function inBox(el,b){var r=el.getBoundingClientRect();return {left:r.left-b.left,right:r.right-b.left,top:r.top-b.top,bottom:r.bottom-b.top};}
+  /* Everything the popup and its point must stay clear of. */
+  function blocks(b){
+    var list=[inBox(zoom,b)],note=mapRoot.querySelector('.mapboxgl-ctrl-attrib'),i;
+    for(i=0;i<ctls.children.length;i++){if(ctls.children[i]!==zoom)list.push(inBox(ctls.children[i],b));}
+    if(legend.offsetParent)list.push(inBox(legend,b));
+    if(note)list.push(inBox(note,b));
+    return list;
+  }
+  /* After the map has moved, a popup whose point has left the clear part of the map is closed. */
+  function dropIfHidden(){
+    if(!map||!chosen||pop.hidden||map.isMoving())return;
+    var b=box.getBoundingClientRect(),pt=map.project(chosen),list=blocks(b),spot={left:pt.x,right:pt.x,top:pt.y,bottom:pt.y},i;
+    if(pt.x<0||pt.y<0||pt.x>b.width||pt.y>b.height){hidePopup();return;}
+    for(i=0;i<list.length;i++){if(overlaps(spot,list[i],0)){hidePopup();return;}}
+  }
   /* The popup sits beside its point where there is room, clear of the controls, the legend, the logo and the
      attribution. Under 760px it is a card along the bottom of the map. */
   function place(fresh){
@@ -1052,35 +1284,32 @@ html.map-full{overflow:hidden}
     var b=box.getBoundingClientRect(),pt=map.project(chosen),c=ctls.getBoundingClientRect(),
         g=ctls.firstElementChild.getBoundingClientRect().left-b.left,
         gy=parseFloat(getComputedStyle(ctls).top)||20,
-        top=c.bottom-b.top+12,bottom=b.height-gy-34,
-        rel=function(el){var r=el.getBoundingClientRect();return {left:r.left-b.left,right:r.right-b.left,top:r.top-b.top,bottom:r.bottom-b.top};},
-        blocks=[],z=zoom.hidden?null:rel(zoom),w,h,x,y,i,spots,spot,ok,j,note;
-    if(z)blocks.push(z);
-    if(legend.offsetParent)blocks.push(rel(legend));
-    note=mapRoot.querySelector('.mapboxgl-ctrl-attrib');if(note)blocks.push(rel(note));
+        top=c.bottom-b.top+12,bottom=b.height-gy-34-low,
+        z=inBox(zoom,b),list=blocks(b),w,h,x,y,i,spots,spot,ok,j;
     pin.style.transform='translate('+pt.x+'px,'+pt.y+'px)';
     pin.style.visibility=pt.x<0||pt.y<0||pt.x>b.width||pt.y>b.height?'hidden':'';
     pop.style.maxHeight='';pop.style.width='';
+    pop.classList.toggle('card',b.width<760);
     if(b.width<760){
       /* Card along the bottom, beside the zoom buttons where they would meet. */
       w=Math.min(b.width-g*2,420);
       pop.style.width=(w-36)+'px';h=pop.offsetHeight;
       y=bottom-h;
-      if(z&&y<z.bottom+12&&w>z.left-12-g){w=z.left-12-g;pop.style.width=(w-36)+'px';h=pop.offsetHeight;y=bottom-h;}
+      if(y<z.bottom+12&&w>z.left-12-g){w=z.left-12-g;pop.style.width=(w-36)+'px';h=pop.offsetHeight;y=bottom-h;}
       if(y<top){y=top;pop.style.maxHeight=Math.max(bottom-top-32,60)+'px';}
       x=g;
       /* A point hidden by the card or the controls is moved into the clear part of the map. */
       if(fresh===true&&(pt.y>y-24||pt.y<top+10)&&y-top>60){
-        map.easeTo({center:chosen,offset:[0,(top+y)/2-b.height/2],duration:still_motion()?0:500,essential:true});
+        map.easeTo({center:chosen,offset:[0,(top+y)/2-b.height/2],duration:calm()?0:500,essential:true});
       }
     }else{
       w=pop.offsetWidth;h=pop.offsetHeight;
       spots=[[pt.x+18,pt.y-22],[pt.x-18-w,pt.y-22],[pt.x-w/2,pt.y+20],[pt.x-w/2,pt.y-20-h],
-             [(z?z.left:b.width-g)-12-w,top],[b.width-g-w,bottom-h-44],[g,top]];
+             [z.left-12-w,top],[b.width-g-w,bottom-h-44],[g,top]];
       for(i=0;i<spots.length;i++){
         x=Math.min(Math.max(spots[i][0],g),b.width-g-w);y=Math.min(Math.max(spots[i][1],top),bottom-h);
         spot={left:x,right:x+w,top:y,bottom:y+h};ok=y>=top;
-        for(j=0;ok&&j<blocks.length;j++){if(overlaps(spot,blocks[j],12))ok=false;}
+        for(j=0;ok&&j<list.length;j++){if(overlaps(spot,list[j],12))ok=false;}
         if(ok&&i<4&&pt.x>x-9&&pt.x<x+w+9&&pt.y>y-9&&pt.y<y+h+9)ok=false;
         if(ok)break;
       }
@@ -1091,17 +1320,42 @@ html.map-full{overflow:hidden}
 
   /* Full screen: gestures act on the map directly. In the page, they need two fingers or a modifier key,
      so the map does not trap scrolling. */
-  onFull=function(){if(map){map.setCooperativeGestures(!open);map.resize();place();}};
+  onFull=function(){if(map){map.setCooperativeGestures(!open);map.resize();place();hint();}};
 
-  /* Start when at least a sixth of the map is on screen, or when a map control or a link to the map is used. */
-  if(window.IntersectionObserver){
-    watcher=new IntersectionObserver(function(seen){
-      for(var i=0;i<seen.length;i++){if(seen[i].isIntersecting&&seen[i].intersectionRatio>=0.16){start();break;}}
-    },{threshold:[0.16,0.5]});
-    watcher.observe(box);
+  /* Starting. The map never starts on its own: it waits for a sign from the visitor.
+     A scroll, wheel, touch or key press starts it once half of the map is on screen or its top is at or above
+     the middle of the window. So does the pointer moving over the map, focus entering it, a map control,
+     a link to the map, or arriving on a link that ends in #map. */
+  var acted=false,lastX=null,lastY=null;
+  function near(){
+    var r=box.getBoundingClientRect(),vh=window.innerHeight,seen=Math.min(r.bottom,vh)-Math.max(r.top,0);
+    return r.bottom>0&&r.top<vh&&(seen>=r.height/2||r.top<=vh/2);
   }
+  function sign(){acted=true;if(near())start();}
+  /* A scroll counts only after some other sign of the visitor, so a scroll position restored on reload does not start the map. */
+  function scrolled(){if(acted&&near())start();}
+  /* The pointer counts only when it has moved, so a pointer resting over the map does not start it. */
+  function pointed(e){
+    acted=true;
+    if(lastX!==null&&(e.screenX!==lastX||e.screenY!==lastY)){start();}
+    lastX=e.screenX;lastY=e.screenY;
+  }
+  function moved(){acted=true;}
+  function stopWatching(){
+    ['wheel','touchmove','keydown'].forEach(function(type){window.removeEventListener(type,sign,{passive:true});});
+    window.removeEventListener('scroll',scrolled,{passive:true});
+    window.removeEventListener('pointermove',moved,{passive:true});
+    box.removeEventListener('pointermove',pointed);
+    box.removeEventListener('focusin',start);
+  }
+  ['wheel','touchmove','keydown'].forEach(function(type){window.addEventListener(type,sign,{passive:true});});
+  window.addEventListener('scroll',scrolled,{passive:true});
+  window.addEventListener('pointermove',moved,{passive:true});
+  box.addEventListener('pointermove',pointed);
+  box.addEventListener('focusin',start);
   ctls.addEventListener('click',start);
   Array.prototype.forEach.call(document.querySelectorAll('a[href="#map"]'),function(a){a.addEventListener('click',start);});
+  if(window.location.hash==='#map'){start();}
 })();
 </script>
 </body>
