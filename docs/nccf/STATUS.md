@@ -1835,6 +1835,23 @@ Vercel preview. Not merged. The story page was not touched.
 - **Watch for.** Wrapping relies on `text-wrap` balance and pretty, with non-breaking spaces as the
   fallback. Everything was tested in Chromium only, so Safari, Firefox and a real iPhone still need
   a pass. Fallback font metrics were measured on macOS only.
+- **A second round followed.** A second independent critique found more: names splitting across
+  lines, a stub heading break, the legend cut off after the map jump, uneven stat labels and
+  cramped in-between layouts. A function review of the first polish found two regressions it had
+  introduced: the nav fade dimmed a fully visible link on large phones, and a no-wrap heading span
+  overflowed under user text spacing at 320px. Both are fixed.
+- **What the second round changed.** Place and organisation names stay whole. Section headings
+  scale between 40 and 52px. Stat labels set in two lines at every width. The field table has two
+  columns on tablets and stacks between 901 and 1199px. The four row buttons are one size. The
+  phone nav fades on both edges and never over a fully visible link. The map is now as tall as the
+  window below the header, between 600 and 960px, so the map and its legend fit under the header
+  after the jump. The area menu draws its own arrow, and the map controls and legend align to the
+  page gutter.
+- **The second lesson.** Every polish round needs a fresh reviewer who has not seen the previous
+  one. A fix that forbids wrapping must be tested under enlarged text spacing.
+- **Watch for, second round.** On phones with browser bars showing, the map's 600px minimum height
+  can still cut the legend's bottom edge after the jump. Lowering the minimum on phones is an open
+  call for the owner.
 
 ### Next step
 
