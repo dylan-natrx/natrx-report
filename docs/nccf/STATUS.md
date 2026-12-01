@@ -1898,8 +1898,9 @@ Same branch, `nccf-data-page`. Stopped at a Vercel preview again. Not merged.
 - **Points.** All 77,138 points in one layer, coloured by rate in the legend's five bins.
 - **Popup.** A click or tap opens the nearest point's area name, rate, net movement and trend
   consistency.
-- **Controls.** The area menu, filled at run time. 2D and 3D. Zoom buttons. Gestures are
-  cooperative outside full screen, so the map does not trap page scrolling.
+- **Controls.** The area menu, filled at run time. 2D and 3D, described under "3D view" below.
+  Zoom buttons. Gestures are cooperative outside full screen, so the map does not trap page
+  scrolling.
 - **Fallback.** The static image and the disabled controls stay when there is no token, no WebGL,
   a failed load or no JavaScript.
 
@@ -1944,6 +1945,49 @@ Same branch, `nccf-data-page`. Stopped at a Vercel preview again. Not merged.
 - A start no longer fails on a single tile, glyph or sprite error. A start that has not finished
   after 90 seconds is abandoned.
 
+- The source data's `rect_width` is in metres for site ids 252 to 254 and in feet for the other 36,
+  with nothing in the file saying so. `nsm_ft` and `epr_ft_per_year` are null for all of
+  `north_river` and `core_sound`. `hoop_pole` spans about 8 years. These are questions for the
+  analyst, and they affect the public downloads.
+- The page switches off the library's one-finger tap zoom through its internal handler table, which
+  a library update could change. The lines check that each handler exists before using it.
+- The story page at `/` still quotes figures from the superseded data with ponds: a headline of
+  45.81% against this page's 44%, and "about 93,000" points. An audit lists them for the owner. The
+  story was not changed.
+- Found while testing the 3D build and not yet fixed: in 3D at zoom 16 and closer, the view eases
+  back towards the nearest hexagon's centre after every move, so points far from a centre cannot be
+  reached there. They can in 2D. And "Show the whole coast" in 3D frames the coast more tightly
+  after an area has been chosen, or after a return from 2D, than on the first press of 3D. In the
+  tighter view the tallest columns run under the zoom buttons.
+
+### The written brief
+
+- The analyst's brief for this page lives in Natrx's Notion as "Hosted Erosion Data Brief". It was
+  not in the repo or the handoff folder when the map was built.
+- The page and the 2D map match it. The 3D view did not, and was rebuilt.
+- The brief asks for MapLibre with a free satellite source, analyst-supplied vector tiles and a
+  hexagon file. This build uses Mapbox GL and loads the points directly, which the brief's
+  "MapLibre or similar" allows. Moving stack is an open call for the owner.
+
+### 3D view
+
+- Hexagon columns, as the brief describes: each column's height is proportional to the land lost
+  in its cell. They are drawn with Mapbox's fill-extrusion layer from precomputed H3 resolution 7
+  polygons.
+- Columns show below zoom 10.5 and the coloured points above it. The legend then reads "Column
+  height = land lost, 2012 to 2022".
+- The 3D control is hidden under 760px, where the map is 2D only.
+- The hexagon files are loaded on first use.
+
+### Provisional hexagon data
+
+- `public/data/map/hex-r7.geojson` and `hex-meta.json` were computed here from the source data.
+  Land lost is each eroding point's rate times 10 years times the shoreline it stands for. Gains
+  are not subtracted. The total is about 2,728 acres.
+- It must be replaced by the analyst's own file before launch. `hex-meta.json` is marked
+  provisional. It also describes a resolution 6 file, which the page does not use and is not
+  shipped.
+
 ### Review round 1
 
 Three independent reviews of the first live map preview: safety 14 of 18 with four narrow fails,
@@ -1961,6 +2005,15 @@ design not signed with six must-fix items, function 19 of 22. The main findings,
 - There was no way back to the whole coast. There is now a "Show the whole coast" button, with
   camera bounds and a minimum zoom.
 
+### Review round 2
+
+- Design was not signed, with three must-fix items: the static image overstating loss, its
+  framing, and the phone legend changing width.
+- Function passed 18 of 22: the legend button reset the camera on phones, fast flicks zoomed the
+  map under emulated touch, and there were two text-spacing overlaps.
+- All are addressed. The static coast image was regenerated from the final points.
+
 ### Next step
 
-A second review round on the new preview, then the owner's calls, then merge.
+A third review round on the new preview, the analyst's files and answers, the owner's calls, then
+merge.

@@ -137,9 +137,14 @@ main a,main button,main select{scroll-margin-top:calc(var(--header-h) + 12px);sc
    The section keeps the map's height, so the page holds its place while the map is full screen. */
 #map{--map-h:clamp(600px,calc(100vh - var(--header-h)),960px);min-height:var(--map-h);scroll-margin-top:var(--header-h)}
 @supports (height:100svh){#map{--map-h:clamp(600px,calc(100svh - var(--header-h)),960px)}}
+/* On phones the map can be shorter, so it fits under the header on short screens. */
+@media (max-width:759px){#map{--map-h:clamp(420px,calc(100vh - var(--header-h)),960px)}}
+@supports (height:100svh){@media (max-width:759px){#map{--map-h:clamp(420px,calc(100svh - var(--header-h)),960px)}}}
 .mapbox{position:relative;--h:var(--map-h);height:var(--h);overflow:hidden;background:#0B1238;color:var(--paper)}
 .mapbox.full{position:fixed;inset:0;z-index:60;--h:100vh}
 @supports (height:100dvh){.mapbox.full{--h:100dvh}}
+/* On the pale basemap a faint hairline holds the map's top and bottom edges against the page. */
+.mapbox.street:not(.full)::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 1px 0 rgba(18,29,84,.12),inset 0 -1px 0 rgba(18,29,84,.12)}
 /* Page scroll lock while the map is full screen. The script pads the body by the scrollbar's width so nothing shifts. */
 html.map-full{overflow:hidden}
 
@@ -179,14 +184,16 @@ html.map-full{overflow:hidden}
 /* The library's gesture hints as a small chip in the middle of the visible map, with no scrim. The script sets --hint-y. */
 #map-root .mapboxgl-scroll-zoom-blocker,#map-root .mapboxgl-touch-pan-blocker{top:var(--hint-y,50%);left:50%;width:max-content;max-width:calc(100% - var(--map-g) * 2);height:auto;transform:translate(-50%,-50%);padding:13px 18px;background:#0B1238;border:1px solid rgba(250,250,250,.3);color:var(--paper);font-family:var(--sans)!important;font-size:13px!important;font-weight:500;line-height:1.3;text-align:center}
 @media (prefers-reduced-motion:reduce){#map-root .mapboxgl-scroll-zoom-blocker,#map-root .mapboxgl-touch-pan-blocker{transition:none!important}}
-/* Keyboard focus on the map itself: a ring drawn inside the map's edge, paper between two bands of navy. */
+/* Keyboard focus on the map itself: a ring drawn inside the map's edge, paper between two bands of navy.
+   It shows only when focus arrived by the Tab key. */
 #map-root .mapboxgl-canvas:focus-visible{outline:0;box-shadow:none}
-#map-root .mapboxgl-canvas-container:has(.mapboxgl-canvas:focus-visible)::after{content:"";position:absolute;inset:2px;pointer-events:none;box-shadow:inset 0 0 0 2px #0B1238,inset 0 0 0 4px var(--paper),inset 0 0 0 6px #0B1238}
+.mapbox.keys #map-root .mapboxgl-canvas-container:has(.mapboxgl-canvas:focus-visible)::after{content:"";position:absolute;inset:2px;pointer-events:none;box-shadow:inset 0 0 0 2px #0B1238,inset 0 0 0 4px var(--paper),inset 0 0 0 6px #0B1238}
 
-/* While the live map is loading: a thin line along the map's top edge, and the waiting controls dimmed. */
-.mapbox.starting::after{content:"";position:absolute;z-index:3;top:0;left:0;width:40%;height:2px;background:var(--paper);animation:map-loading 1.4s ease-in-out infinite}
-@keyframes map-loading{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
-@media (prefers-reduced-motion:reduce){.mapbox.starting::after{width:100%;animation:none;opacity:.6}}
+/* While the live map is loading: a short line travels above the controls, from their left edge to their right,
+   fading at each end, and the waiting controls are dimmed. */
+.mapbox.starting::after{content:"";position:absolute;z-index:3;top:calc(var(--map-gy) - 12px);left:var(--map-g);width:calc((100% - var(--map-g) * 2) * .3);height:2px;background:var(--paper);animation:map-loading 1.4s ease-in-out infinite}
+@keyframes map-loading{0%{transform:translateX(0);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateX(233.33%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mapbox.starting::after{width:calc(100% - var(--map-g) * 2);animation:none;opacity:.6}}
 .mapbox.starting [aria-disabled="true"]{opacity:.55}
 
 /* Popup for a chosen point, and the ring that marks the point. The script places both. */
@@ -197,7 +204,7 @@ html.map-full{overflow:hidden}
 .pop-data dt{text-wrap:balance}
 .pop-data dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pop-data .loss{color:#C8431F}
-.pop-x{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pop-x{position:absolute;top:0;right:2px;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .mapbox .pop-x:focus-visible{outline-color:var(--ink);outline-offset:-8px;box-shadow:none}
 .pin{position:absolute;left:0;top:0;width:14px;height:14px;margin:-9px 0 0 -9px;border:2px solid var(--paper);border-radius:50%;box-shadow:0 0 0 1.5px rgba(11,18,56,.85),inset 0 0 0 1.5px rgba(11,18,56,.85);pointer-events:none}
 
@@ -229,8 +236,11 @@ html.map-full{overflow:hidden}
 .zoom button{width:44px;padding:0;display:flex;align-items:center;justify-content:center}
 .zoom button+button{border-top:1px solid rgba(250,250,250,.3)}
 .zoom button:focus-visible{position:relative;z-index:1}
-.zoom button[aria-disabled="true"]{opacity:.45}
+.zoom button[aria-disabled="true"]{cursor:default}
+.zoom button[aria-disabled="true"] svg{opacity:.45}
 @media (prefers-reduced-motion:reduce){.zoom{transition:none}}
+/* Where the control block stops short of the map's right edge, the zoom buttons line up with its first row. */
+@media (min-width:532px) and (max-width:759px){.zoom{top:0}}
 /* From 1024px the area menu has room for the longest name. */
 @media (min-width:1024px){.area{width:284px;min-width:284px}}
 /* Working controls lighten on hover, as Full screen does. */
@@ -249,6 +259,8 @@ html.map-full{overflow:hidden}
   .seg{flex:1 1 calc(60% - 8px);box-sizing:border-box}
   .seg+.seg{flex-basis:calc(40% - 6px)}
   .seg button{flex:1 1 0}
+  /* The 3D view is not offered on phones. */
+  .seg.view{display:none}
   .zoom button{flex:none}
   .area{flex:1000 1 189px;min-width:0;padding:0 30px 0 12px;background-position:right 10px center}
   .fs{flex:1 1 auto;margin-left:0;padding:0 12px;gap:8px}
@@ -263,29 +275,35 @@ html.map-full{overflow:hidden}
 .legend-note{font-size:12.5px;line-height:1.35;margin-top:12px;color:rgba(250,250,250,.7)}
 /* Each sentence of the note stays whole and wraps as one piece. */
 .legend-note span{display:inline-block}
+/* The second sentence is true only while points can be clicked. Until then it keeps its place, unseen and unread. */
+.legend-note .tap{visibility:hidden}
+.mapbox.live:not(.cols) .legend-note .tap{visibility:visible}
 /* From 760px the title is plain text. Under 760px it is a button that opens and closes the rest of the legend,
    and the closed legend is one row: the title and the five colours. */
 .legend-head{display:none}
 @media (max-width:759px){
-  .legend-title{display:none}
-  .legend-head{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;margin:-14px 0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+  .legend.fold .legend-title{display:none}
+  .legend.fold .legend-head{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;margin:-14px 0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
   .legend-dots{flex:none;display:flex;align-items:center;gap:4px}
   .legend-dots i{width:12px;height:12px;border-radius:50%}
   .legend-dots svg{margin-left:8px;transition:transform .15s ease}
-  .legend-head[aria-expanded="true"] .legend-dots i{display:none}
+  .legend-head[aria-expanded="true"] .legend-dots i{visibility:hidden}
   .legend-head[aria-expanded="true"] .legend-dots svg{transform:rotate(180deg)}
-  .legend.shut{width:auto;right:var(--map-g);max-width:420px;box-sizing:border-box;padding:13px 16px}
+  .legend{width:auto;right:var(--map-g);max-width:420px;box-sizing:border-box;padding:13px 16px}
   .legend.shut .legend-body{display:none}
   .mapbox .legend-head:focus-visible{outline-offset:8px}
   .mapbox .legend-head[aria-expanded="true"]:focus-visible{outline-offset:2px}
-  .legend-head~.legend-body .legend-rows{margin-top:22px}
+  .legend.fold .legend-head~.legend-body .legend-rows{margin-top:22px}
 }
 @media (max-width:759px) and (prefers-reduced-motion:reduce){.legend-dots svg{transition:none}}
-/* On a narrow phone the legend spans the map. */
-@media (max-width:400px){.legend{right:var(--map-g);width:auto}}
+/* With the 3D columns on screen the legend shows their key in place of the five colours. */
+.legend-cols{display:flex;align-items:center;gap:14px;line-height:1.6;text-wrap:balance}
+.legend-cols[hidden]{display:none}
+.legend-cols svg{flex:none}
+.mapbox.cols .legend-title,.mapbox.cols .legend-head,.mapbox.cols .legend-body{display:none}
 /* Over the live map the controls and legend are opaque, so nothing behind them shows through. */
 .mapbox.live .seg,.mapbox.live .area,.mapbox.live .fs,.mapbox.live .legend{background-color:#0B1238}
-@media (hover:hover){.mapbox.live .fs:hover,.mapbox.live .area:hover,.mapbox.live .seg button:not([aria-pressed="true"]):hover{background-color:#383E5D}}
+@media (hover:hover){.mapbox.live .fs:hover,.mapbox.live .area:hover,.mapbox.live .seg button:not([aria-pressed="true"]):not([aria-disabled="true"]):hover{background-color:#383E5D}}
 /* Under 760px an open popup takes the legend's place. */
 @media (max-width:759px){.mapbox.has-pop .legend{display:none}}
 /* Full screen in a short window, such as a phone on its side: the legend is hidden so the map stays usable.
@@ -507,12 +525,13 @@ html.map-full{overflow:hidden}
 <!-- Controls marked aria-disabled take focus, are announced as unavailable and do nothing. The script enables them when the live map is ready. -->
 <div class="ctls">
 <div class="seg" role="group" aria-label="Basemap"><button type="button" aria-pressed="true" aria-disabled="true">Satellite</button><button type="button" aria-pressed="false" aria-disabled="true">Street</button></div>
-<div class="seg" role="group" aria-label="View"><button type="button" aria-pressed="true" aria-disabled="true">2D</button><button type="button" aria-pressed="false" aria-disabled="true">3D</button></div>
+<div class="seg view" role="group" aria-label="View"><button type="button" aria-pressed="true" aria-disabled="true">2D</button><button type="button" aria-pressed="false" aria-disabled="true">3D</button></div>
 <select class="area" id="map-area" aria-label="Zoom to an analysis area" aria-disabled="true"><option>Zoom to an analysis area</option></select>
 <button type="button" class="ctl fs" id="fs" aria-pressed="false"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path class="ic-out" d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/><path class="ic-in" d="M1 5h4V1M9 1v4h4M13 9H9v4M5 13V9H1"/></svg><span id="fsl">Full screen</span></button>
 <div class="seg zoom" id="map-zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 1v12M1 7h12"/></svg></button><button type="button" aria-label="Zoom out"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 7h12"/></svg></button><button type="button" aria-label="Show the whole coast"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="2.5" width="12" height="9"/><circle cx="7" cy="7" r="1.6" fill="currentColor" stroke="none"/></svg></button></div>
 </div>
 <div class="legend" id="map-legend">
+<div class="mono legend-cols" id="map-legend-cols" hidden><svg aria-hidden="true" width="16" height="26" viewBox="0 0 16 26"><path d="M8 1l7 3.5v17L8 25l-7-3.5v-17z" fill="#F0452B"/><path d="M8 8v17l7-3.5v-17z" fill="#B92F1B"/><path d="M8 1l7 3.5L8 8 1 4.5z" fill="#FF7A5C"/></svg><span>Column height = land lost, 2012 to 2022</span></div>
 <div class="mono legend-title">Shoreline change, feet per year</div>
 <button type="button" class="legend-head mono" id="map-legend-head" aria-expanded="true" aria-controls="map-legend-body"><span>Shoreline change, feet per year</span><span class="legend-dots" aria-hidden="true"><i style="background:#F0452B"></i><i style="background:#F58B4C"></i><i style="background:#F3C98B"></i><i style="background:#DAD7CC"></i><i style="background:#62AEEA"></i><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 6.5l5-5 5 5"/></svg></span></button>
 <div class="legend-body" id="map-legend-body">
@@ -523,7 +542,7 @@ html.map-full{overflow:hidden}
 <li><span class="dot" style="background:#DAD7CC"></span><span>-0.5 to 0.5, near stable</span></li>
 <li><span class="dot" style="background:#62AEEA"></span><span>Above 0.5, gaining land</span></li>
 </ul>
-<div class="legend-note"><span>Negative means erosion.</span> <span>Click any point for its numbers.</span></div>
+<div class="legend-note"><span>Negative means erosion.</span> <span class="tap">Click any point for its numbers.</span></div>
 </div>
 </div>
 </div>
@@ -858,12 +877,15 @@ html.map-full{overflow:hidden}
   });});
 
   /* Legend on small screens: under 760px it starts closed, as one row, and its title opens and closes it. */
-  var legend=document.getElementById('map-legend'),legendHead=document.getElementById('map-legend-head');
-  if(!legend||!legendHead)return;
+  var legend=document.getElementById('map-legend'),legendHead=document.getElementById('map-legend-head'),
+      legendCols=document.getElementById('map-legend-cols');
+  if(!legend||!legendHead||!legendCols)return;
   function setLegend(openIt){
     legend.classList.toggle('shut',!openIt);
     legendHead.setAttribute('aria-expanded',openIt?'true':'false');
   }
+  /* Without script the legend is the full, static key. With it, under 760px, it folds behind its title. */
+  legend.classList.add('fold');
   setLegend(false);
   legendHead.addEventListener('click',function(){
     setLegend(legend.classList.contains('shut'));
@@ -885,6 +907,11 @@ html.map-full{overflow:hidden}
       /* The camera stays within this frame around the dataset, so the coast cannot be lost. */
       LIMIT=[[-82.5,31.5],[-71.5,38.8]],PATIENCE=90000,
       COLOURS=['#F0452B','#F58B4C','#F3C98B','#DAD7CC','#62AEEA'],
+      /* 3D view. Below zoom TURN the points give way to hexagon columns whose height is the land lost in each
+         cell. At zoom 8 the tallest column in the file stands TALLEST metres high, and every other height keeps
+         the same ratio to its value. PITCH and BEARING set the camera the 3D view opens with. */
+      HEX_META='/data/map/hex-meta.json',HEX_RES='7',TURN=10.5,PITCH=52,BEARING=-25,TALLEST=40000,
+      hex=null,cells={},sites=[],hexScale=0,hexWait=null,hexWarned=false,asked=false,cols=false,hot=null,baseFog,byHand=false,quiet=false,tabbed=false,
       /* Where the static image sits on the earth: longitude at its left and right edges, and two rows of known latitude. */
       IMAGE={west:-78.91787,east:-74.58302,rowA:43.9/700,latA:35.93975,rowB:645.6/700,latB:34.41757},
       map=null,liveEl=null,pointsUrl=null,started=false,ready=false,failed=false,names={},extents={},
@@ -962,7 +989,7 @@ html.map-full{overflow:hidden}
 
   /* Room the controls, the legend, the logo and the attribution take from each side of the map, so a fitted
      view stays clear of them. From 760px the legend can be cleared at the left or at the bottom, whichever
-     leaves the bounds larger. Under 760px the bottom is kept for the closed legend. */
+     leaves the bounds larger. Under 760px the bottom is kept for the legend as it stands, open or closed. */
   function clearRoom(bounds){
     var b=box.getBoundingClientRect(),c=ctls.getBoundingClientRect(),
         g=ctls.firstElementChild.getBoundingClientRect().left-b.left,
@@ -974,7 +1001,8 @@ html.map-full{overflow:hidden}
     if(!l)return side;
     under.bottom=b.bottom-l.top+16;
     if(b.width<760){
-      if(!legend.classList.contains('shut')){under.bottom=gy+34+legendHead.offsetHeight+16;}
+      /* An open legend is cleared like a closed one only where clearing it in full would leave too little map. */
+      if(!legend.classList.contains('shut')&&b.height-top-under.bottom<150){under.bottom=gy+34+legendHead.offsetHeight+16;}
       return under;
     }
     side.left=l.right-b.left+20;
@@ -985,10 +1013,63 @@ html.map-full{overflow:hidden}
     };
     return scale(under)>scale(side)?under:side;
   }
+  /* The whole coast in 3D. Every column, foot and top, is placed as the tilted camera will draw it, and the
+     closest view that keeps them all inside the clear part of the map is chosen, centred there. */
+  function wholeTilted(){
+    if(!hex||!sites.length)return null;
+    var b=box.getBoundingClientRect(),c=ctls.getBoundingClientRect(),z=zoom.getBoundingClientRect(),
+        g=ctls.firstElementChild.getBoundingClientRect().left-b.left,gy=parseFloat(getComputedStyle(ctls).top)||20,
+        left=g,right=z.left-b.left-16,top=c.bottom-b.top+16,bottom=b.height-gy-34-84-low,
+        cx=(left+right)/2-b.width/2,cy=(top+bottom)/2-b.height/2,
+        tilt=PITCH*Math.PI/180,turn=BEARING*Math.PI/180,st=Math.sin(tilt),ct=Math.cos(tilt),sb=Math.sin(turn),cb=Math.cos(turn),
+        far=0.5*b.height/Math.tan(0.6435011087932844/2),lo=5.5,hi=TURN-0.2,mid,at,best=null,s,i,k;
+    if(right-left<200||bottom-top<200)return null;
+    function span(world,at){
+      var x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity,j,q,e,n,xr,yr,h,d,x,y;
+      for(j=0;j<sites.length;j++){
+        q=sites[j];e=(q[0]-at[0])/360*world;n=(q[1]-at[1])/(2*Math.PI)*world;
+        xr=e*cb-n*sb;yr=e*sb+n*cb;
+        for(h=0;h<2;h++){
+          d=yr*st-h*q[2]*ct+far;if(d<far*0.2)return null;
+          x=far*xr/d;y=-far*(yr*ct+h*q[2]*st)/d;
+          if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+        }
+      }
+      return {x0:x0,x1:x1,y0:y0,y1:y1};
+    }
+    for(i=0;i<14;i++){
+      mid=(lo+hi)/2;k=512*Math.pow(2,mid);
+      at=[(EXTENT[0][0]+EXTENT[1][0])/2,(north(EXTENT[0][1])+north(EXTENT[1][1]))/2];
+      for(var turnRound=0;turnRound<5;turnRound++){
+        s=span(k,at);if(!s)break;
+        var dx=(s.x0+s.x1)/2-cx,dy=-((s.y0+s.y1)/2-cy)/ct;
+        at=[at[0]+(dx*cb+dy*sb)*360/k,at[1]+(-dx*sb+dy*cb)*2*Math.PI/k];
+      }
+      s=span(k,at);
+      if(s&&s.x1-s.x0<=right-left&&s.y1-s.y0<=bottom-top){lo=mid;best={center:[at[0],latitude(at[1])],zoom:mid};}else{hi=mid;}
+    }
+    return best;
+  }
   function fit(bounds,now,limit){
     if(!map)return;
-    map.fitBounds(bounds,{padding:clearRoom(bounds),maxZoom:limit||17,bearing:map.getBearing(),pitch:map.getPitch(),
-      duration:now||calm()?0:1400,essential:true});
+    byHand=false;
+    var view=tilted&&bounds===EXTENT?wholeTilted():null;
+    if(view){
+      map.easeTo({center:view.center,zoom:view.zoom,pitch:PITCH,bearing:BEARING,padding:{top:0,right:0,bottom:0,left:0},duration:now||calm()?0:1400,essential:true},{own:true});
+      return;
+    }
+    if(tilted&&bounds!==EXTENT){
+      /* An area chosen in 3D always lands on its points, so the view never stops short of the turning zoom. */
+      view=map.cameraForBounds(bounds,{padding:clearRoom(bounds),maxZoom:limit||17,bearing:map.getBearing(),pitch:PITCH});
+      if(view){
+        view.zoom=Math.max(view.zoom,TURN+0.05);view.duration=now||calm()?0:1400;view.essential=true;
+        map.easeTo(view,{own:true});
+        return;
+      }
+    }
+    map.fitBounds(bounds,{padding:clearRoom(bounds),maxZoom:limit||17,
+      bearing:tilted?(bounds===EXTENT?BEARING:map.getBearing()):0,pitch:tilted?PITCH:0,
+      duration:now||calm()?0:1400,essential:true},{own:true});
   }
 
   /* Each basemap is quietened after it loads: no roads, shields or points of interest at the opening view,
@@ -1001,6 +1082,13 @@ html.map-full{overflow:hidden}
       if(map.getLayer('satellite')){map.setPaintProperty('satellite','raster-saturation',-0.35);map.setPaintProperty('satellite','raster-brightness-max',0.82);}
     }
     from('road-number-shield',12);from('poi-label',14);from('airport-label',13);
+    /* On the pale basemap, town names are set in ink with a paper halo so they stay clear where they cross the points. */
+    if(styleIndex===1){
+      ['settlement-major-label','settlement-minor-label','settlement-subdivision-label'].forEach(function(id){
+        if(!map.getLayer(id))return;
+        map.setPaintProperty(id,'text-color','#121D54');map.setPaintProperty(id,'text-halo-color','#FAFAFA');map.setPaintProperty(id,'text-halo-width',1.5);
+      });
+    }
     if(map.getLayer('transit-label'))map.setLayoutProperty('transit-label','visibility','none');
   }
   /* Points are coloured by their bin with the legend's five colours, and drawn in file order, which runs along
@@ -1029,12 +1117,67 @@ html.map-full{overflow:hidden}
         'circle-stroke-width':['interpolate',['linear'],['zoom'],11.5,0,13.5,0.75,16,1.25],
         'circle-pitch-alignment':'map'
       }},before);
-    if(tilted)addRelief();
+    if(tilted){addColumns();}
+    mode(true);
   }
-  function addRelief(){
-    if(!map.getSource('relief')){map.addSource('relief',{type:'raster-dem',url:'mapbox://mapbox.mapbox-terrain-dem-v1',tileSize:512,maxzoom:14});}
-    map.setTerrain({source:'relief',exaggeration:1});
+  /* The hexagon file and its figures are fetched the first time 3D is asked for, once, and kept. */
+  function loadHex(){
+    if(hexWait)return hexWait;
+    hexWait=fetch(HEX_META).then(function(r){if(!r.ok)throw new Error('no figures');return r.json();}).then(function(meta){
+      var s=meta&&meta.stats&&meta.stats[HEX_RES];
+      if(!s||!s.file||!(s.max>0))throw new Error('no figures');
+      hexScale=TALLEST/s.max;
+      return fetch('/data/map/'+s.file).then(function(r){if(!r.ok)throw new Error('no hexagons');return r.json();});
+    }).then(function(data){
+      if(!data||!data.features||!data.features.length)throw new Error('no hexagons');
+      data.features.forEach(function(f){
+        var ring=f.geometry.coordinates[0],x=0,y=0,i;
+        for(i=0;i<ring.length-1;i++){x+=ring[i][0];y+=ring[i][1];}
+        x/=ring.length-1;y/=ring.length-1;
+        cells[f.properties.h]=f;
+        /* Where each column stands, and its height in screen pixels, which is the same at every zoom. */
+        sites.push([x,north(y),f.properties.v*hexScale*256*512/(40075016.686*Math.cos(y*Math.PI/180))]);
+      });
+      hex=data;
+    });
+    return hexWait;
+  }
+  /* Columns stand on flat ground, above the place names. Their height is the cell's value times one constant,
+     so heights compare truly. The constant halves with each zoom level, which keeps the columns the same height
+     on screen as the map is zoomed, and is the same for every column at any one zoom. */
+  function addColumns(){
+    if(!hex||!map||map.getSource('hex'))return;
+    map.addSource('hex',{type:'geojson',data:hex,promoteId:'h'});
+    map.addLayer({id:'hex',type:'fill-extrusion',source:'hex',
+      paint:{'fill-extrusion-color':['case',['boolean',['feature-state','hot'],false],'#FF7A5C','#F0452B'],
+        'fill-extrusion-height':['interpolate',['exponential',0.5],['zoom'],4,['*',['get','v'],hexScale*16],12,['*',['get','v'],hexScale/16]],
+        'fill-extrusion-base':0,
+        'fill-extrusion-opacity':0,'fill-extrusion-opacity-transition':{duration:calm()?0:350,delay:0},
+        'fill-extrusion-vertical-gradient':true}});
+    if(baseFog===undefined){baseFog=map.getFog()||null;}
     map.setFog({range:[1,12],color:'#1a2660','high-color':'#0B1238','space-color':'#0B1238','horizon-blend':0.08,'star-intensity':0});
+  }
+  /* Which of the two is on screen: columns in 3D below the turning zoom, points everywhere else. Never both. */
+  function mode(now){
+    if(!map)return;
+    var want=tilted&&!!hex&&map.getZoom()<TURN,fade={duration:now===true||calm()?0:350,delay:0};
+    if(want===cols&&now!==true)return;
+    cols=want;
+    box.classList.toggle('cols',cols);legendCols.hidden=!cols;
+    if(cols)hidePopup();
+    if(hot!==null&&map.getSource('hex')){map.setFeatureState({source:'hex',id:hot},{hot:false});}hot=null;
+    map.getCanvas().style.cursor='';
+    if(map.getLayer('hex')){
+      map.setPaintProperty('hex','fill-extrusion-opacity-transition',fade);
+      map.setPaintProperty('hex','fill-extrusion-opacity',cols?1:0);
+    }
+    if(map.getLayer('points')){
+      map.setPaintProperty('points','circle-opacity-transition',fade);
+      map.setPaintProperty('points','circle-stroke-opacity-transition',fade);
+      map.setPaintProperty('points','circle-opacity',cols?0:1);
+      map.setPaintProperty('points','circle-stroke-opacity',cols?0:1);
+    }
+    if(map.getLayer('points-under')){map.setLayoutProperty('points-under','visibility',cols?'none':'visible');}
   }
 
   function build(list){
@@ -1045,8 +1188,8 @@ html.map-full{overflow:hidden}
       map=new window.mapboxgl.Map({container:liveEl,style:STYLES[0],projection:'mercator',
         center:view.center,zoom:view.zoom,
         attributionControl:false,logoPosition:'bottom-left',cooperativeGestures:!open,
-        maxBounds:LIMIT,minZoom:5.5,fadeDuration:calm()?0:300,
-        dragRotate:false,touchPitch:false,pitchWithRotate:true,maxPitch:70,
+        maxBounds:LIMIT,minZoom:4,trackResize:false,fadeDuration:calm()?0:300,
+        dragRotate:false,touchPitch:false,pitchWithRotate:true,maxPitch:60,
         locale:{'Map.Title':still.getAttribute('alt')||'Map'}});
     }catch(err){giveUp('WebGL is not available');return;}
     /* The library decides the attribution's form: full text on maps wider than 640px, compact below. */
@@ -1075,21 +1218,36 @@ html.map-full{overflow:hidden}
         var hidden=header.getBoundingClientRect().bottom-box.getBoundingClientRect().top;
         if(hidden>0)window.scrollBy(0,-Math.ceil(hidden));
       };
+      box.classList.toggle('keys',tabbed);
       try{keyboard=map.getCanvas().matches(':focus-visible');}catch(err){}
       if(!keyboard||placing)return;
       clear();
       if(window.requestAnimationFrame)requestAnimationFrame(clear);
     });
+    map.getCanvas().addEventListener('blur',function(){box.classList.remove('keys');});
     map.on('click',pick);
     map.on('move',place);
-    map.on('moveend',function(){place();dropIfHidden();limits();});
-    map.on('zoom',limits);
-    /* When the visitor moves the map by hand, the area menu no longer describes the view. */
-    map.on('movestart',function(e){if(e.originalEvent)forgetArea();});
-    map.on('mousemove','points',function(){map.getCanvas().style.cursor='pointer';});
-    map.on('mouseleave','points',function(){map.getCanvas().style.cursor='';});
-    if(window.ResizeObserver){resizer=new ResizeObserver(function(){if(map){map.resize();credits();place();hint();limits();}});resizer.observe(mapRoot);}
-    else{window.addEventListener('resize',function(){if(map){map.resize();credits();place();hint();limits();}});}
+    map.on('moveend',function(){place();dropIfHidden();fence();limits();});
+    map.on('zoom',function(){limits();mode();});
+    /* Any camera move the page did not make itself is the visitor's: the area menu no longer describes the view,
+       and the page will not refit it. */
+    ['movestart','zoomstart','rotatestart','pitchstart'].forEach(function(type){
+      map.on(type,function(e){if(!quiet&&(!e||!e.own)){byHand=true;forgetArea();}});
+    });
+    map.on('mousemove','points',function(){if(!cols)map.getCanvas().style.cursor='pointer';});
+    map.on('mouseleave','points',function(){if(!cols)map.getCanvas().style.cursor='';});
+    /* A column under the pointer lightens, to show it can be opened. */
+    map.on('mousemove',function(e){
+      if(!cols||!map.getLayer('hex'))return;
+      var f=map.queryRenderedFeatures(e.point,{layers:['hex']})[0],id=f?f.id:null;
+      if(id===hot)return;
+      if(hot!==null)map.setFeatureState({source:'hex',id:hot},{hot:false});
+      if(id!==null)map.setFeatureState({source:'hex',id:id},{hot:true});
+      hot=id;map.getCanvas().style.cursor=id!==null?'pointer':'';
+    });
+    var sized=function(){if(map){map.resize({own:true});narrow();credits();fence();place();hint();limits();}};
+    if(window.ResizeObserver){resizer=new ResizeObserver(sized);resizer.observe(mapRoot);}
+    else{window.addEventListener('resize',sized);}
     /* The compact attribution opens and closes by a class the library sets. */
     if(window.MutationObserver){
       var note=liveEl.querySelector('.mapboxgl-ctrl-attrib');
@@ -1104,7 +1262,7 @@ html.map-full{overflow:hidden}
     [segs[0],segs[1],segs[2],segs[3],area].forEach(function(el){el.removeAttribute('aria-disabled');});
     /* The library's gesture hints are visual prompts. They are kept out of the reading order. */
     Array.prototype.forEach.call(liveEl.querySelectorAll('.mapboxgl-scroll-zoom-blocker,.mapboxgl-touch-pan-blocker'),function(el){el.setAttribute('aria-hidden','true');});
-    hint();credits();limits();
+    hint();credits();gestures();fence();limits();
     box.classList.add('live');
     /* The map starts where the image was. Once it has faded in, the image goes and the view eases to the whole dataset. */
     var done=false,after=function(){
@@ -1119,7 +1277,28 @@ html.map-full{overflow:hidden}
       setTimeout(after,1500);
     }
   }
-  refit=function(){if(ready&&area.selectedIndex===0&&!chosen){fit(EXTENT);}};
+  /* A change in the legend's size refits a view the page made, the whole coast or a chosen area. A view the
+     visitor has moved is never touched. */
+  refit=function(){
+    if(ready&&!chosen&&!byHand&&!tilted){if(extents[area.value]){fit(extents[area.value],false,15.5);}else{fit(EXTENT);}}
+    fenceLegend();frame();
+  };
+  /* Until the live map takes over, the static image is placed by the rule that fits the live map, so the swap
+     does not move the coast. The dataset sits at these fractions of the image. */
+  function frame(){
+    if(!still.parentNode||ready)return;
+    var b=box.getBoundingClientRect(),room=clearRoom(EXTENT),
+        shape=(EXTENT[1][0]-EXTENT[0][0])*Math.PI/180/(north(EXTENT[1][1])-north(EXTENT[0][1])),
+        aw=b.width-room.left-room.right,ah=b.height-room.top-room.bottom,w,h,iw;
+    if(!b.width||aw<=0||ah<=0)return;
+    w=Math.min(aw,ah*shape);h=w/shape;iw=w/((1072.5-433.8)/1400);
+    still.style.width=iw+'px';still.style.transform='none';
+    still.style.left=(room.left+(aw-w)/2-433.8/1400*iw)+'px';
+    still.style.top=(room.top+(ah-h)/2-43.9/700*iw/2)+'px';
+  }
+  frame();
+  window.addEventListener('resize',frame);window.addEventListener('load',frame);
+  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(frame);}
 
   /* The gesture hint sits in the middle of the part of the map that is on screen and clear of the header and controls. */
   function hint(){
@@ -1139,19 +1318,94 @@ html.map-full{overflow:hidden}
     liveEl.style.setProperty('--attrib-w',Math.max(b.width-g*2,120)+'px');
     low=shown?inner.offsetHeight+10:0;
     if(low){legend.style.marginBottom=low+'px';}else{legend.style.marginBottom='';if(!legend.getAttribute('style'))legend.removeAttribute('style');}
+    fenceLegend();
   }
-  /* The lowest zoom the frame around the dataset allows at this size, and the zoom buttons' state at each end. */
-  function floor(){
-    var b=box.getBoundingClientRect(),
-        wide=Math.log(b.width*360/((LIMIT[1][0]-LIMIT[0][0])*512))/Math.LN2,
-        tall=Math.log(b.height*2*Math.PI/((north(LIMIT[1][1])-north(LIMIT[0][1]))*512))/Math.LN2;
-    return Math.max(map.getMinZoom(),wide,tall);
+  /* In the page, a single finger scrolls the page. The library's one-finger zooms (double tap, and double tap
+     then drag) are switched off there, since quick scrolling flicks can read as those gestures. Pinch zoom
+     stays. In full screen every gesture acts on the map. */
+  function gestures(){
+    if(!map)return;
+    map.setCooperativeGestures(!open);
+    var byId=map.handlers&&map.handlers._handlersById;
+    ['tapZoom','tapDragZoom'].forEach(function(id){
+      var h=byId&&byId[id];
+      if(h&&h.enable&&h.disable){if(open){h.enable();}else{h.disable();}}
+    });
   }
+  /* The camera's limits follow the view: at any zoom the window may leave the dataset's frame by a part of its
+     own size and no more, so the coast cannot be dragged out of sight. A tilted view is held by its centre
+     as well: when a move ends with no column's site near the middle of the map, it eases back towards the nearest. The lowest zoom is a step and a half
+     below the whole-coast view. */
+  function fence(){
+    if(!map||map.isMoving())return;
+    var b=box.getBoundingClientRect(),k=512*Math.pow(2,map.getZoom()),part=tilted?0.75:0.6,
+        dx=b.width*part/k*360,dy=b.height*part/k*2*Math.PI,flat;
+    if(!b.width)return;
+    /* Setting the limits is the page's own doing, whatever camera events it raises. */
+    quiet=true;
+    try{
+      map.setMaxBounds([[EXTENT[0][0]-dx,latitude(north(EXTENT[0][1])-dy)],[EXTENT[1][0]+dx,latitude(north(EXTENT[1][1])+dy)]]);
+      flat=map.cameraForBounds(EXTENT,{padding:clearRoom(EXTENT),bearing:0,pitch:0});
+      if(flat&&flat.zoom>0){map.setMinZoom(Math.max(4,flat.zoom-1.5));}
+    }catch(err){}
+    quiet=false;
+    if(tilted&&sites.length){
+      var c=map.getCenter(),cy=north(c.lat),reach=0.3*Math.min(b.width,b.height),near=null,best=Infinity,i,ex,ny,d;
+      for(i=0;i<sites.length;i++){
+        ex=(sites[i][0]-c.lng)/360*k;ny=(sites[i][1]-cy)/(2*Math.PI)*k;d=ex*ex+ny*ny;
+        if(d<best){best=d;near=sites[i];}
+      }
+      best=Math.sqrt(best);
+      if(best>reach+1){
+        map.easeTo({center:[near[0]+(c.lng-near[0])*reach/best,latitude(near[1]+(cy-near[1])*reach/best)],
+          duration:calm()?0:350,essential:true},{own:true});
+      }
+    }
+  }
+  /* Under 760px an open legend never reaches the zoom buttons, whatever the size of its text: it stops short
+     of them and scrolls inside. */
+  function fenceLegend(){
+    var b=box.getBoundingClientRect(),z,l,room;
+    legend.style.maxHeight='';legend.style.overflowY='';legend.style.right='';
+    if(b.width<760&&!legend.classList.contains('shut')&&box.classList.contains('live')){
+      z=zoom.getBoundingClientRect();l=legend.getBoundingClientRect();room=l.bottom-z.bottom-12;
+      if(l.right>z.left&&l.height>room){
+        /* Where too little height is left under the zoom buttons, the legend stops beside them instead. */
+        if(room<140){legend.style.right=(b.right-z.left+12)+'px';room=l.bottom-ctls.lastElementChild.previousElementSibling.getBoundingClientRect().bottom-12;}
+        legend.style.maxHeight=Math.max(room,100)+'px';legend.style.overflowY='auto';
+      }
+    }
+    if(!legend.getAttribute('style'))legend.removeAttribute('style');
+  }
+  /* The area menu is at least as wide as its first label needs, whatever spacing the visitor's own styles add. */
+  function roomForLabel(){
+    var b=box.getBoundingClientRect(),cs,probe,need;
+    area.style.width='';area.style.minWidth='';
+    if(b.width>=760&&area.options.length){
+      cs=getComputedStyle(area);probe=document.createElement('span');
+      probe.textContent=area.options[0].textContent;
+      probe.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font:'+cs.font;
+      box.appendChild(probe);
+      need=Math.ceil(probe.getBoundingClientRect().width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+2);
+      box.removeChild(probe);
+      if(need>area.getBoundingClientRect().width){area.style.width=need+'px';area.style.minWidth=need+'px';}
+    }
+    if(!area.getAttribute('style'))area.removeAttribute('style');
+  }
+  roomForLabel();
+  window.addEventListener('resize',function(){roomForLabel();fenceLegend();});window.addEventListener('load',roomForLabel);
+  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(roomForLabel);}
+  /* The zoom buttons' state at each end of the zoom range. */
+  function floor(){return map.getMinZoom();}
   function limits(){
     if(!map)return;
     var z=map.getZoom(),set=function(el,off){if(off){el.setAttribute('aria-disabled','true');}else{el.removeAttribute('aria-disabled');}};
     set(segs[4],z>=map.getMaxZoom()-0.01);set(segs[5],z<=floor()+0.01);
   }
+
+  /* Whether focus last moved by the Tab key. The map's own focus ring is shown only then. */
+  document.addEventListener('keydown',function(e){if(e.key==='Tab')tabbed=true;},true);
+  document.addEventListener('pointerdown',function(){tabbed=false;box.classList.remove('keys');},true);
 
   /* Controls. Each one acts once the map is ready. */
   function press(a,b){a.setAttribute('aria-pressed','true');b.setAttribute('aria-pressed','false');}
@@ -1163,7 +1417,7 @@ html.map-full{overflow:hidden}
     var apply=function(style){
       switching=false;
       if(!ready)return;
-      kept[i]=style;styleIndex=i;press(segs[i],segs[1-i]);
+      kept[i]=style;styleIndex=i;baseFog=undefined;press(segs[i],segs[1-i]);box.classList.toggle('street',i===1);
       map.setStyle(style,{diff:false});
     };
     if(kept[i]){apply(kept[i]);return;}
@@ -1172,18 +1426,42 @@ html.map-full{overflow:hidden}
       .then(function(r){if(!r.ok)throw new Error('no style');return r.json();})
       .then(apply).catch(function(){switching=false;});
   }
+  /* 3D is for maps 760px wide or more. */
+  function wide(){return box.getBoundingClientRect().width>=760;}
+  function narrow(){if(!wide()){asked=false;if(tilted)setTilt(false);}}
+  function say(text){
+    status.textContent=text;
+    if(said)clearTimeout(said);
+    said=setTimeout(function(){if(status.textContent===text)status.textContent='';said=null;},2000);
+  }
   function setTilt(on){
-    if(!ready||on===tilted)return;
-    tilted=on;press(segs[on?3:2],segs[on?2:3]);
-    if(on){
-      addRelief();
-      map.dragRotate.enable();map.touchZoomRotate.enableRotation();map.touchPitch.enable();map.keyboard.enableRotation();
-      map.easeTo({pitch:58,duration:calm()?0:900,essential:true});
-    }else{
+    if(!ready)return;
+    if(!on){
+      asked=false;press(segs[2],segs[3]);
+      if(!tilted)return;
+      tilted=false;
       map.dragRotate.disable();map.touchZoomRotate.disableRotation();map.touchPitch.disable();map.keyboard.disableRotation();
-      map.easeTo({pitch:0,bearing:0,duration:calm()?0:900,essential:true});
-      map.setTerrain(null);map.setFog(null);
+      map.easeTo({pitch:0,bearing:0,duration:calm()?0:900,essential:true},{own:true});
+      map.setFog(baseFog||null);
+      mode();
+      return;
     }
+    if(tilted||asked||!wide())return;
+    asked=true;press(segs[3],segs[2]);
+    loadHex().then(function(){
+      if(!asked||!ready||!wide()){if(!tilted)press(segs[2],segs[3]);asked=false;return;}
+      asked=false;tilted=true;
+      addColumns();
+      map.dragRotate.enable();map.touchZoomRotate.enableRotation();map.touchPitch.enable();map.keyboard.enableRotation();
+      /* From a view of the whole coast the camera settles on the whole coast again, tilted. Elsewhere it tilts in place. */
+      mode();
+      if(area.selectedIndex===0&&!chosen&&map.getZoom()<TURN){fit(EXTENT);}
+      else{map.easeTo({pitch:PITCH,bearing:BEARING,duration:calm()?0:900,essential:true},{own:true});}
+      say(legendCols.textContent);
+    }).catch(function(){
+      asked=false;press(segs[2],segs[3]);
+      if(!hexWarned){hexWarned=true;console.warn('Shoreline map: the 3D view did not load. The map stays in 2D.');}
+    });
   }
   function forgetArea(){if(area.selectedIndex!==0){area.selectedIndex=0;held=0;}}
   /* Quick presses add up: each one moves on from the zoom the last one asked for. */
@@ -1234,9 +1512,7 @@ html.map-full{overflow:hidden}
     pop.hidden=false;pin.hidden=false;box.classList.add('has-pop');
     pop.scrollTop=0;
     /* The popup is announced once, politely, and the announcement is then cleared so its text is not met twice. */
-    status.textContent=text;
-    if(said)clearTimeout(said);
-    said=setTimeout(function(){if(status.textContent===text)status.textContent='';said=null;},2000);
+    say(text);
     place(true);
   }
   function hidePopup(){
@@ -1251,7 +1527,22 @@ html.map-full{overflow:hidden}
   }
   closePopup=hidePopup;
   popX.addEventListener('click',hidePopup);
+  /* A click or tap on a column moves in on its cell, far enough for the points to take over. */
+  function openCell(f){
+    var cell=cells[f.id]||cells[f.properties.h],ring,x=0,y=0,i;
+    if(!cell)return;
+    ring=cell.geometry.coordinates[0];
+    for(i=0;i<ring.length-1;i++){x+=ring[i][0];y+=ring[i][1];}
+    forgetArea();
+    map.easeTo({center:[x/(ring.length-1),y/(ring.length-1)],zoom:Math.max(TURN+0.3,12.25),bearing:map.getBearing(),pitch:PITCH,
+      padding:{top:0,right:0,bottom:0,left:0},duration:calm()?0:1200,essential:true});
+  }
   function pick(e){
+    if(cols){
+      var cell=map.getLayer('hex')&&map.queryRenderedFeatures(e.point,{layers:['hex']})[0];
+      if(cell)openCell(cell);
+      return;
+    }
     var x=e.point.x,y=e.point.y,reach=14,best=null,bestD=Infinity,
         found=map.queryRenderedFeatures([[x-reach,y-reach],[x+reach,y+reach]],{layers:['points']});
     found.forEach(function(f){
@@ -1300,17 +1591,20 @@ html.map-full{overflow:hidden}
       x=g;
       /* A point hidden by the card or the controls is moved into the clear part of the map. */
       if(fresh===true&&(pt.y>y-24||pt.y<top+10)&&y-top>60){
-        map.easeTo({center:chosen,offset:[0,(top+y)/2-b.height/2],duration:calm()?0:500,essential:true});
+        map.easeTo({center:chosen,offset:[0,(top+y)/2-b.height/2],duration:calm()?0:500,essential:true},{own:true});
+        byHand=true;
       }
     }else{
       w=pop.offsetWidth;h=pop.offsetHeight;
       spots=[[pt.x+18,pt.y-22],[pt.x-18-w,pt.y-22],[pt.x-w/2,pt.y+20],[pt.x-w/2,pt.y-20-h],
+             [pt.x+16,pt.y-16-h],[pt.x-16-w,pt.y-16-h],[pt.x+16,pt.y+16],[pt.x-16-w,pt.y+16],
+             [pt.x+16,pt.y-48-h],[pt.x-16-w,pt.y-48-h],[pt.x+16,pt.y+48],[pt.x-16-w,pt.y+48],
              [z.left-12-w,top],[b.width-g-w,bottom-h-44],[g,top]];
       for(i=0;i<spots.length;i++){
         x=Math.min(Math.max(spots[i][0],g),b.width-g-w);y=Math.min(Math.max(spots[i][1],top),bottom-h);
         spot={left:x,right:x+w,top:y,bottom:y+h};ok=y>=top;
         for(j=0;ok&&j<list.length;j++){if(overlaps(spot,list[j],12))ok=false;}
-        if(ok&&i<4&&pt.x>x-9&&pt.x<x+w+9&&pt.y>y-9&&pt.y<y+h+9)ok=false;
+        if(ok&&i<12&&pt.x>x-9&&pt.x<x+w+9&&pt.y>y-9&&pt.y<y+h+9)ok=false;
         if(ok)break;
       }
       if(bottom-top<h){y=top;pop.style.maxHeight=Math.max(bottom-top-32,60)+'px';}
@@ -1320,7 +1614,7 @@ html.map-full{overflow:hidden}
 
   /* Full screen: gestures act on the map directly. In the page, they need two fingers or a modifier key,
      so the map does not trap scrolling. */
-  onFull=function(){if(map){map.setCooperativeGestures(!open);map.resize();place();hint();}};
+  onFull=function(){if(map){gestures();map.resize({own:true});fence();place();hint();}frame();};
 
   /* Starting. The map never starts on its own: it waits for a sign from the visitor.
      A scroll, wheel, touch or key press starts it once half of the map is on screen or its top is at or above
@@ -1337,6 +1631,8 @@ html.map-full{overflow:hidden}
   /* The pointer counts only when it has moved, so a pointer resting over the map does not start it. */
   function pointed(e){
     acted=true;
+    /* A finger crossing a sliver of the map does not start it: touch needs the map well on screen, as scrolling does. */
+    if(e.pointerType==='touch'){if(near())start();return;}
     if(lastX!==null&&(e.screenX!==lastX||e.screenY!==lastY)){start();}
     lastX=e.screenX;lastY=e.screenY;
   }
