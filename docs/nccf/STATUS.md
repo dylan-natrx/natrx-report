@@ -1872,5 +1872,64 @@ Vercel preview. Not merged. The story page was not touched.
 
 ### Next step
 
-Step 3, the live map, which replaces the contents of `#map-root` only. Then NCCF's placeholders.
-Then merge.
+Step 3, the live map, was built in the next session and is recorded below. After it: NCCF's
+placeholders, then merge.
+
+---
+
+## Session 14, 2026-12-01: step 3, the live map
+
+Same branch, `nccf-data-page`. Stopped at a Vercel preview again. Not merged.
+
+### Step 2 closed
+
+- The design was signed by a fifth independent critique with no must-fix items. The function
+  review passed 18 of 18.
+- One optical fix followed the sign-off: the three stat numerals now sit with their ink on the
+  column edge.
+
+### What step 3 built
+
+- **The live map.** A Mapbox GL map inside `#map-root`, in place of the static placeholder.
+- **Lazy start.** Nothing loads until a sixth of the map is on screen, or a map control, the "Map"
+  link or "Explore the map" is used. A Mapbox map load is billed when the map initialises, so a
+  visitor who never reaches the map costs nothing.
+- **Basemaps.** Satellite and Street.
+- **Points.** All 77,138 points in one layer, coloured by rate in the legend's five bins.
+- **Popup.** A click or tap opens the nearest point's area name, rate, net movement and trend
+  consistency.
+- **Controls.** The area menu, filled at run time. 2D and 3D. Zoom buttons. Gestures are
+  cooperative outside full screen, so the map does not trap page scrolling.
+- **Fallback.** The static image and the disabled controls stay when there is no token, no WebGL,
+  a failed load or no JavaScript.
+
+### Files
+
+- `public/data/map/points.geojson`: all 77,138 points. Coordinates at 5 decimals. Properties are
+  `a` site id, `r` rate at 2 decimals, `q` R squared at 2 decimals, and `n` net movement at
+  1 decimal, absent where the source is null.
+- `public/data/map/areas.json`: the 39 areas, each with an id, a name and a bounding box.
+- `public/data/map/vendor/`: Mapbox GL JS 3.23.1, served from the site's own origin, with its
+  licence.
+- `src/app/projects/nccf/data/route.ts`: replaces the token placeholder in the page from
+  `NEXT_PUBLIC_MAPBOX_TOKEN` at request time.
+
+### Watch for
+
+- **Production appears to have no value for `NEXT_PUBLIC_MAPBOX_TOKEN`.** The page shows the
+  static fallback there until it is set.
+- The token is public and currently unrestricted by URL.
+- Mapbox adds third-party requests to `api.mapbox.com` and `events.mapbox.com`, and writes three
+  `mapbox.eventData` keys to localStorage.
+- Rounding rates to 2 decimals moves 290 points (0.38%) into the neighbouring colour bin. In
+  exchange, a point's colour always agrees with the number shown.
+- Area names are the data's own slugs in title case and need the owner's review.
+- On a slow 4G phone the map takes about 12 seconds to go live, almost all of it the 0.9 MB points
+  file. A columnar file of about 0.43 MB would roughly halve that.
+- Everything was tested in Chromium with software WebGL only. Safari, Firefox, real phones and a
+  real GPU still need a pass.
+- Headless tests need software WebGL flags, or the page correctly falls back to the static image.
+
+### Next step
+
+Review of the live map on the preview, then the owner's calls, then merge.
