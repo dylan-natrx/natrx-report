@@ -2017,3 +2017,40 @@ design not signed with six must-fix items, function 19 of 22. The main findings,
 
 A third review round on the new preview, the analyst's files and answers, the owner's calls, then
 merge.
+
+---
+
+## Session 15, 2026-12-01: map pass, owner's notes, main merged
+
+Same branch, `nccf-data-page`. Stopped at a Vercel preview, as a draft for the analyst to review.
+Not merged into main.
+
+### What went in
+
+- **Map pass.** Fixes to the 3D view, and columns coloured by erosion intensity. The hexagon file
+  and `hex-meta.json` were regenerated with the intensity property `m`.
+- **The owner's notes.** The EPA disclaimer in place of its placeholder. Real contacts with mail
+  links. Three partner logos, with a new `natrx-green.svg`. "produced by Natrx for" in the intro.
+- **Main merged into the branch.** Main had moved to `cf6a3ea` with two story page releases. The
+  merge had no conflicts. The story file and `CLAIMS.md` on the branch are byte for byte the same
+  as main, and the branch still differs from main only in data page paths and the one middleware
+  matcher change.
+
+### What went wrong, and how it was solved
+
+- A builder session was cut off by a login timeout. It was resumed and finished.
+- The "Show the whole coast" bug in 3D shipped in `bb6f774`: the view was framed more tightly
+  after an area had been chosen, and the tallest columns ran under the zoom buttons. It is fixed in
+  this pass.
+
+### Watch for
+
+- Safari, Firefox and real phones are still untested. Everything was checked in Chromium with
+  software WebGL.
+- The land-lost recipe behind the hexagon columns is provisional and awaits the analyst.
+- The intro at 320px.
+- Two placeholders remain on the page: the licence and the report PDF size.
+
+### Next step
+
+The analyst's review of the preview.
