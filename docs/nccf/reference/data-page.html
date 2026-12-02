@@ -327,7 +327,7 @@ html.map-full{overflow:hidden}
 @media (max-height:499px){.seg.view{display:none}}
 /* With the 3D columns on screen the legend shows their key in place of the five colours. */
 .legend-cols{display:grid;gap:8px;line-height:1.6}
-/* Two lines: what a column's height means, then what its colour means, each beside its own small mark. */
+/* Two lines: what a column's height means, then what its color means, each beside its own small mark. */
 .legend-cols>div{display:flex;align-items:center;gap:14px}
 /* The label stays on one line where it fits, and otherwise breaks after its comma. */
 .legend-cols i{font-style:normal;white-space:nowrap;display:inline-block}
@@ -565,7 +565,7 @@ html.map-full{overflow:hidden}
 <div class="seg zoom" id="map-zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 1v12M1 7h12"/></svg></button><button type="button" aria-label="Zoom out"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 7h12"/></svg></button><button type="button" aria-label="Show the whole coast"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="2.5" width="12" height="9"/><circle cx="7" cy="7" r="1.6" fill="currentColor" stroke="none"/></svg></button></div>
 </div>
 <div class="legend" id="map-legend">
-<div class="mono legend-cols" id="map-legend-cols" hidden><div><svg aria-hidden="true" width="16" height="26" viewBox="0 0 16 26"><path d="M8 1l7 3.5v17L8 25l-7-3.5v-17z" fill="#F0452B"/><path d="M8 8v17l7-3.5v-17z" fill="#B92F1B"/><path d="M8 1l7 3.5L8 8 1 4.5z" fill="#FF7A5C"/></svg><span><i>Column height = land lost,</i> <i>2012 to 2022</i></span></div> <div><svg aria-hidden="true" width="16" height="10" viewBox="0 0 16 10"><path d="M0 0h4v10H0z" fill="#C8644F"/><path d="M6 0h4v10H6z" fill="#F0452B"/><path d="M12 0h4v10h-4z" fill="#FF3A1C"/></svg><span><i>Column colour = how fast</i> <i>the shore is eroding</i></span></div></div>
+<div class="mono legend-cols" id="map-legend-cols" hidden><div><svg aria-hidden="true" width="16" height="26" viewBox="0 0 16 26"><path d="M8 1l7 3.5v17L8 25l-7-3.5v-17z" fill="#F0452B"/><path d="M8 8v17l7-3.5v-17z" fill="#B92F1B"/><path d="M8 1l7 3.5L8 8 1 4.5z" fill="#FF7A5C"/></svg><span><i>Column height = land lost,</i> <i>2012 to 2022</i></span></div> <div><svg aria-hidden="true" width="16" height="10" viewBox="0 0 16 10"><path d="M0 0h4v10H0z" fill="#C8644F"/><path d="M6 0h4v10H6z" fill="#DC553D"/><path d="M12 0h4v10h-4z" fill="#FF3A1C"/></svg><span><i>Brighter column =</i> <i>shore eroding faster</i></span></div></div>
 <div class="mono legend-title">Shoreline change, feet per year</div>
 <button type="button" class="legend-head mono" id="map-legend-head" aria-expanded="true" aria-controls="map-legend-body"><span>Shoreline change, feet per year</span><span class="legend-dots" aria-hidden="true"><i style="background:#F0452B"></i><i style="background:#F58B4C"></i><i style="background:#F3C98B"></i><i style="background:#DAD7CC"></i><i style="background:#62AEEA"></i><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 6.5l5-5 5 5"/></svg></span></button>
 <div class="legend-body" id="map-legend-body">
