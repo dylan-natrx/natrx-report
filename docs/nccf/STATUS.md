@@ -2054,3 +2054,49 @@ Not merged into main.
 ### Next step
 
 The analyst's review of the preview.
+
+## Session 16, 2026-12-02: draft sent to Nick
+
+**Where the project lies.** The data page draft is with Nick Brady for review. Dylan sent it on 2026-12-02. Nothing moves on the data page until his answers come back. The data page is not merged and not live. Production `nccf.natrx.report/data` still returns 404.
+
+- Branch `nccf-data-page`, HEAD `1217fa4`, pushed. No PR.
+- Current preview: https://bop-dj9s35oj9-dylan-natrx.vercel.app/data?tenant=nccf
+- Story page: live on main (`cf6a3ea`), unchanged this session. The press release is out and is not to be changed.
+
+### What was done and why
+
+- **Natrx logo in the partner row.** Swapped the teal logo with tagline for the official teal logo with the orange dot and no tagline, because the tagline could not be read at that size. Dylan's call. The brand folder has no SVG of that version, so the official `Logo no line/Natrx-Logo.png` (972 x 180) is used untouched as `public/images/nccf-data/natrx-logo.png`. `natrx-green.svg` is removed. The row now stops 24px short of the column edge when the three logos sit in one line.
+- **Header stays "NCCF x NATRX".** Dylan's call. Nick's brief puts Natrx in the credits only. Left for Nick to raise if it matters to him.
+- **A fresh reviewer checked the new preview** at six widths and compared it with the last one: ready, only the logo row changed, logo file byte-identical to the official source.
+- **Review document for Nick.** Rewritten in the passive ("what was done", no we, us or our) and trimmed so each item states the situation and the ask. Two forms, same content:
+  - Claude doc: https://claude.ai/artifact/H6n6nhMD3BdB6x2U9jAGuG
+  - Two-page Natrx-styled PDF, the one Dylan sent. It and its HTML source are in the Marketing shared drive: `_natrx.report-pages/NCCF x Natrx/_data-page-handoff/nick-review-pdf/`. Styled from `Natrx Design System 2` (Inter, JetBrains Mono labels, Deep Water, Shoreline, oyster rules). To re-render, print the HTML to PDF with headless Chrome.
+
+### What Nick was asked
+
+Part one, a yes or his own file for each: CSV download, map points (one GeoJSON, no tiles), 3D hexagon recipe (H3 res 7, 401 cells, rate x 10 years x `rect_width`, eroding points only, about 2,728 acres), column colour by erosion rate, the 39 area names, the five legend classes.
+
+Part two, seven open questions:
+1. `rect_width` is in metres in three areas and feet in 36. Is converting to feet right, and should `rect_width` and `source_file` be fixed or dropped from the public downloads?
+2. Hyde does not stand out in 3D. Should it, and by what measure?
+3. North River and Core Sound have blank `epr_ft_per_year` and `nsm_ft` (20,112 rows). Expected?
+4. Hoop Pole covers about 8 years, not 10. Different imagery dates, and should the page say so?
+5. The 44%: fastest tenth of eroding shoreline (44.4 to 44.6%) or of all shoreline (47%)?
+6. 2,500 miles and 50 metre intervals: which basis, given widths average 36 metres and total about 1,700 miles?
+7. 157 duplicate pairs: leave or remove?
+
+### What to watch for
+
+- **Accounts on the Mac mini.** `gh` and the Vercel CLI default to `dylan-monday`. Pushes to this repo need the `dylan-natrx` credential. Switch before starting the next Natrx session.
+- **Previews build on push.** Vercel builds a preview for each push to this branch, so a separate CLI deploy is not needed.
+- **Not tested:** Safari, Firefox, real phones. Everything ran in Chrome with touch emulation.
+- **Hexagon data is marked provisional** (`hex-meta.json`) until Nick confirms the recipe.
+
+### Next step
+
+When Nick replies:
+1. Apply his answers: his files or the confirmed recipe, units, the blanks line, duplicates, the 44% and miles wording, a few words explaining the 3D colour.
+2. Small polish list in `CALLS-FOR-DYLAN.md` (item 52), and "click" versus "tap" on phones.
+3. Test Safari, Firefox and a real phone.
+4. NCCF fills the two placeholders left on the page: the licence and the report PDF size. NCCF signs off.
+5. Only then, on Dylan's word: merge and go live. The CSV URL is permanent once live.
