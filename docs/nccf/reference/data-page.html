@@ -118,15 +118,15 @@ main a,main button,main select{scroll-margin-top:calc(var(--header-h) + 12px);sc
 .partners{--pw:calc(min(100%,367.5px) - 28px);display:grid;grid-template-columns:calc(var(--pw) * .459) calc(var(--pw) * .541);gap:16px 28px;align-items:center;margin-top:28px;padding-top:20px;border-top:1px solid var(--ink-22)}
 .partners img{width:100%;height:auto}
 /* The smaller third logo sits beneath the two partners in a narrow column. Where the column is wide enough all
-   three share the row and scale together. */
-.logo-natrx{grid-column:1/-1;max-width:89px}
+   three share the row and scale together, and the row stops 24px short of the column's edge. */
+.logo-natrx{grid-column:1/-1;max-width:80px}
 .title>div:last-child{container-type:inline-size}
 /* The intro keeps the Federation's name whole unless its column is under 289px, and in a column of 289 to 328px it
    also keeps two short phrases whole, so no line is left with one or two stray words. */
 @container (max-width:288px){.lede-name{display:inline}}
 @container (min-width:288.01px) and (max-width:328px){.lk{display:inline-block}}
 @container (min-width:430px){
-  .partners{--pw:calc(min(100%,484.5px) - 56px);grid-template-columns:calc(var(--pw) * .3636) calc(var(--pw) * .4287) calc(var(--pw) * .2077)}
+  .partners{--pw:calc(min(100% - 24px,484.5px) - 56px);grid-template-columns:calc(var(--pw) * .368) calc(var(--pw) * .434) calc(var(--pw) * .198)}
   .logo-natrx{grid-column:auto;max-width:none}
 }
 
@@ -522,7 +522,7 @@ html.map-full{overflow:hidden}
 <div class="partners">
 <img src="/images/nccf-data/nccf-logo.png" alt="North Carolina Coastal Federation" class="logo-nccf" width="419" height="156">
 <img src="/images/nccf-data/acc-logo.png" alt="Atlantic Conservation Coalition, a natural and working lands partnership" class="logo-acc" width="900" height="245">
-<img src="/images/nccf-data/natrx-green.svg" alt="Natrx" class="logo-natrx" width="2417" height="704">
+<img src="/images/nccf-data/natrx-logo.png" alt="Natrx" class="logo-natrx" width="972" height="180">
 </div>
 </div>
 </section>
