@@ -2100,3 +2100,23 @@ When Nick replies:
 3. Test Safari, Firefox and a real phone.
 4. NCCF fills the two placeholders left on the page: the licence and the report PDF size. NCCF signs off.
 5. Only then, on Dylan's word: merge and go live. The CSV URL is permanent once live.
+
+## Session 16, later on 2026-12-02: 3D key, and one open item
+
+### What was done and why
+
+- **3D key has a second line.** Dylan could not tell what column brightness meant. The key now reads "Column height = land lost, 2012 to 2022" and "Brighter column = shore eroding faster", with a three-step swatch (`#C8644F`, `#DC553D`, `#FF3A1C`). Commits `0e93b39` and `962ee27`. This closes item 51 in `CALLS-FOR-DYLAN.md`, unless Nick objects to the color reading.
+- **Link that always shows the latest build:** https://bop-git-nccf-data-page-dylan-natrx.vercel.app/data?tenant=nccf. The link in Nick's PDF and Claude doc (`bop-dj9s35oj9`) is a frozen snapshot from before the key change. Dylan has a short note to send Nick with the new link; whether he sent it is not recorded here.
+
+### What went wrong, and how it was solved
+
+- The first key wording used "colour" and did not say which way brightness runs. The page is in American English. The fresh reviewer caught both, and the middle swatch chip being too close to its neighbor. Fixed in `962ee27`. Use American spelling on the page.
+- The second pass (wording and swatch only) was checked on the deployed page by the orchestrator, not by a second fresh reviewer.
+
+### Open item, to decide with Nick's comments
+
+- **In 3D, zooming in looks like a switch back to 2D.** Columns give way to points at zoom 10, and choosing an area from the dropdown always lands past that. The camera stays tilted and the 3D button stays on, but nothing tells the visitor why the columns went. Dylan read it as a possible glitch. Options: leave it; add a short line to the 3D key when the columns drop out, such as "Zoom out for columns" (recommended); keep columns at every zoom (not advised, they hide the points). Not built. Item 55 in `CALLS-FOR-DYLAN.md`.
+
+### Next step
+
+Unchanged from above, plus: decide the open item with Nick's comments, and if Nick is using the latest link, point the Claude doc and the PDF source at it and re-render the PDF.
