@@ -6,7 +6,16 @@ Public-facing project page for the Natrx engagement with the North Carolina Coas
 **Home:** `nccf.natrx.report`, live behind the gate. **The deployed site is behind the reference file.**
 **Target:** publication follows NCCF's own data release, expected fall 2026. No date yet.
 
+**Update, 2026-12-03:** the story page is public at `nccf.natrx.report`, and a second page, the open data page, is live at `nccf.natrx.report/data` (noindex, unlinked, awaiting NCCF sign-off). The Status, Home and Current blockers lines here describe August and are history. `STATUS.md` is current: start at its last sessions.
+
 ---
+
+## The data page
+
+- **What it is:** where agencies and researchers see, download and cite the shoreline erosion dataset. Brief: "Hosted Erosion Data Brief" in Natrx's Notion, by Nick Brady.
+- **Where it lives:** one file, `reference/data-page.html`, served by `src/app/projects/nccf/data/route.ts`. Downloads in `public/data/files/`, map data in `public/data/map/`.
+- **Standing rules:** in the repo's `CLAUDE.md` under "NCCF data page".
+- **Open calls for the owner:** `CALLS-FOR-DYLAN.md` in the Marketing shared drive, `_natrx.report-pages/NCCF x Natrx/_data-page-handoff/`. The draft note to Jacob Boyd is beside it.
 
 ## Documents here
 

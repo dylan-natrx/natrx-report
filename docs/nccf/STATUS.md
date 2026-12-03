@@ -2164,3 +2164,23 @@ Dylan sends Nick the latest link. Then NCCF's two placeholders (license, report 
   - `/data/files/nc_sca_1m_2012-2022_marsh_edge_geojson.zip`
 - **Watch for:** the license line and the report PDF size are still bracketed placeholders on the live page. The data files themselves are not noindex. Safari, Firefox and real phones are untested. The Mapbox questions (whose account, unrestricted token) now apply to a live page.
 - **Next step:** NCCF review and sign-off, their two placeholders, the report PDF, a browser pass, then the link from the story page.
+
+### Everything decided on 2026-12-03, in one place
+
+From Nick Brady's review:
+- Remove the count of analysis areas and the area names from the page, and the area menu.
+- His wording for the sea-level bullet, and a fifth bullet on natural marsh shorelines.
+- Legend: "Eroding faster than 4 ft/yr". The five legend classes are final.
+- Drop `rect_width` and `source_file` from the public downloads. His metre and feet reading was confirmed.
+- Map points stay as one GeoJSON file, no tiles.
+- The hexagon recipe is right. Keep the 2,728 acre total off the page. Column color by rate is a fair reading.
+- Hyde not standing out is fine. Hoop Pole: ignore. The 44% is the fastest tenth of eroding points. Keep "about 2,500 miles" (the merged 2022 shoreline is 2,487 miles) and "about 50-meter intervals". Leave the duplicates.
+
+From Dylan:
+- Remove the CSV.
+- No line about North River and Core Sound. The popup must not show an empty "Net movement", and it does not.
+- Columns keep turning to points on zooming in. Add "Zoom back to 3D".
+- Go live at `/data`, unlinked, so Jacob and others can review and approve.
+- A note to Jacob Boyd is drafted and waits until Nick is ready to share the page. It is in the Marketing shared drive: `_natrx.report-pages/NCCF x Natrx/_data-page-handoff/NOTE-TO-JACOB-draft.md`.
+
+The standing rules that follow from these are in the repo's `CLAUDE.md`, under "NCCF data page".

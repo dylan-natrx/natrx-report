@@ -171,6 +171,26 @@ The glossary lives in the drawer, not in § 5 page flow. Do not reintroduce it a
 
 ---
 
+## NCCF data page (`nccf.natrx.report/data`)
+
+Everything above is BOP. These rules cover the NCCF open data page. They were decided with the analyst (Nick Brady) and the owner on 2026-12-03. Do not relitigate without instruction. State and history: `docs/nccf/STATUS.md`.
+
+- **The download URLs are permanent.** `/data/files/nc_sca_1m_2012-2022_marsh_edge.gpkg` and `/data/files/nc_sca_1m_2012-2022_marsh_edge_geojson.zip`. Never rename or move them.
+- **No CSV download.** The data is spatial.
+- **No count of analysis areas and no analysis area names on the page.** They are the analyst's internal labels. No area menu on the map. The `site` and `site_id` fields stay in the download files and the field table.
+- **`rect_width` and `source_file` stay out of the public downloads.**
+- **The land-lost total (about 2,728 acres) stays off the page and out of public files.** It is not a figure from the report.
+- **Leave the duplicate points in.** Removing them would change the 77,138 count the report cites.
+- **No notes on the page about North River and Core Sound, or Hoop Pole.** The popup leaves "Net movement" out where the source is blank.
+- **Figures that stay as written:** "about 2,500 miles", "about 50-meter intervals", 82%, 44%.
+- **3D:** columns give way to points when zoomed in. That stays. "Zoom back to 3D" is the way back.
+- **The page is noindex and unlinked** until the owner says to link it from the story page.
+- **American English, no em or en dashes.** Check dashes with Python, not grep.
+- **Every change gets a fresh reviewer** who has not seen the previous round, judging the page itself for craft, with an orphan scan.
+- **Pushes need the `dylan-natrx` GitHub credential.** The Mac mini defaults to another account.
+
+---
+
 ## Tech stack
 
 Stack as built: `docs/SPEC_NOTES.md`. Standing rules:
