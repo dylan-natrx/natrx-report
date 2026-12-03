@@ -1760,3 +1760,395 @@ Everything on the session 11 list stands. **Nothing opened in this session is st
 closed on Dylan’s instruction that copy supplied by the client stands on the client’s authority.
 `CLAIMS.md` carries it as CONFIRMED (client-supplied) with the provenance recorded. The DNCR
 question closed on the same instruction, with the funding paragraph released unchanged.
+
+---
+
+## Session 13, 2026-11-30: the public data page
+
+A second NCCF page, separate from the story. Built on branch `nccf-data-page` and stopped at a
+Vercel preview. Not merged. The story page was not touched.
+
+### What was done
+
+- **The page.** A public data page for the nccf tenant at `/data`.
+  `src/app/projects/nccf/data/route.ts` serves `docs/nccf/reference/data-page.html` unchanged, the
+  same way the story route serves its file. The page is noindex (header and meta tag) and linked
+  from nowhere.
+- **The downloads.** Three files at `/data/files/`, from `public/data/files/`: the GeoPackage, the
+  zipped GeoJSON, and a CSV generated from the GeoPackage with nine columns and 77,138 rows. The
+  report PDF row holds a disabled "Coming soon" button.
+- **The map.** A static placeholder inside `#map-root`, with a working full screen toggle. The
+  basemap, view and area controls are inert.
+- **The one shared platform change.** The middleware matcher token `data` became `data/`. The bare
+  path `/data` now reaches the tenant rewrite, and files inside `/data/` stay static. Side effects
+  found in testing: on the gated demo tenant the bare `/data` now redirects to login where it used
+  to 404, and on the apex host it now redirects where it used to 404. The story page and BOP were
+  verified byte for byte unchanged against a build of main.
+- **Review screenshots.** `docs/nccf/handoff/data-page/` holds the build beside the approved
+  reference at 375, 768, 1280 and 1920, with a README listing the approved differences.
+
+### What went wrong, and how it was solved
+
+- The page was first built at another address, because the matcher excluded anything starting with
+  `data`. It moved to `/data` once the matcher change was approved.
+- Google Fonts sometimes serves a second set of font files with different metrics, which wrecks
+  screenshot diffs. Record one set and replay it for both pages.
+- Playwright's `locator.click()` hangs on `aria-disabled` controls. Use coordinates or `force`.
+- A native select's text can sit 1px differently after it is laid out again at a fractional y. The
+  page now settles the area select once on load.
+
+### Watch for
+
+- **The dataset is already public.** The repo is public, so the files were public as soon as the
+  branch was pushed, while the licence line is still a placeholder.
+- The data files are not noindex in production. Only the page is.
+- Vercel serves the files with `content-disposition: inline`. The page's `download` attribute still
+  saves them, but a file URL opened directly can display in the browser.
+- Bracketed placeholders are waiting on NCCF: the licence, two contacts, the EPA acknowledgement
+  and the report PDF size.
+- The three handoff images `coast-points.svg`, `natrx-white.svg` and `acc-logo.png` under
+  `public/images/nccf-data/` carry embedded content credentials, as delivered in the handoff folder.
+- The source data has a site named `hyde_country_airport` (probably county) and 20,112 rows with
+  empty `epr_ft_per_year` and `nsm_ft`.
+- The last Production deployment is in Error and the live build is weeks old, so a merge ships
+  everything since.
+- Stale comments about the old `/data` exclusion remain in `src/app/projects/nccf/route.ts:22`,
+  `docs/SESSION_HANDOFF.md` and `docs/nccf/DESIGN-DIRECTION.md`.
+
+### The design polish round
+
+- **Why it happened.** The owner looked at the preview and saw orphaned words and other design
+  deficiencies. Earlier reviews had judged the build against the reference and treated the
+  reference's own flaws as acceptable.
+- **What changed.** Wrapping controls and non-breaking spaces throughout, so no word sits alone on a
+  last line. The title block aligns to the top, with both logos on one row and the credit beneath.
+  Stats run three across from 720px. Body line lengths are capped. The field table stacks up to
+  1100px and sets names and descriptions on one baseline. Download rows have a two-column layout on
+  tablets. The citation uses a true italic, and fallback font faces are sized to the web fonts.
+  Hover states, fact labels at 11.5px and a fade on the phone nav were added. Nav jumps land 48px
+  under the header. The map lands under the header with its controls visible, its controls form one
+  block on phones, and the legend keeps its natural width from 401px.
+- **The build now departs from the reference on purpose.** The diff images in
+  `docs/nccf/handoff/data-page/` show intended differences, listed in the README there.
+- **The lesson.** A design review must judge the page itself across the whole width range, with an
+  orphan scan of every text block. Comparing with a reference is not enough.
+- **Watch for.** Wrapping relies on `text-wrap` balance and pretty, with non-breaking spaces as the
+  fallback. Everything was tested in Chromium only, so Safari, Firefox and a real iPhone still need
+  a pass. Fallback font metrics were measured on macOS only.
+- **A second round followed.** A second independent critique found more: names splitting across
+  lines, a stub heading break, the legend cut off after the map jump, uneven stat labels and
+  cramped in-between layouts. A function review of the first polish found two regressions it had
+  introduced: the nav fade dimmed a fully visible link on large phones, and a no-wrap heading span
+  overflowed under user text spacing at 320px. Both are fixed.
+- **What the second round changed.** Place and organisation names stay whole. Section headings
+  scale between 40 and 52px. Stat labels set in two lines at every width. The field table has two
+  columns on tablets and stacks between 901 and 1199px. The four row buttons are one size. The
+  phone nav fades on both edges and never over a fully visible link. The map is now as tall as the
+  window below the header, between 600 and 960px, so the map and its legend fit under the header
+  after the jump. The area menu draws its own arrow, and the map controls and legend align to the
+  page gutter.
+- **The second lesson.** Every polish round needs a fresh reviewer who has not seen the previous
+  one. A fix that forbids wrapping must be tested under enlarged text spacing.
+- **Watch for, second round.** On phones with browser bars showing, the map's 600px minimum height
+  can still cut the legend's bottom edge after the jump. Lowering the minimum on phones is an open
+  call for the owner.
+- **A third, small round.** A third independent critique found the page close and left five small
+  items, now built: title buttons full width on narrow phones, the "How to use" rules aligned
+  across columns, the field table stacked up to 1287px, and map controls and legend on the content
+  column's edges at every width. The fifth, a small arrow cue beside the phone nav when links are
+  hidden, was added here and then removed in the fourth round.
+- **Function review of the second round.** It passed 22 of 22 and noted that stat numerals could
+  break mid-number under enlarged text spacing. Numerals now never break, and a small script steps
+  their size down only when a reader's text spacing makes one wider than its column.
+- **Watch for, third round.** The map's height follows the window, so captures taken at a
+  different window height than the one being compared will show a different map height. Fix the
+  viewport before comparing. A test agent ended the session by killing a parent process, so stop
+  servers only by the PID recorded at launch.
+- **A fourth, very small round.** A fourth independent critique found the page clean apart from
+  four small items, now built. The nav arrow cue added in the third round was removed because it
+  read as fussy. The field table was simplified to three states, with no two-column layout on
+  desktop. The title intro's rag was fixed between 1168 and 1327px. The citation box spans its
+  column on tablets.
+
+### Next step
+
+Step 3, the live map, was built in the next session and is recorded below. After it: NCCF's
+placeholders, then merge.
+
+---
+
+## Session 14, 2026-12-01: step 3, the live map
+
+Same branch, `nccf-data-page`. Stopped at a Vercel preview again. Not merged.
+
+### Step 2 closed
+
+- The design was signed by a fifth independent critique with no must-fix items. The function
+  review passed 18 of 18.
+- One optical fix followed the sign-off: the three stat numerals now sit with their ink on the
+  column edge.
+
+### What step 3 built
+
+- **The live map.** A Mapbox GL map inside `#map-root`, in place of the static placeholder.
+- **Lazy start.** Nothing loads until the visitor gives a sign near the map, or uses a map control,
+  the "Map" link or "Explore the map". A Mapbox map load is billed when the map initialises, so a
+  visitor who never reaches the map costs nothing.
+- **Basemaps.** Satellite and Street. Street is Mapbox's pale `light-v11` style.
+- **Points.** All 77,138 points in one layer, coloured by rate in the legend's five bins.
+- **Popup.** A click or tap opens the nearest point's area name, rate, net movement and trend
+  consistency.
+- **Controls.** The area menu, filled at run time. 2D and 3D, described under "3D view" below.
+  Zoom buttons. Gestures are cooperative outside full screen, so the map does not trap page
+  scrolling.
+- **Fallback.** The static image and the disabled controls stay when there is no token, no WebGL,
+  a failed load or no JavaScript.
+
+### Files
+
+- `public/data/map/points.geojson`: all 77,138 points. Coordinates at 5 decimals. Properties are
+  `a` site id, `b` colour bin from the unrounded source value, `r` rate rounded once to 1 decimal,
+  `q` R squared at 2 decimals, and `n` net movement at 1 decimal, absent where the source is null.
+- `public/data/map/areas.json`: the 39 areas, each with an id, a name and a bounding box.
+- `public/data/map/vendor/`: Mapbox GL JS 3.23.1, served from the site's own origin, with its
+  licence.
+- `src/app/projects/nccf/data/route.ts`: replaces the token placeholder in the page from
+  `NEXT_PUBLIC_MAPBOX_TOKEN`. It reads the variable at run time, by a form the bundler does not
+  inline, so a changed value takes effect without a rebuild. Proved with dummy values: a build made
+  with one value served the value set when the server started, and an empty attribute when the
+  variable was missing or did not start with `pk.`.
+
+### Watch for
+
+- **Production very likely does have a value for `NEXT_PUBLIC_MAPBOX_TOKEN`.** The live BOP bundle
+  carries a working token, so the map would go live in production on merge.
+- The token is public and currently unrestricted by URL.
+- Mapbox adds third-party requests to `api.mapbox.com` and `events.mapbox.com`, and writes three
+  `mapbox.eventData` keys to localStorage.
+- Each popup rate is rounded once from the source, and each colour comes from the unrounded source
+  value. So 2,797 points (3.6%) just past a legend boundary show the boundary figure itself. That
+  is expected.
+- Area names are the data's own slugs in title case and need the owner's review.
+- On a slow 4G phone the map takes about 12 seconds to go live, almost all of it the points file,
+  which is about 0.83 MB gzip and about 0.9 MB brotli. A columnar file of about 0.43 MB would
+  roughly halve that.
+- Everything was tested in Chromium with software WebGL only. Safari, Firefox, real phones and a
+  real GPU still need a pass.
+- Headless tests need software WebGL flags, or the page correctly falls back to the static image.
+- Mapbox's library writes the token into its own "Improve this map" link in the live DOM. Test
+  scripts must redact it before logging the map's DOM, links or request addresses.
+- The Mapbox account behind the token is not a Natrx-named account. The owner needs to confirm
+  where map loads bill.
+- The map starts only on a sign from the visitor: a scroll, wheel, touch or key press near the map,
+  the pointer moving over it, focus, a map control or a link to the map. An idle load makes no
+  Mapbox request at any window size.
+- A start no longer fails on a single tile, glyph or sprite error. A start that has not finished
+  after 90 seconds is abandoned.
+
+- The source data's `rect_width` is in metres for site ids 252 to 254 and in feet for the other 36,
+  with nothing in the file saying so. `nsm_ft` and `epr_ft_per_year` are null for all of
+  `north_river` and `core_sound`. `hoop_pole` spans about 8 years. These are questions for the
+  analyst, and they affect the public downloads.
+- The page switches off the library's one-finger tap zoom through its internal handler table, which
+  a library update could change. The lines check that each handler exists before using it.
+- The story page at `/` still quotes figures from the superseded data with ponds: a headline of
+  45.81% against this page's 44%, and "about 93,000" points. An audit lists them for the owner. The
+  story was not changed.
+- Found while testing the 3D build and not yet fixed: in 3D at zoom 16 and closer, the view eases
+  back towards the nearest hexagon's centre after every move, so points far from a centre cannot be
+  reached there. They can in 2D. And "Show the whole coast" in 3D frames the coast more tightly
+  after an area has been chosen, or after a return from 2D, than on the first press of 3D. In the
+  tighter view the tallest columns run under the zoom buttons.
+
+### The written brief
+
+- The analyst's brief for this page lives in Natrx's Notion as "Hosted Erosion Data Brief". It was
+  not in the repo or the handoff folder when the map was built.
+- The page and the 2D map match it. The 3D view did not, and was rebuilt.
+- The brief asks for MapLibre with a free satellite source, analyst-supplied vector tiles and a
+  hexagon file. This build uses Mapbox GL and loads the points directly, which the brief's
+  "MapLibre or similar" allows. Moving stack is an open call for the owner.
+
+### 3D view
+
+- Hexagon columns, as the brief describes: each column's height is proportional to the land lost
+  in its cell. They are drawn with Mapbox's fill-extrusion layer from precomputed H3 resolution 7
+  polygons.
+- Columns show below zoom 10.5 and the coloured points above it. The legend then reads "Column
+  height = land lost, 2012 to 2022".
+- The 3D control is hidden under 760px, where the map is 2D only.
+- The hexagon files are loaded on first use.
+
+### Provisional hexagon data
+
+- `public/data/map/hex-r7.geojson` and `hex-meta.json` were computed here from the source data.
+  Land lost is each eroding point's rate times 10 years times the shoreline it stands for. Gains
+  are not subtracted. The total is about 2,728 acres.
+- It must be replaced by the analyst's own file before launch. `hex-meta.json` is marked
+  provisional. It also describes a resolution 6 file, which the page does not use and is not
+  shipped.
+
+### Review round 1
+
+Three independent reviews of the first live map preview: safety 14 of 18 with four narrow fails,
+design not signed with six must-fix items, function 19 of 22. The main findings, all fixed:
+
+- Double rounding in the popup. Figures are now rounded once from the source.
+- The opening view overstated loss through draw order. Points now draw in file order.
+- The map started unprompted on tall windows.
+- The attribution was collapsed on wide maps. It is now full above 640px and compact below.
+- The legend covered the data on phones. Under 760px it is now a button with five dots.
+- Tablet framing.
+- Points sat under roads on the street basemap, which is now a pale basemap with a soft underlay.
+- The library's default gesture hints. The hint is now a small chip.
+- One failed request abandoned the map.
+- There was no way back to the whole coast. There is now a "Show the whole coast" button, with
+  camera bounds and a minimum zoom.
+
+### Review round 2
+
+- Design was not signed, with three must-fix items: the static image overstating loss, its
+  framing, and the phone legend changing width.
+- Function passed 18 of 22: the legend button reset the camera on phones, fast flicks zoomed the
+  map under emulated touch, and there were two text-spacing overlaps.
+- All are addressed. The static coast image was regenerated from the final points.
+
+### Next step
+
+A third review round on the new preview, the analyst's files and answers, the owner's calls, then
+merge.
+
+---
+
+## Session 15, 2026-12-01: map pass, owner's notes, main merged
+
+Same branch, `nccf-data-page`. Stopped at a Vercel preview, as a draft for the analyst to review.
+Not merged into main.
+
+### What went in
+
+- **Map pass.** Fixes to the 3D view, and columns coloured by erosion intensity. The hexagon file
+  and `hex-meta.json` were regenerated with the intensity property `m`.
+- **The owner's notes.** The EPA disclaimer in place of its placeholder. Real contacts with mail
+  links. Three partner logos, with a new `natrx-green.svg`. "produced by Natrx for" in the intro.
+- **Main merged into the branch.** Main had moved to `cf6a3ea` with two story page releases. The
+  merge had no conflicts. The story file and `CLAIMS.md` on the branch are byte for byte the same
+  as main, and the branch still differs from main only in data page paths and the one middleware
+  matcher change.
+
+### What went wrong, and how it was solved
+
+- A builder session was cut off by a login timeout. It was resumed and finished.
+- The "Show the whole coast" bug in 3D shipped in `bb6f774`: the view was framed more tightly
+  after an area had been chosen, and the tallest columns ran under the zoom buttons. It is fixed in
+  this pass.
+
+### Watch for
+
+- Safari, Firefox and real phones are still untested. Everything was checked in Chromium with
+  software WebGL.
+- The land-lost recipe behind the hexagon columns is provisional and awaits the analyst.
+- The intro at 320px.
+- Two placeholders remain on the page: the licence and the report PDF size.
+
+### Next step
+
+The analyst's review of the preview.
+
+## Session 16, 2026-12-02: draft sent to Nick
+
+**Where the project lies.** The data page draft is with Nick Brady for review. Dylan sent it on 2026-12-02. Nothing moves on the data page until his answers come back. The data page is not merged and not live. Production `nccf.natrx.report/data` still returns 404.
+
+- Branch `nccf-data-page`, HEAD `1217fa4`, pushed. No PR.
+- Current preview: https://bop-dj9s35oj9-dylan-natrx.vercel.app/data?tenant=nccf
+- Story page: live on main (`cf6a3ea`), unchanged this session. The press release is out and is not to be changed.
+
+### What was done and why
+
+- **Natrx logo in the partner row.** Swapped the teal logo with tagline for the official teal logo with the orange dot and no tagline, because the tagline could not be read at that size. Dylan's call. The brand folder has no SVG of that version, so the official `Logo no line/Natrx-Logo.png` (972 x 180) is used untouched as `public/images/nccf-data/natrx-logo.png`. `natrx-green.svg` is removed. The row now stops 24px short of the column edge when the three logos sit in one line.
+- **Header stays "NCCF x NATRX".** Dylan's call. Nick's brief puts Natrx in the credits only. Left for Nick to raise if it matters to him.
+- **A fresh reviewer checked the new preview** at six widths and compared it with the last one: ready, only the logo row changed, logo file byte-identical to the official source.
+- **Review document for Nick.** Rewritten in the passive ("what was done", no we, us or our) and trimmed so each item states the situation and the ask. Two forms, same content:
+  - Claude doc: https://claude.ai/artifact/H6n6nhMD3BdB6x2U9jAGuG
+  - Two-page Natrx-styled PDF, the one Dylan sent. It and its HTML source are in the Marketing shared drive: `_natrx.report-pages/NCCF x Natrx/_data-page-handoff/nick-review-pdf/`. Styled from `Natrx Design System 2` (Inter, JetBrains Mono labels, Deep Water, Shoreline, oyster rules). To re-render, print the HTML to PDF with headless Chrome.
+
+### What Nick was asked
+
+Part one, a yes or his own file for each: CSV download, map points (one GeoJSON, no tiles), 3D hexagon recipe (H3 res 7, 401 cells, rate x 10 years x `rect_width`, eroding points only, about 2,728 acres), column colour by erosion rate, the 39 area names, the five legend classes.
+
+Part two, seven open questions:
+1. `rect_width` is in metres in three areas and feet in 36. Is converting to feet right, and should `rect_width` and `source_file` be fixed or dropped from the public downloads?
+2. Hyde does not stand out in 3D. Should it, and by what measure?
+3. North River and Core Sound have blank `epr_ft_per_year` and `nsm_ft` (20,112 rows). Expected?
+4. Hoop Pole covers about 8 years, not 10. Different imagery dates, and should the page say so?
+5. The 44%: fastest tenth of eroding shoreline (44.4 to 44.6%) or of all shoreline (47%)?
+6. 2,500 miles and 50 metre intervals: which basis, given widths average 36 metres and total about 1,700 miles?
+7. 157 duplicate pairs: leave or remove?
+
+### What to watch for
+
+- **Accounts on the Mac mini.** `gh` and the Vercel CLI default to `dylan-monday`. Pushes to this repo need the `dylan-natrx` credential. Switch before starting the next Natrx session.
+- **Previews build on push.** Vercel builds a preview for each push to this branch, so a separate CLI deploy is not needed.
+- **Not tested:** Safari, Firefox, real phones. Everything ran in Chrome with touch emulation.
+- **Hexagon data is marked provisional** (`hex-meta.json`) until Nick confirms the recipe.
+
+### Next step
+
+When Nick replies:
+1. Apply his answers: his files or the confirmed recipe, units, the blanks line, duplicates, the 44% and miles wording, a few words explaining the 3D colour.
+2. Small polish list in `CALLS-FOR-DYLAN.md` (item 52), and "click" versus "tap" on phones.
+3. Test Safari, Firefox and a real phone.
+4. NCCF fills the two placeholders left on the page: the licence and the report PDF size. NCCF signs off.
+5. Only then, on Dylan's word: merge and go live. The CSV URL is permanent once live.
+
+## Session 16, later on 2026-12-02: 3D key, and one open item
+
+### What was done and why
+
+- **3D key has a second line.** Dylan could not tell what column brightness meant. The key now reads "Column height = land lost, 2012 to 2022" and "Brighter column = shore eroding faster", with a three-step swatch (`#C8644F`, `#DC553D`, `#FF3A1C`). Commits `0e93b39` and `962ee27`. This closes item 51 in `CALLS-FOR-DYLAN.md`, unless Nick objects to the color reading.
+- **Link that always shows the latest build:** https://bop-git-nccf-data-page-dylan-natrx.vercel.app/data?tenant=nccf. The link in Nick's PDF and Claude doc (`bop-dj9s35oj9`) is a frozen snapshot from before the key change. Dylan has a short note to send Nick with the new link; whether he sent it is not recorded here.
+
+### What went wrong, and how it was solved
+
+- The first key wording used "colour" and did not say which way brightness runs. The page is in American English. The fresh reviewer caught both, and the middle swatch chip being too close to its neighbor. Fixed in `962ee27`. Use American spelling on the page.
+- The second pass (wording and swatch only) was checked on the deployed page by the orchestrator, not by a second fresh reviewer.
+
+### Open item, to decide with Nick's comments
+
+- **In 3D, zooming in looks like a switch back to 2D.** Columns give way to points at zoom 10, and choosing an area from the dropdown always lands past that. The camera stays tilted and the 3D button stays on, but nothing tells the visitor why the columns went. Dylan read it as a possible glitch. Options: leave it; add a short line to the 3D key when the columns drop out, such as "Zoom out for columns" (recommended); keep columns at every zoom (not advised, they hide the points). Not built. Item 55 in `CALLS-FOR-DYLAN.md`.
+
+### Next step
+
+Unchanged from above, plus: decide the open item with Nick's comments, and if Nick is using the latest link, point the Claude doc and the PDF source at it and re-render the PDF.
+
+## Session 17, 2026-12-03: Nick's review applied
+
+**Where the project lies.** Nick Brady replied on 2026-12-03 (email saved as `_assets/nicksnotes.pdf` in the Marketing shared drive folder). His changes are built on `nccf-data-page` and pushed. Not merged, not live.
+
+### What was done and why
+
+- **The count of analysis areas is gone** from the first stat and from the strip under About the data. Nick: the number is internal and arbitrary.
+- **Area names are off the page.** The popup heading is now "Shoreline point". The "Zoom to an analysis area" menu is removed, with all its script. `public/data/map/areas.json` is deleted and the site id `a` is stripped from `points.geojson`. The `site` and `site_id` fields stay in the downloads and in the field table; Nick asked only for names off the page.
+- **"How to use this data":** Nick's stronger sea-level wording, and a fifth bullet, "Built for natural marsh shorelines", placed fourth so the pointer to the report still closes the list. The grid is three rows from 752px.
+- **Legend:** "Eroding faster than 4 ft/yr" in place of "Faster than -4".
+- **CSV dropped** (Nick's note, confirmed by Dylan). Intro reads "two formats". The file is deleted.
+- **`rect_width` and `source_file` dropped from both downloads**, at Nick's request. The GeoPackage was edited in place with SQLite (`ALTER TABLE ... DROP COLUMN`, then `VACUUM`); the GeoJSON by removing the two properties from each line. All 77,138 rows compared equal to the originals on every remaining field, geometry included. Sizes on the page: 11 MB, and 4.6 MB (25 MB unzipped). Originals are in the shared drive under `_final-data/`.
+- **Hexagons confirmed.** `hex-meta.json` is no longer marked provisional and no longer carries the 2,728 acre total, which Nick wants kept off the page.
+- **"Zoom back to 3D" button** (Dylan). In 3D, once the view is close enough that columns have given way to points, the button appears beside the 2D and 3D switch and zooms back out over the same place. Columns still turn to points on zooming in; that stays.
+- **Not done, on Dylan's word:** no line about North River and Core Sound. The popup already leaves "Net movement" out where the source is blank. Hoop Pole, Hyde, the 44%, 2,500 miles and the duplicates need no change.
+
+### What went wrong, and how it was solved
+
+- GDAL is not installed on the Mac mini. A GeoPackage is an SQLite file, so the columns were dropped with Python's `sqlite3`. The table's spatial index triggers call `ST_IsEmpty` and friends, which plain SQLite lacks; registering stand-in functions for the session lets `ALTER TABLE` run. The triggers and index are untouched.
+- The token in the shared drive's `.env.local` ends with a literal `\n` inside its quotes, so the route rejects it and the map stays static. Strip it when starting a local server.
+
+### Watch for
+
+- The CSV, `areas.json` and the two dropped fields remain in the public repo's history and on older preview deployments. Production never served them.
+- The GeoPackage was verified with SQLite only. Open it once in QGIS before launch.
+- `fit()` still has a branch for a chosen area in 3D that nothing calls now.
+- Still untested: Safari, Firefox, real phones.
+
+### Next step
+
+Dylan sends Nick the latest link. Then NCCF's two placeholders (license, report PDF size), browser pass, NCCF sign-off, and merge on Dylan's word.

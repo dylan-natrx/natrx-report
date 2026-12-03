@@ -93,15 +93,19 @@ export async function middleware(request: NextRequest) {
  * Exclusions:
  *   - _next/static, _next/image  Next.js bundle + image optimization
  *   - favicon.ico                root favicon
- *   - images, site-imagery, data static assets used by the login page and
+ *   - images, site-imagery, data/ static assets used by the login page and
  *                                the OG image
  *   - api/auth                   the credential POST endpoint
+ *
+ * The token is data/ with its slash: files inside /data/ stay static and
+ * skip the middleware, while the bare path /data reaches it and is
+ * rewritten into the tenant like any other page (nccf serves a page there).
  *
  * /login is no longer excluded: the middleware rewrites it into the
  * tenant's project directory (ungated) so each project owns its gate UI.
  */
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|_vercel|favicon\\.ico|images|site-imagery|data|api/auth).*)',
+    '/((?!_next/static|_next/image|_vercel|favicon\\.ico|images|site-imagery|data/|api/auth).*)',
   ],
 }
