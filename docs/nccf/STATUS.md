@@ -2152,3 +2152,15 @@ Unchanged from above, plus: decide the open item with Nick's comments, and if Ni
 ### Next step
 
 Dylan sends Nick the latest link. Then NCCF's two placeholders (license, report PDF size), browser pass, NCCF sign-off, and merge on Dylan's word.
+
+## Session 17, later on 2026-12-03: the data page is live
+
+- **Live at https://nccf.natrx.report/data**, on Dylan's word, so Jacob and others have one place to review and approve it. PR #6 merged `nccf-data-page` into main.
+- **Not findable:** noindex by header and meta tag, and nothing links to it. The story page does not link to it yet; that link is the launch step.
+- **Before the merge:** a fresh reviewer passed all ten checks on the preview. One wrap fix to the first "How to use" bullet followed (`d76a9d1`).
+- **Checked in production:** the page returns 200 with the noindex header, the map token is present, both downloads return 200 at 11,419,648 and 4,610,694 bytes, the CSV and `areas.json` return 404. The story page is byte for byte the same as before the merge, and BOP is the same size.
+- **The download URLs are now permanent:**
+  - `/data/files/nc_sca_1m_2012-2022_marsh_edge.gpkg`
+  - `/data/files/nc_sca_1m_2012-2022_marsh_edge_geojson.zip`
+- **Watch for:** the license line and the report PDF size are still bracketed placeholders on the live page. The data files themselves are not noindex. Safari, Firefox and real phones are untested. The Mapbox questions (whose account, unrestricted token) now apply to a live page.
+- **Next step:** NCCF review and sign-off, their two placeholders, the report PDF, a browser pass, then the link from the story page.
