@@ -5,7 +5,7 @@ Read this at the start of every session. Update it at the end of every session: 
 Deeper status lives per project. This file links them rather than copying them:
 
 - BOP: `docs/PROJECT_STATUS.md` (completion detail) and `docs/SESSION_HANDOFF.md` (resume context), both last updated 2026-07-15.
-- NCCF: `docs/nccf/STATUS.md`. Its live open list is the one under session 11; earlier open lists there are frozen history.
+- NCCF: `docs/nccf/STATUS.md`. For the story page, the live open list is the one under session 11. For the data page, read sessions 13 to 17; session 17 is current.
 - Platform and repo housekeeping: `NOTES.md`.
 
 ## Current state
@@ -38,6 +38,13 @@ Known dead-code paths kept for inertia (flagged in `NOTES.md` for a later PR): `
 
 ## Recent sessions (newest first)
 
+### 2026-12-03: NCCF data page live at /data
+
+- **Done:** The analyst's review of the data page was applied, a fresh reviewer passed it, and PR #6 merged `nccf-data-page` into main on the owner's word. `https://nccf.natrx.report/data` is live, noindex and linked from nowhere, so NCCF has one place to review and approve it. The story page and BOP were verified unchanged in production. `CLAUDE.md` gained a short "NCCF data page" section with the rules decided that day.
+- **Went wrong / solved:** No GDAL on the Mac mini, so two fields were dropped from the GeoPackage with SQLite. Detail in `docs/nccf/STATUS.md`, session 17.
+- **Watch-outs:** Two bracketed placeholders are on the live page (license, report PDF size). The data files are not noindex. The live map bills to a personal-named Mapbox account with an unrestricted token. Safari, Firefox and real phones are untested.
+- **Next step:** The note to Jacob Boyd (drafted, in the shared drive handoff folder) goes out when Nick is ready. Then NCCF's sign-off, license and report PDF, and the link from the story page.
+
 ### 2026-11-05: CLAUDE.md split into rules and status
 
 - **Done:** Cut `CLAUDE.md` from 33,380 to 15,859 bytes. It stops about 500 bytes short of the 15 KB target, because the rest is live editorial rules. The locked editorial brief, visual register, page chrome rules, credentials and working rules stay. The Current State snapshot moved here verbatim. The original v1 build brief (palette values, per-section build spec, v1 stack, data file list, out of scope, workflow) moved verbatim to `docs/bop/v1-build-brief.md`, since all five sections are built. No code, schema or config change.
@@ -56,4 +63,5 @@ As of the 2026-07-15 snapshot above (not re-verified in this session):
 - Three BOP client sign-offs: Superfund phrasing, the 2030 goal date, the § 3 headline.
 - Remove the BOP `noindex` at launch (checklist in `NOTES.md`).
 - Dead-code paths listed above, flagged in `NOTES.md` for a later PR.
-- NCCF: see the session 11 open list in `docs/nccf/STATUS.md`.
+- NCCF story page: see the session 11 open list in `docs/nccf/STATUS.md`.
+- NCCF data page (as of 2026-12-03): NCCF sign-off; the license and report PDF from NCCF; open the new GeoPackage once in QGIS; Safari, Firefox and phone pass; move the map to a Natrx Mapbox account or restrict the token; then link from the story page. Full list in `docs/nccf/STATUS.md`, session 17.
