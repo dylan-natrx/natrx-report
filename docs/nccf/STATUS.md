@@ -2184,3 +2184,10 @@ From Dylan:
 - A note to Jacob Boyd is drafted and waits until Nick is ready to share the page. It is in the Marketing shared drive: `_natrx.report-pages/NCCF x Natrx/_data-page-handoff/NOTE-TO-JACOB-draft.md`.
 
 The standing rules that follow from these are in the repo's `CLAUDE.md`, under "NCCF data page".
+
+### 2026-12-03, end of day: note sent to Jacob
+
+- Nick cleared the page to share. Dylan sent the note to Jacob Boyd on 2026-12-03 with the live link. It asks NCCF for the license, a check of the citation, contacts and EPA line, and approval of the name and logo use.
+- **Correction:** the final report PDF comes from Nick, not NCCF (Dylan's read). Earlier entries that list the report PDF and its size among NCCF's placeholders are wrong on that point. The ask to Jacob for it was cut from the note.
+- **Waiting on NCCF:** sign-off and the license.
+- **Waiting on Nick:** the report PDF cleared for public release, confirmation that its title on the page is right, and one look at the new GeoPackage in QGIS.

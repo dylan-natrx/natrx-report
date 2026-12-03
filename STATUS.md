@@ -43,7 +43,7 @@ Known dead-code paths kept for inertia (flagged in `NOTES.md` for a later PR): `
 - **Done:** The analyst's review of the data page was applied, a fresh reviewer passed it, and PR #6 merged `nccf-data-page` into main on the owner's word. `https://nccf.natrx.report/data` is live, noindex and linked from nowhere, so NCCF has one place to review and approve it. The story page and BOP were verified unchanged in production. `CLAUDE.md` gained a short "NCCF data page" section with the rules decided that day.
 - **Went wrong / solved:** No GDAL on the Mac mini, so two fields were dropped from the GeoPackage with SQLite. Detail in `docs/nccf/STATUS.md`, session 17.
 - **Watch-outs:** Two bracketed placeholders are on the live page (license, report PDF size). The data files are not noindex. The live map bills to a personal-named Mapbox account with an unrestricted token. Safari, Firefox and real phones are untested.
-- **Next step:** The note to Jacob Boyd (drafted, in the shared drive handoff folder) goes out when Nick is ready. Then NCCF's sign-off, license and report PDF, and the link from the story page.
+- **Next step:** The note to Jacob Boyd went out on 2026-12-03. Waiting on NCCF for sign-off and the license, and on Nick for the report PDF. Then the link from the story page.
 
 ### 2026-11-05: CLAUDE.md split into rules and status
 
@@ -64,4 +64,4 @@ As of the 2026-07-15 snapshot above (not re-verified in this session):
 - Remove the BOP `noindex` at launch (checklist in `NOTES.md`).
 - Dead-code paths listed above, flagged in `NOTES.md` for a later PR.
 - NCCF story page: see the session 11 open list in `docs/nccf/STATUS.md`.
-- NCCF data page (as of 2026-12-03): NCCF sign-off; the license and report PDF from NCCF; open the new GeoPackage once in QGIS; Safari, Firefox and phone pass; move the map to a Natrx Mapbox account or restrict the token; then link from the story page. Full list in `docs/nccf/STATUS.md`, session 17.
+- NCCF data page (as of 2026-12-03): NCCF sign-off and license (note sent to Jacob Boyd 2026-12-03); the report PDF from Nick; open the new GeoPackage once in QGIS; Safari, Firefox and phone pass; move the map to a Natrx Mapbox account or restrict the token; then link from the story page. Full list in `docs/nccf/STATUS.md`, session 17.
