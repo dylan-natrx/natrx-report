@@ -2120,3 +2120,35 @@ When Nick replies:
 ### Next step
 
 Unchanged from above, plus: decide the open item with Nick's comments, and if Nick is using the latest link, point the Claude doc and the PDF source at it and re-render the PDF.
+
+## Session 17, 2026-12-03: Nick's review applied
+
+**Where the project lies.** Nick Brady replied on 2026-12-03 (email saved as `_assets/nicksnotes.pdf` in the Marketing shared drive folder). His changes are built on `nccf-data-page` and pushed. Not merged, not live.
+
+### What was done and why
+
+- **The count of analysis areas is gone** from the first stat and from the strip under About the data. Nick: the number is internal and arbitrary.
+- **Area names are off the page.** The popup heading is now "Shoreline point". The "Zoom to an analysis area" menu is removed, with all its script. `public/data/map/areas.json` is deleted and the site id `a` is stripped from `points.geojson`. The `site` and `site_id` fields stay in the downloads and in the field table; Nick asked only for names off the page.
+- **"How to use this data":** Nick's stronger sea-level wording, and a fifth bullet, "Built for natural marsh shorelines", placed fourth so the pointer to the report still closes the list. The grid is three rows from 752px.
+- **Legend:** "Eroding faster than 4 ft/yr" in place of "Faster than -4".
+- **CSV dropped** (Nick's note, confirmed by Dylan). Intro reads "two formats". The file is deleted.
+- **`rect_width` and `source_file` dropped from both downloads**, at Nick's request. The GeoPackage was edited in place with SQLite (`ALTER TABLE ... DROP COLUMN`, then `VACUUM`); the GeoJSON by removing the two properties from each line. All 77,138 rows compared equal to the originals on every remaining field, geometry included. Sizes on the page: 11 MB, and 4.6 MB (25 MB unzipped). Originals are in the shared drive under `_final-data/`.
+- **Hexagons confirmed.** `hex-meta.json` is no longer marked provisional and no longer carries the 2,728 acre total, which Nick wants kept off the page.
+- **"Zoom back to 3D" button** (Dylan). In 3D, once the view is close enough that columns have given way to points, the button appears beside the 2D and 3D switch and zooms back out over the same place. Columns still turn to points on zooming in; that stays.
+- **Not done, on Dylan's word:** no line about North River and Core Sound. The popup already leaves "Net movement" out where the source is blank. Hoop Pole, Hyde, the 44%, 2,500 miles and the duplicates need no change.
+
+### What went wrong, and how it was solved
+
+- GDAL is not installed on the Mac mini. A GeoPackage is an SQLite file, so the columns were dropped with Python's `sqlite3`. The table's spatial index triggers call `ST_IsEmpty` and friends, which plain SQLite lacks; registering stand-in functions for the session lets `ALTER TABLE` run. The triggers and index are untouched.
+- The token in the shared drive's `.env.local` ends with a literal `\n` inside its quotes, so the route rejects it and the map stays static. Strip it when starting a local server.
+
+### Watch for
+
+- The CSV, `areas.json` and the two dropped fields remain in the public repo's history and on older preview deployments. Production never served them.
+- The GeoPackage was verified with SQLite only. Open it once in QGIS before launch.
+- `fit()` still has a branch for a chosen area in 3D that nothing calls now.
+- Still untested: Safari, Firefox, real phones.
+
+### Next step
+
+Dylan sends Nick the latest link. Then NCCF's two placeholders (license, report PDF size), browser pass, NCCF sign-off, and merge on Dylan's word.

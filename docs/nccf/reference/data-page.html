@@ -219,7 +219,6 @@ html.map-full{overflow:hidden}
 /* Popup for a chosen point, and the ring that marks the point. The script places both. */
 .pop{position:absolute;left:0;top:0;width:268px;background:var(--paper);color:var(--ink);padding:16px 18px;overflow:auto;box-shadow:0 0 0 1px rgba(11,18,56,.16),0 10px 28px rgba(11,18,56,.28)}
 .pop[hidden],.pin[hidden]{display:none}
-.pop-name{font-family:var(--display);font-weight:700;font-size:28px;line-height:1;margin:2px 24px 0 0}
 .pop-data{margin:12px 0 0;display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px}
 .pop-data dt{text-wrap:balance}
 .pop-data dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -241,8 +240,11 @@ html.map-full{overflow:hidden}
 .seg{display:flex;border:1px solid rgba(250,250,250,.3);background:rgba(11,18,56,.82)}
 .seg button,.ctl{min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--paper);font:500 13px var(--sans);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
-/* The area menu draws its own arrow, in the stroke of the Full screen icon. */
-.area{-webkit-appearance:none;appearance:none;min-height:46px;width:230px;min-width:230px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 38px 0 16px;background:rgba(11,18,56,.82) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23FAFAFA' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center;color:var(--paper);border:1px solid rgba(250,250,250,.3);border-radius:0;font:500 13px var(--sans)}
+/* In 3D, once the view is close enough that the columns have given way to points, this button zooms back out to them. */
+.back{min-height:46px;border:1px solid rgba(250,250,250,.3);background:rgba(11,18,56,.82);transition:background-color .15s ease}
+.back[hidden]{display:none}
+@media (hover:hover){.back:hover{background-color:rgba(56,62,93,.85)}}
+@media (prefers-reduced-motion:reduce){.back{transition:none}}
 /* The Full screen button sits above everything else in the map, the legend included, so it can always be reached. */
 .fs{position:relative;z-index:2;min-height:46px;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid rgba(250,250,250,.3);background:rgba(11,18,56,.82);transition:background-color .15s ease}
 @media (hover:hover){.fs:hover{background-color:rgba(56,62,93,.85)}}
@@ -261,19 +263,15 @@ html.map-full{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.zoom{transition:none}}
 /* Where the control block stops short of the map's right edge, the zoom buttons line up with its first row. */
 @media (min-width:532px) and (max-width:759px){.zoom{top:0}}
-/* From 1024px the area menu has room for the longest name. */
-@media (min-width:1024px){.area{width:284px;min-width:284px}}
 /* Working controls lighten on hover, as Full screen does. */
-.seg button,.area{transition:background-color .15s ease}
-@media (hover:hover){.seg button:not([aria-disabled="true"]):not([aria-pressed="true"]):hover,.area:not([aria-disabled="true"]):hover{background-color:rgba(56,62,93,.85)}}
-@media (prefers-reduced-motion:reduce){.seg button,.area{transition:none}}
+.seg button{transition:background-color .15s ease}
+@media (hover:hover){.seg button:not([aria-disabled="true"]):not([aria-pressed="true"]):hover{background-color:rgba(56,62,93,.85)}}
+@media (prefers-reduced-motion:reduce){.seg button{transition:none}}
 /* Controls marked aria-disabled take focus and do nothing, so they do not offer a hand cursor. */
 .mapbox [aria-disabled="true"]{cursor:default}
 /* Focus on the map: the page's ring in paper, with navy on both sides of it so it reads on any map colour. */
 .mapbox :focus-visible{outline-color:var(--paper);box-shadow:0 0 0 7px #0B1238}
-/* Under 760px the controls do not fit one row. They form a block at most 420px wide: the two switches fill the
-   first row, the area menu and Full screen share the second. Where those two do not fit side by side,
-   Full screen takes a row of its own at full width. */
+/* Under 760px the controls form one row at most 420px wide: the basemap switch, then Full screen. */
 @media (max-width:759px){
   .ctls{padding-right:max(0px,calc(100% - var(--map-g) * 2 - 420px))}
   .seg{flex:1 1 calc(60% - 8px);box-sizing:border-box}
@@ -282,7 +280,6 @@ html.map-full{overflow:hidden}
   /* The 3D view is not offered on phones. */
   .seg.view{display:none}
   .zoom button{flex:none}
-  .area{flex:1000 1 189px;min-width:0;padding:0 30px 0 12px;background-position:right 10px center}
   .fs{flex:1 1 auto;margin-left:0;padding:0 12px;gap:8px}
 }
 /* Legend. It sits above the row that holds the map library's logo. */
@@ -336,8 +333,8 @@ html.map-full{overflow:hidden}
 .legend-cols svg{flex:none}
 .mapbox.cols .legend-title,.mapbox.cols .legend-head,.mapbox.cols .legend-body{display:none}
 /* Over the live map the controls and legend are opaque, so nothing behind them shows through. */
-.mapbox.live .seg,.mapbox.live .area,.mapbox.live .fs,.mapbox.live .legend{background-color:#0B1238}
-@media (hover:hover){.mapbox.live .fs:hover,.mapbox.live .area:hover,.mapbox.live .seg button:not([aria-pressed="true"]):not([aria-disabled="true"]):hover{background-color:#383E5D}}
+.mapbox.live .seg,.mapbox.live .back,.mapbox.live .fs,.mapbox.live .legend{background-color:#0B1238}
+@media (hover:hover){.mapbox.live .fs:hover,.mapbox.live .back:hover,.mapbox.live .seg button:not([aria-pressed="true"]):not([aria-disabled="true"]):hover{background-color:#383E5D}}
 /* Under 760px an open popup takes the legend's place. */
 @media (max-width:759px){.mapbox.has-pop .legend{display:none}}
 /* Full screen in a short window, such as a phone on its side: the legend is hidden so the map stays usable.
@@ -369,7 +366,7 @@ html.map-full{overflow:hidden}
 .use-list{margin:32px 0 -16px;padding:0;list-style:none;font-size:17px;line-height:1.4;columns:2 280px;column-gap:56px}
 .use-list li{break-inside:avoid;padding:16px 0;border-top:1px solid rgba(250,250,250,.3)}
 /* From the width where the list has two columns it is a grid filled down each column, so the rules line up across. */
-@media (min-width:752px){.use-list{columns:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;grid-auto-flow:column;column-gap:56px}}
+@media (min-width:752px){.use-list{columns:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column;column-gap:56px}}
 /* The inline link keeps its two words on one line. An invisible layer 12px above and below the text takes the tap,
    so the target is at least 44px tall while the text stays where it is. The focus ring sits 2px off the text,
    clear of the words either side. */
@@ -533,7 +530,7 @@ html.map-full{overflow:hidden}
 <div class="stats">
 <div>
 <div class="num">~2,500</div>
-<div class="stat-label"><strong>miles</strong> of marsh-edge shoreline measured across 39&nbsp;analysis&nbsp;areas</div>
+<div class="stat-label"><strong>miles</strong> of <span class="nw">marsh-edge</span> shoreline&nbsp;measured</div>
 </div>
 <div>
 <div class="num">82%</div>
@@ -560,7 +557,7 @@ html.map-full{overflow:hidden}
 <div class="ctls">
 <div class="seg" role="group" aria-label="Basemap"><button type="button" aria-pressed="true" aria-disabled="true">Satellite</button><button type="button" aria-pressed="false" aria-disabled="true">Street</button></div>
 <div class="seg view" role="group" aria-label="View"><button type="button" aria-pressed="true" aria-disabled="true">2D</button><button type="button" aria-pressed="false" aria-disabled="true">3D</button></div>
-<select class="area" id="map-area" aria-label="Zoom to an analysis area" aria-disabled="true"><option>Zoom to an analysis area</option></select>
+<button type="button" class="ctl back" id="map-back3d" hidden>Zoom back to 3D</button>
 <button type="button" class="ctl fs" id="fs" aria-pressed="false"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path class="ic-out" d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/><path class="ic-in" d="M1 5h4V1M9 1v4h4M13 9H9v4M5 13V9H1"/></svg><span id="fsl">Full screen</span></button>
 <div class="seg zoom" id="map-zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 1v12M1 7h12"/></svg></button><button type="button" aria-label="Zoom out"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 7h12"/></svg></button><button type="button" aria-label="Show the whole coast"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="2.5" width="12" height="9"/><circle cx="7" cy="7" r="1.6" fill="currentColor" stroke="none"/></svg></button></div>
 </div>
@@ -570,7 +567,7 @@ html.map-full{overflow:hidden}
 <button type="button" class="legend-head mono" id="map-legend-head" aria-expanded="true" aria-controls="map-legend-body"><span>Shoreline change, feet per year</span><span class="legend-dots" aria-hidden="true"><i style="background:#F0452B"></i><i style="background:#F58B4C"></i><i style="background:#F3C98B"></i><i style="background:#DAD7CC"></i><i style="background:#62AEEA"></i><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 6.5l5-5 5 5"/></svg></span></button>
 <div class="legend-body" id="map-legend-body">
 <ul class="legend-rows" role="list">
-<li><span class="dot" style="background:#F0452B"></span><span>Faster than -4</span></li>
+<li><span class="dot" style="background:#F0452B"></span><span>Eroding faster than 4&nbsp;ft/yr</span></li>
 <li><span class="dot" style="background:#F58B4C"></span><span>-4 to -2</span></li>
 <li><span class="dot" style="background:#F3C98B"></span><span>-2 to -0.5</span></li>
 <li><span class="dot" style="background:#DAD7CC"></span><span>-0.5 to 0.5, near stable</span></li>
@@ -588,7 +585,7 @@ html.map-full{overflow:hidden}
 <h2 class="h2" id="about-heading"><span class="nw nw-wide">What was measured,</span> and&nbsp;how</h2>
 <p class="lede about-lede">This dataset measures how the outer edge of North&nbsp;Carolina's coastal marshes moved between 2012&nbsp;and&nbsp;2022. Shoreline positions were mapped from <span class="nw">1-meter&nbsp;NAIP</span> aerial imagery, every land and water classification was reviewed by a&nbsp;person, and change rates were computed at about <span class="nw">50-meter&nbsp;intervals</span> along the&nbsp;marsh&nbsp;edge.</p>
 <p class="about-note">Interior marsh ponds are left out, because pond expansion follows a different process that a shoreline trend does&nbsp;not&nbsp;capture&nbsp;well.</p>
-<div class="mono muted about-meta facts"><span class="nw">77,138&nbsp;points</span> <span class="nw"><span class="sep">· </span>39&nbsp;analysis&nbsp;areas</span> <span class="nw"><span class="sep">· </span>WGS84&nbsp;(EPSG:4326)</span></div>
+<div class="mono muted about-meta facts"><span class="nw">77,138&nbsp;points</span> <span class="nw"><span class="sep">· </span>WGS84&nbsp;(EPSG:4326)</span></div>
 </div>
 <div class="ftab-scroll">
 <table class="ftab">
@@ -612,8 +609,9 @@ html.map-full{overflow:hidden}
 <h2 class="h2" id="use-heading">How to use this data</h2>
 <ul class="use-list">
 <li><strong>It is a record of the past.</strong> Rates describe change from&nbsp;2012&nbsp;to&nbsp;2022 and show where shorelines have been retreating. They&nbsp;do&nbsp;not forecast&nbsp;future&nbsp;loss.</li>
-<li><strong>Future loss is likely greater.</strong> <span class="nw">Sea-level&nbsp;rise,</span> storms and interior marsh loss are not modeled, so vulnerable sites may lose more than these&nbsp;rates&nbsp;suggest.</li>
+<li><strong>Future loss is likely greater.</strong> <span class="nw">Sea-level&nbsp;rise,</span> storms and interior marsh loss are not modeled. They are expected to accelerate loss, so these rates likely understate future&nbsp;change.</li>
 <li><strong>Use it to compare and prioritize.</strong> The data is best for comparing locations and finding erosion hotspots for field <span class="nw">follow-up.</span> Treat the rate at any single site as&nbsp;an&nbsp;estimate.</li>
+<li><strong>Built for natural marsh shorelines.</strong> The method is not suited to developed or hardened shorelines (bulkheads, docks, marinas, dredged&nbsp;canals). Disregard rates in&nbsp;those&nbsp;areas.</li>
 <li><strong>Methods and limits are in the report.</strong> See the <a href="#downloads">final report</a> for the full method and its&nbsp;limitations.</li>
 </ul>
 </div>
@@ -622,21 +620,16 @@ html.map-full{overflow:hidden}
 <section id="downloads" aria-labelledby="downloads-heading" class="wrap sec">
 <div class="mono eyebrow">Downloads</div>
 <h2 class="h2" id="downloads-heading">Get the data</h2>
-<p class="dl-intro">One dataset in three formats, plus the final&nbsp;report. These links are permanent, so they are safe to cite and link from&nbsp;other&nbsp;portals.</p>
+<p class="dl-intro">One dataset in two formats, plus the final&nbsp;report. These links are permanent, so they are safe to cite and link from&nbsp;other&nbsp;portals.</p>
 <div class="row row-first">
 <div><div class="row-title">Shoreline change points, marsh edge</div><div class="row-note">The primary file. Best for GIS software such as QGIS or&nbsp;ArcGIS.</div></div>
-<div class="mono">GeoPackage (.gpkg)</div><div class="mono muted">15 MB</div>
+<div class="mono">GeoPackage (.gpkg)</div><div class="mono muted">11 MB</div>
 <a href="/data/files/nc_sca_1m_2012-2022_marsh_edge.gpkg" download class="dl" aria-label="Download GeoPackage">Download</a>
 </div>
 <div class="row">
 <div><div class="row-title">Shoreline change points, marsh edge</div><div class="row-note">The same data for web maps and code.</div></div>
-<div class="mono">GeoJSON, zipped</div><div class="mono muted">5.5 MB · 32 MB unzipped</div>
+<div class="mono">GeoJSON, zipped</div><div class="mono muted">4.6 MB · 25 MB unzipped</div>
 <a href="/data/files/nc_sca_1m_2012-2022_marsh_edge_geojson.zip" download class="dl" aria-label="Download GeoJSON, zipped">Download</a>
-</div>
-<div class="row">
-<div><div class="row-title">Shoreline change points, spreadsheet</div><div class="row-note">Latitude, longitude and every field, for Excel or Google&nbsp;Sheets.</div></div>
-<div class="mono">CSV</div><div class="mono muted">9.8 MB</div>
-<a href="/data/files/nc_sca_1m_2012-2022_marsh_edge.csv" download class="dl" aria-label="Download CSV">Download</a>
 </div>
 <div class="row row-last">
 <div><div class="row-title">Prioritizing Coastal Restoration Sites in North&nbsp;Carolina</div><div class="row-note">The final report, with methods and limitations.</div></div>
@@ -794,12 +787,11 @@ html.map-full{overflow:hidden}
   fit();
 })();
 
-/* Map: the Full screen button, keyboard focus under the sticky header, the area menu's guards, and the live map. */
+/* Map: the Full screen button, keyboard focus under the sticky header, and the live map. */
 (function(){
   var box=document.getElementById('mapbox'),
       btn=document.getElementById('fs'),
-      label=document.getElementById('fsl'),
-      area=document.getElementById('map-area');
+      label=document.getElementById('fsl');
   if(!box||!btn||!label)return;
   var root=document.documentElement,body=document.body,closedLabel=label.textContent,
       open=false,x=0,y=0,parked=[],placing=false,onFull=null,closePopup=null;
@@ -871,49 +863,10 @@ html.map-full{overflow:hidden}
     if(window.requestAnimationFrame)requestAnimationFrame(function(){uncover(el);});
   });
 
-  if(!area)return;
-
-  /* A select places its text on the pixel grid when it is first laid out and again whenever it is laid out afresh,
-     and the two can differ by 1px. Laying it out once more after load keeps the text in one place from then on. */
-  function settle(){
-    var focused=document.activeElement===area;
-    area.style.display='none';void area.offsetHeight;area.style.display='';
-    if(!area.getAttribute('style'))area.removeAttribute('style');
-    if(focused){placing=true;area.focus({preventScroll:true});placing=false;}
-  }
-  function settleWhenReady(){
-    if(document.fonts&&document.fonts.ready){document.fonts.ready.then(settle);}else{settle();}
-  }
-  if(document.readyState==='complete'){settleWhenReady();}else{window.addEventListener('load',settleWhenReady);}
-
-  /* While the area menu carries aria-disabled="true" it does not open or change: the mouse, touch and key events
-     that would do either are cancelled. Each guard checks the attribute when the event arrives, so without it
-     the menu works normally. */
-  /* Keys that open the list or move the selection, with or without a modifier held. */
-  var keys=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Up','Down','Left','Right','Home','End','PageUp','PageDown','Enter',' ','Spacebar','F4'],
-      held=area.selectedIndex;
-  function waiting(){return area.getAttribute('aria-disabled')==='true';}
-  function cancel(e){if(waiting())e.preventDefault();}
-  /* Cancelling the press also cancels focus, so focus is given back, as pointer focus, without moving the page. */
-  function cancelPress(e){if(waiting()){e.preventDefault();placing=true;area.focus({preventScroll:true,focusVisible:false});placing=false;}}
-  function cancelKey(e){
-    if(!waiting())return;
-    /* A single character is type-ahead. With Cmd, Ctrl or Alt held it is a shortcut and passes. */
-    var typed=e.key&&e.key.length===1&&!e.metaKey&&!e.ctrlKey&&!e.altKey;
-    if(keys.indexOf(e.key)>-1||typed)e.preventDefault();
-  }
-  ['pointerdown','mousedown','touchstart'].forEach(function(type){area.addEventListener(type,cancelPress,{passive:false});});
-  ['click','touchend'].forEach(function(type){area.addEventListener(type,cancel,{passive:false});});
-  ['keydown','keypress','keyup'].forEach(function(type){area.addEventListener(type,cancelKey);});
-  /* If the value changes by any other route, it is put back. */
-  ['input','change'].forEach(function(type){area.addEventListener(type,function(){
-    if(waiting()){area.selectedIndex=held;}else{held=area.selectedIndex;}
-  });});
-
   /* Legend on small screens: under 760px it starts closed, as one row, and its title opens and closes it. */
   var legend=document.getElementById('map-legend'),legendHead=document.getElementById('map-legend-head'),
-      legendCols=document.getElementById('map-legend-cols');
-  if(!legend||!legendHead||!legendCols)return;
+      legendCols=document.getElementById('map-legend-cols'),back=document.getElementById('map-back3d');
+  if(!legend||!legendHead||!legendCols||!back)return;
   function setLegend(openIt){
     legend.classList.toggle('shut',!openIt);
     legendHead.setAttribute('aria-expanded',openIt?'true':'false');
@@ -935,7 +888,7 @@ html.map-full{overflow:hidden}
       segs=box.querySelectorAll('.seg button'),refit=null;
   if(!mapRoot||!still||!pin||!pop||!popBody||!popX||!status||!zoom||segs.length<7)return;
   var token=box.getAttribute('data-token')||'',
-      VENDOR='/data/map/vendor/mapbox-gl-3.23.1',POINTS='/data/map/points.geojson',AREAS='/data/map/areas.json',
+      VENDOR='/data/map/vendor/mapbox-gl-3.23.1',POINTS='/data/map/points.geojson',
       STYLES=['mapbox://styles/mapbox/satellite-streets-v12','mapbox://styles/mapbox/light-v11'],
       EXTENT=[[-77.57469,34.41757],[-75.59707,35.93975]],
       /* The camera stays within this frame around the dataset, so the coast cannot be lost. */
@@ -948,7 +901,7 @@ html.map-full{overflow:hidden}
       hex=null,cells={},sites=[],hexScale=0,hexWait=null,hexWarned=false,asked=false,cols=false,hot=null,shown=1,ramp=null,baseFog,byHand=false,quiet=false,tabbed=false,
       /* Where the static image sits on the earth: longitude at its left and right edges, and two rows of known latitude. */
       IMAGE={west:-78.91787,east:-74.58302,rowA:43.9/700,latA:35.93975,rowB:645.6/700,latB:34.41757},
-      map=null,liveEl=null,pointsUrl=null,started=false,ready=false,failed=false,names={},extents={},
+      map=null,liveEl=null,pointsUrl=null,started=false,ready=false,failed=false,
       styleIndex=0,tilted=false,chosen=null,resizer=null,wanted=null,switching=false,kept={},patience=null,said=null,low=0;
 
   function calm(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
@@ -995,15 +948,13 @@ html.map-full{overflow:hidden}
     patience=setTimeout(function(){if(!ready)giveUp('it took too long');},PATIENCE);
     Promise.all([
       loadStyle(VENDOR+'.css'),loadScript(VENDOR+'.js'),
-      fetch(AREAS).then(function(r){if(!r.ok)throw new Error('the list of areas did not load');return r.json();}),
       /* The points are fetched once and kept. The map reads them from memory after every change of basemap. */
       fetch(POINTS).then(function(r){if(!r.ok)throw new Error('the points did not load');return r.blob();})
     ]).then(function(got){
       if(failed)return;
       if(!window.mapboxgl||!window.mapboxgl.supported()){throw new Error('WebGL is not available');}
-      got[2].forEach(function(a){names[a.id]=a.name;extents[a.id]=[[a.bbox[0],a.bbox[1]],[a.bbox[2],a.bbox[3]]];});
-      pointsUrl=URL.createObjectURL(got[3]);
-      build(got[2]);
+      pointsUrl=URL.createObjectURL(got[2]);
+      build();
     }).catch(function(err){giveUp(err&&err.message?err.message:'an error');});
   }
 
@@ -1266,6 +1217,7 @@ html.map-full{overflow:hidden}
       }
       if(map.getLayer('points-under')){map.setLayoutProperty('points-under','visibility',share<0.5?'none':'visible');}
     }
+    back.hidden=!(on&&!want);
     if(want===cols&&now!==true)return;
     cols=want;
     box.classList.toggle('cols',cols);legendCols.hidden=!cols;
@@ -1274,7 +1226,7 @@ html.map-full{overflow:hidden}
     map.getCanvas().style.cursor='';
   }
 
-  function build(list){
+  function build(){
     var view=imageView()||{center:[(EXTENT[0][0]+EXTENT[1][0])/2,(EXTENT[0][1]+EXTENT[1][1])/2],zoom:7};
     liveEl=document.createElement('div');liveEl.id='map-live';mapRoot.appendChild(liveEl);
     window.mapboxgl.accessToken=token;
@@ -1302,7 +1254,7 @@ html.map-full{overflow:hidden}
     function firstPaint(){
       if(failed||!map)return;
       if(!map.getSource('points')||!map.isSourceLoaded('points')){map.once('idle',firstPaint);return;}
-      goLive(list);
+      goLive();
     }
     map.once('idle',firstPaint);
     /* The map takes keyboard focus as a whole, so it is brought out from under the sticky header first. */
@@ -1323,10 +1275,9 @@ html.map-full{overflow:hidden}
     map.on('move',place);
     map.on('moveend',function(){place();dropIfHidden();fence();limits();});
     map.on('zoom',function(){limits();mode();});
-    /* Any camera move the page did not make itself is the visitor's: the area menu no longer describes the view,
-       and the page will not refit it. */
+    /* Any camera move the page did not make itself is the visitor's, and the page will not refit it. */
     ['movestart','zoomstart','rotatestart','pitchstart'].forEach(function(type){
-      map.on(type,function(e){if(!quiet&&(!e||!e.own)){byHand=true;forgetArea();}});
+      map.on(type,function(e){if(!quiet&&(!e||!e.own)){byHand=true;}});
     });
     map.on('mousemove','points',function(){if(!cols)map.getCanvas().style.cursor='pointer';});
     map.on('mouseleave','points',function(){if(!cols)map.getCanvas().style.cursor='';});
@@ -1349,11 +1300,10 @@ html.map-full{overflow:hidden}
     }
     window.addEventListener('scroll',hint,{passive:true});
   }
-  function goLive(list){
+  function goLive(){
     ready=true;loading(false);
     if(patience){clearTimeout(patience);patience=null;}
-    list.forEach(function(a){var o=document.createElement('option');o.value=String(a.id);o.textContent=a.name;area.appendChild(o);});
-    [segs[0],segs[1],segs[2],segs[3],area].forEach(function(el){el.removeAttribute('aria-disabled');});
+    [segs[0],segs[1],segs[2],segs[3]].forEach(function(el){el.removeAttribute('aria-disabled');});
     /* The library's gesture hints are visual prompts. They are kept out of the reading order. */
     Array.prototype.forEach.call(liveEl.querySelectorAll('.mapboxgl-scroll-zoom-blocker,.mapboxgl-touch-pan-blocker'),function(el){el.setAttribute('aria-hidden','true');});
     hint();credits();gestures();fence();limits();
@@ -1364,7 +1314,7 @@ html.map-full{overflow:hidden}
       if(done||!ready)return;
       done=true;
       if(still.parentNode){still.parentNode.removeChild(still);}
-      if(!map.isMoving()&&area.selectedIndex===0&&!chosen){fit(EXTENT);}
+      if(!map.isMoving()&&!chosen){fit(EXTENT);}
     };
     if(calm()){after();}
     else{
@@ -1376,8 +1326,7 @@ html.map-full{overflow:hidden}
      visitor has moved is never touched. */
   refit=function(){
     if(ready&&!chosen&&!byHand){
-      if(extents[area.value]){fit(extents[area.value],false,15.5);}
-      else if(!tilted||cols){fit(EXTENT);}
+      if(!tilted||cols){fit(EXTENT);}
     }
     fenceLegend();frame();
   };
@@ -1494,24 +1443,7 @@ html.map-full{overflow:hidden}
     }
     if(!legend.getAttribute('style'))legend.removeAttribute('style');
   }
-  /* The area menu is at least as wide as its first label needs, whatever spacing the visitor's own styles add. */
-  function roomForLabel(){
-    var b=box.getBoundingClientRect(),cs,probe,need;
-    area.style.width='';area.style.minWidth='';
-    if(b.width>=760&&area.options.length){
-      cs=getComputedStyle(area);probe=document.createElement('span');
-      probe.textContent=area.options[0].textContent;
-      probe.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font:'+cs.font;
-      box.appendChild(probe);
-      need=Math.ceil(probe.getBoundingClientRect().width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+2);
-      box.removeChild(probe);
-      if(need>area.getBoundingClientRect().width){area.style.width=need+'px';area.style.minWidth=need+'px';}
-    }
-    if(!area.getAttribute('style'))area.removeAttribute('style');
-  }
-  roomForLabel();
-  window.addEventListener('resize',function(){roomForLabel();fenceLegend();});window.addEventListener('load',roomForLabel);
-  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(roomForLabel);}
+  window.addEventListener('resize',fenceLegend);
   /* The zoom buttons' state at each end of the zoom range. */
   function floor(){return map.getMinZoom();}
   function limits(){
@@ -1562,7 +1494,7 @@ html.map-full{overflow:hidden}
       mode();
       /* A view the page made, the whole coast or a chosen area, becomes the flat fit of the same thing.
          A view the visitor chose keeps its centre and zoom and is laid flat, north up. */
-      if(!chosen&&!byHand){if(extents[area.value]){fit(extents[area.value],false,15.5);}else{fit(EXTENT);}}
+      if(!chosen&&!byHand){fit(EXTENT);}
       else{loose();map.easeTo({pitch:0,bearing:0,duration:calm()?0:900,essential:true},{own:true});}
       return;
     }
@@ -1575,7 +1507,7 @@ html.map-full{overflow:hidden}
       map.dragRotate.enable();map.touchZoomRotate.enableRotation();map.touchPitch.enable();map.keyboard.enableRotation();
       /* A view the page made becomes the tilted fit of the same thing. A view the visitor chose tilts in place. */
       mode();
-      if(!chosen&&!byHand){if(extents[area.value]){fit(extents[area.value],false,15.5);}else{fit(EXTENT);}}
+      if(!chosen&&!byHand){fit(EXTENT);}
       else{loose();map.easeTo({pitch:PITCH,bearing:BEARING,duration:calm()?0:900,essential:true},{own:true});}
       say(legendCols.textContent);
     }).catch(function(){
@@ -1583,11 +1515,9 @@ html.map-full{overflow:hidden}
       if(!hexWarned){hexWarned=true;console.warn('Shoreline map: the 3D view did not load. The map stays in 2D.');}
     });
   }
-  function forgetArea(){if(area.selectedIndex!==0){area.selectedIndex=0;held=0;}}
   /* Quick presses add up: each one moves on from the zoom the last one asked for. */
   function step(by){
     if(!ready)return;
-    forgetArea();
     loose();
     wanted=Math.min(Math.max((wanted!==null&&map.isMoving()?wanted:map.getZoom())+by,floor()),map.getMaxZoom());
     map.easeTo({zoom:wanted,duration:calm()?0:300,essential:true});
@@ -1598,11 +1528,12 @@ html.map-full{overflow:hidden}
   segs[3].addEventListener('click',function(){setTilt(true);});
   segs[4].addEventListener('click',function(){step(1);});
   segs[5].addEventListener('click',function(){step(-1);});
-  segs[6].addEventListener('click',function(){if(ready){forgetArea();fit(EXTENT);}});
-  area.addEventListener('change',function(){
-    if(!ready)return;
-    var id=area.value;
-    if(extents[id]){fit(extents[id],false,15.5);}else{fit(EXTENT);}
+  segs[6].addEventListener('click',function(){if(ready){fit(EXTENT);}});
+  /* In 3D and close in, where points have replaced the columns: back out, over the same place, to where the columns stand. */
+  back.addEventListener('click',function(){
+    if(!ready||!tilted||cols)return;
+    loose();segs[3].focus({preventScroll:true});
+    map.easeTo({zoom:Math.max(TURN-0.75,floor()),pitch:PITCH,duration:calm()?0:900,essential:true});
   });
 
   /* Popup. A click or tap picks the nearest point within 14px. A click on empty map closes it. */
@@ -1618,16 +1549,15 @@ html.map-full{overflow:hidden}
     return name+' '+value+'. ';
   }
   function showPopup(f){
-    var p=f.properties,head=document.createElement('div'),name=document.createElement('div'),dl=document.createElement('dl'),
+    var p=f.properties,head=document.createElement('div'),dl=document.createElement('dl'),
         rate=digits(p.r,1),text;
-    head.className='mono eyebrow';head.textContent='Analysis area';
-    name.className='pop-name';name.id='map-pop-name';name.textContent=names[p.a]||'';
+    head.className='mono eyebrow';head.id='map-pop-name';head.textContent='Shoreline point';
     dl.className='pop-data';
-    text=head.textContent+', '+name.textContent+'. ';
+    text=head.textContent+'. ';
     text+=row(dl,'Rate of change',rate+' ft/yr',rate.charAt(0)==='-');
     if(typeof p.n==='number'){text+=row(dl,'Net movement, 2012 to 2022',digits(p.n,1)+' ft',false);}
     text+=row(dl,'Trend consistency (R²)',digits(p.q,2),false);
-    popBody.textContent='';popBody.appendChild(head);popBody.appendChild(name);popBody.appendChild(dl);
+    popBody.textContent='';popBody.appendChild(head);popBody.appendChild(dl);
     chosen=f.geometry.coordinates.slice(0,2);
     pop.setAttribute('aria-labelledby','map-pop-name');
     pop.hidden=false;pin.hidden=false;box.classList.add('has-pop');
@@ -1654,7 +1584,7 @@ html.map-full{overflow:hidden}
     if(!cell)return;
     ring=cell.geometry.coordinates[0];
     for(i=0;i<ring.length-1;i++){x+=ring[i][0];y+=ring[i][1];}
-    forgetArea();loose();
+    loose();
     map.easeTo({center:[x/(ring.length-1),y/(ring.length-1)],zoom:12.25,bearing:map.getBearing(),pitch:PITCH,
       padding:{top:0,right:0,bottom:0,left:0},duration:calm()?0:1200,essential:true});
   }
