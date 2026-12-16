@@ -164,7 +164,8 @@ section.optional>h2+h3{margin-top:14px}
   td{display:block;padding:2px 0;border:0}
   td:first-child{font-weight:600}
   td:not(:first-child)::before{content:attr(data-label) ": ";font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
-  pre code{font-size:12.5px;white-space:pre;overflow-wrap:normal}
+  pre code{font-size:12.5px}
+  pre{padding:12px 12px}
 }
 @page{size:Letter;margin:.5in}
 @media print{

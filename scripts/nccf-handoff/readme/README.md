@@ -10,7 +10,7 @@
 
 **Before you start.** Unzip the folder. Every edit is in `index.html`: keep a spare copy. Open it with the free Visual Studio Code, or Notepad on Windows (not Word, not TextEdit). Use Find (Ctrl+F, or Cmd+F on a Mac) to reach quoted text.
 
-Change only the text between quote marks, and keep the quote marks and the comma. If the page says "Page settings need a fix", one is missing: go back to your spare copy.
+On settings lines, change only the text between quote marks. Keep the quotes and comma. If the map area says "Page settings need a fix", a quote or comma is missing: go back to your spare copy.
 
 Save under the same name. Edit before or after step 3, but upload `index.html` again after any edit.
 
@@ -38,7 +38,7 @@ It uses Mapbox and Google Fonts (a free service that supplies the typefaces). It
 5. Under URL restrictions, add your site's name, such as `nccoast.org` (no `https://` or `www`). It works only there.
 6. Choose "Create token" at the bottom, and give your password if asked. The new key appears in the list.
 7. Copy the new public key. It starts with `pk.`
-8. In the CONFIG block near the top of `index.html`, paste your key over `PASTE_YOUR_MAPBOX_KEY_HERE`.
+8. In the CONFIG block near the top of `index.html`, replace all of `PASTE_YOUR_MAPBOX_KEY_HERE` with your key.
 
    ```
    Before:  mapboxKey: 'PASTE_YOUR_MAPBOX_KEY_HERE',
@@ -47,7 +47,7 @@ It uses Mapbox and Google Fonts (a free service that supplies the typefaces). It
 
 9. Save. Once the page is on your site (step 3), the map replaces the notice.
 
-**Still picture but no notice?** The key was mistyped, or its URL restriction does not match this address.
+**Dots but no satellite photo?** The key was mistyped, or its URL restriction does not match this address.
 
 Map views now count against your own account's free monthly allowance (see mapbox.com/pricing).
 
@@ -57,13 +57,13 @@ Map views now count against your own account's free monthly allowance (see mapbo
 2. Open `https://www.nccoast.org/nccf-shoreline-data-page/` (with your own address). The page and map appear.
 
 - **WordPress:** never paste the page into the editor. Link to the uploaded folder, or show it inside a page (see Optional).
-- **Map missing, or a download "not found"?** Ask your host to allow `.gpkg` and `.geojson` files.
+- **Map missing, or a download "not found"?** Ask your host to serve `.gpkg` and `.geojson` files.
 
 ## 4. Point the download buttons at your files (required)
 
-These files belong on your ArcGIS Online. Until then, the buttons download the copies in `files/`: `nc_sca_1m_2012-2022_marsh_edge.gpkg` (11 MB) and `nc_sca_1m_2012-2022_marsh_edge_geojson.zip` (4.6 MB, 25 MB unzipped).
+These files are meant to live on ArcGIS Online. Until then, the buttons download those in `files/`: `nc_sca_1m_2012-2022_marsh_edge.gpkg` (11 MB) and `nc_sca_1m_2012-2022_marsh_edge_geojson.zip` (4.6 MB, 25 MB unzipped).
 
-1. In ArcGIS Online, open Content and choose New item to upload both files. Each appears in your content.
+1. In ArcGIS Online, open Content, then New item, once per file. If it asks for a type you are unsure of, email Nick.
 2. Tick both, choose Share, select "Everyone (public)" and choose Save. Anyone can now open them.
 3. Open each file's page and copy the address from your browser's address bar.
 4. In `index.html`, put those addresses between the quote marks on these two lines.
@@ -75,7 +75,7 @@ These files belong on your ArcGIS Online. Until then, the buttons download the c
    After:   downloadGeoJSON: 'https://YOUR-GEOJSON-LINK',
    ```
 
-5. Save. Once the page is up (step 3 or 7), click each Download button: it should open your ArcGIS link.
+5. Save. Once the page is up (step 3 or 7), click each Download button: it opens that file's ArcGIS page.
 
 ## 5. Fill in the placeholders
 
@@ -122,7 +122,7 @@ Double-clicking `index.html` cannot load the map's data. Do this instead.
 
 ## 8. Check before you go live
 
-- The map appears and moves.
+- The map shows satellite photos and moves.
 - Both Download buttons reach the data, and the report button opens the PDF, once you have it.
 - No `PASTE_YOUR` or `[LICENSE` is left in `index.html` (`[FILE SIZE]` may wait for the report).
 - "Read the story" opens the story page.
@@ -133,7 +133,7 @@ Double-clicking `index.html` cannot load the map's data. Do this instead.
 
 - The headline numbers, the "How to use this data" notes and the field descriptions.
 - The Natrx credit lines.
-- One rule: analysis-area names and counts stay off the page. They are internal working labels.
+- One rule: do not add analysis-area names or counts to the page. They are internal working labels.
 
 ## 10. Who to ask
 

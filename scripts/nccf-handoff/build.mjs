@@ -48,7 +48,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkReadmeAgainstPage, forbiddenText } from './checks.mjs'
+import { checkReadmeAgainstPage, contentCredentials, forbiddenText } from './checks.mjs'
 import { KEY_PLACEHOLDER, SETTINGS_STEPS, checkSettings } from './settings.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -85,13 +85,19 @@ const PACKAGE_DATE = new Date(2026, 11, 16, 12, 0, 0)
 /**
  * Every file the package carries: where it lives in the repo's public folder,
  * and where it goes in the package, relative to index.html.
+ *
+ * Two logos come from assets/ beside this script instead. The copies in
+ * public/ carry embedded content credentials that should not ship to the
+ * client, so the package takes clean files made from the originals.
+ * README-FOR-NATRX.md says where each came from.
  */
+const CLEAN_LOGOS = join(HERE, 'assets')
 const ASSETS = [
   ['images/nccf-data/nccf-logo.png', 'images/nccf-logo.png'],
-  ['images/nccf-data/acc-logo.png', 'images/acc-logo.png'],
+  [join(CLEAN_LOGOS, 'acc-logo.png'), 'images/acc-logo.png'],
   ['images/nccf-data/natrx-logo.png', 'images/natrx-logo.png'],
   ['images/nccf-data/coast-points.svg', 'images/coast-points.svg'],
-  ['images/nccf-data/natrx-white.svg', 'images/natrx-white.svg'],
+  [join(CLEAN_LOGOS, 'natrx-white.svg'), 'images/natrx-white.svg'],
   ['data/map/points.geojson', 'map/points.geojson'],
   ['data/map/hex-meta.json', 'map/hex-meta.json'],
   ['data/map/hex-r7.geojson', 'map/hex-r7.geojson'],
@@ -230,8 +236,9 @@ function main() {
   checkPage(html)
 
   // 2. Make sure every asset exists before anything is written.
+  //    A path is read from public/ unless it is a full path, as the two clean logos are.
   for (const [from] of ASSETS) {
-    if (!existsSync(join(PUBLIC, from))) fail(`missing asset: public/${from}`)
+    if (!existsSync(resolve(PUBLIC, from))) fail(`missing asset: ${resolve(PUBLIC, from)}`)
   }
 
   // The page reads the hexagon file's name from hex-meta.json. Make sure the package carries that file.
@@ -259,16 +266,18 @@ function main() {
   console.log('  check every line and search text the README quotes is in index.html')
 
   // 4. Gather every file's bytes and look through them before anything is
-  //    written: no dashes, no key, no trace of the account the old key belonged to.
+  //    written: no dashes, no key, no trace of the account the old key belonged
+  //    to, and no embedded content credentials.
   const files = new Map([['index.html', Buffer.from(html)]])
   for (const name of GUIDES) files.set(name, readFileSync(join(README_DIR, name)))
-  for (const [from, to] of ASSETS) files.set(to, readFileSync(join(PUBLIC, from)))
+  for (const [from, to] of ASSETS) files.set(to, readFileSync(resolve(PUBLIC, from)))
   const names = [...files.keys()].sort()
-  const shipProblems = names.flatMap((name) =>
-    forbiddenText(name, files.get(name), { dashes: TEXT_FILE.test(name) && !name.startsWith(THIRD_PARTY) }),
-  )
+  const shipProblems = names.flatMap((name) => [
+    ...forbiddenText(name, files.get(name), { dashes: TEXT_FILE.test(name) && !name.startsWith(THIRD_PARTY) }),
+    ...contentCredentials(name, files.get(name)),
+  ])
   if (shipProblems.length) fail(`a file holds something that must not ship:\n  - ${shipProblems.join('\n  - ')}`)
-  console.log(`  check ${names.length} files hold no dash, no key and no old account name`)
+  console.log(`  check ${names.length} files hold no dash, no key, no old account name and no content credentials`)
 
   // 5. Write the package. Only this one folder and this one zip are replaced.
   const outDir = resolve(outArg)

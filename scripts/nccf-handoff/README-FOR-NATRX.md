@@ -18,6 +18,9 @@ That writes `<dir>/nccf-shoreline-data-page/` and `<dir>/nccf-shoreline-data-pag
 - `readme/README.md`: the client's setup guide. Edit this one by hand.
 - `readme/README.html`: the same guide for a browser or printer. Never edit it. Run `node scripts/nccf-handoff/readme/build-readme.mjs` after changing the Markdown.
 - `readme/build-readme.mjs`: makes the HTML from the Markdown and checks both carry the same words.
+- `assets/`: two logos the package takes from here in place of `public/images/nccf-data/`. The copies in `public/` carry embedded content credentials (C2PA) that should not ship to the client, and the build stops if any package file carries them.
+  - `natrx-white.svg`: copied byte for byte from the Natrx brand assets folder, `Logo with Tagline/SVG/Natrx White.svg`.
+  - `acc-logo.png`: the Atlantic Conservation Coalition logo from files.nc.gov (DNCR), cropped to the artwork with no other change.
 
 ## Two rules
 

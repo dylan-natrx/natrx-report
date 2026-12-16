@@ -3,6 +3,7 @@
  *
  *   checkReadmeAgainstPage   every line and search text the README quotes is really in the page
  *   forbiddenText            no dashes, no key, no trace of the old key's account, in any file
+ *   contentCredentials       no embedded record of the tool that made an image, in any file
  *
  * Each returns a list of problems, written for a person. An empty list is a pass.
  * Nothing here writes a file.
@@ -191,4 +192,17 @@ export function forbiddenText(name, bytes, { dashes }) {
     if (em || en) problems.push(`${name} contains ${em} em dash(es) and ${en} en dash(es)`)
   }
   return problems
+}
+
+/**
+ * Content credentials (C2PA) are a record some tools embed in the images they
+ * save, naming the tool. A PNG carries it in a chunk called caBX. An SVG
+ * carries it in a c2pa block. Either marker, in any file, stops the build.
+ * Nothing is exempt. The fix is a clean file made from the original, kept in
+ * assets/, as build.mjs does for two logos.
+ */
+export function contentCredentials(name, bytes) {
+  const raw = bytes.toString('latin1')
+  const found = ['c2pa', 'caBX'].filter((marker) => raw.includes(marker))
+  return found.length ? [`${name} carries embedded content credentials (found ${found.join(' and ')})`] : []
 }

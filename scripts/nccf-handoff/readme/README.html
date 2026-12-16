@@ -52,7 +52,8 @@ section.optional>h2+h3{margin-top:14px}
   td{display:block;padding:2px 0;border:0}
   td:first-child{font-weight:600}
   td:not(:first-child)::before{content:attr(data-label) ": ";font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
-  pre code{font-size:12.5px;white-space:pre;overflow-wrap:normal}
+  pre code{font-size:12.5px}
+  pre{padding:12px 12px}
 }
 @page{size:Letter;margin:.5in}
 @media print{
@@ -125,7 +126,7 @@ section.optional>h2+h3{margin-top:14px}
 </ul>
 </div>
 <p><strong>Before you start.</strong> Unzip the folder. Every edit is in <code class="s">index.html</code>: keep a spare copy. Open it with the free Visual Studio Code, or Notepad on Windows (not Word, not TextEdit). Use Find (Ctrl+F, or Cmd+F on a Mac) to reach quoted text.</p>
-<p>Change only the text between quote marks, and keep the quote marks and the comma. If the page says &quot;Page settings need a fix&quot;, one is missing: go back to your spare copy.</p>
+<p>On settings lines, change only the text between quote marks. Keep the quotes and comma. If the map area says &quot;Page settings need a fix&quot;, a quote or comma is missing: go back to your spare copy.</p>
 <p>Save under the same name. Edit before or after step 3, but upload <code class="s">index.html</code> again after any edit.</p>
 </section>
 
@@ -154,13 +155,13 @@ section.optional>h2+h3{margin-top:14px}
 <li>Under URL restrictions, add your site's name, such as <code class="s">nccoast.org</code> (no <code class="s">https://</code> or <code class="s">www</code>). It works only there.</li>
 <li>Choose &quot;Create token&quot; at the bottom, and give your password if asked. The new key appears in the list.</li>
 <li>Copy the new public key. It starts with <code class="s">pk.</code></li>
-<li>In the CONFIG block near the top of <code class="s">index.html</code>, paste your key over <code class="s">PASTE_YOUR_MAPBOX_KEY_HERE</code>.
+<li>In the CONFIG block near the top of <code class="s">index.html</code>, replace all of <code class="s">PASTE_YOUR_MAPBOX_KEY_HERE</code> with your key.
 <pre><code>Before:  mapboxKey: 'PASTE_YOUR_MAPBOX_KEY_HERE',
 After:   mapboxKey: 'pk.…',</code></pre>
 </li>
 <li>Save. Once the page is on your site (step 3), the map replaces the notice.</li>
 </ol>
-<p><strong>Still picture but no notice?</strong> The key was mistyped, or its URL restriction does not match this address.</p>
+<p><strong>Dots but no satellite photo?</strong> The key was mistyped, or its URL restriction does not match this address.</p>
 <p>Map views now count against your own account's free monthly allowance (see mapbox.com/pricing).</p>
 </section>
 
@@ -172,15 +173,15 @@ After:   mapboxKey: 'pk.…',</code></pre>
 </ol>
 <ul>
 <li><strong>WordPress:</strong> never paste the page into the editor. Link to the uploaded folder, or show it inside a page (see Optional).</li>
-<li><strong>Map missing, or a download &quot;not found&quot;?</strong> Ask your host to allow <code class="s">.gpkg</code> and <code class="s">.geojson</code> files.</li>
+<li><strong>Map missing, or a download &quot;not found&quot;?</strong> Ask your host to serve <code class="s">.gpkg</code> and <code class="s">.geojson</code> files.</li>
 </ul>
 </section>
 
 <section class="step step-4">
 <h2>4. Point the download buttons at your files (required)</h2>
-<p>These files belong on your ArcGIS Online. Until then, the buttons download the copies in <code class="s">files/</code>: <code>nc_sca_1m_2012-2022_marsh_edge.gpkg</code> (11 MB) and <code>nc_sca_1m_2012-2022_marsh_edge_geojson.zip</code> (4.6 MB, 25 MB unzipped).</p>
+<p>These files are meant to live on ArcGIS Online. Until then, the buttons download those in <code class="s">files/</code>: <code>nc_sca_1m_2012-2022_marsh_edge.gpkg</code> (11 MB) and <code>nc_sca_1m_2012-2022_marsh_edge_geojson.zip</code> (4.6 MB, 25 MB unzipped).</p>
 <ol>
-<li>In ArcGIS Online, open Content and choose New item to upload both files. Each appears in your content.</li>
+<li>In ArcGIS Online, open Content, then New item, once per file. If it asks for a type you are unsure of, email Nick.</li>
 <li>Tick both, choose Share, select &quot;Everyone (public)&quot; and choose Save. Anyone can now open them.</li>
 <li>Open each file's page and copy the address from your browser's address bar.</li>
 <li>In <code class="s">index.html</code>, put those addresses between the quote marks on these two lines.
@@ -189,7 +190,7 @@ After:   downloadGeoPackage: 'https://YOUR-GEOPACKAGE-LINK',
 Before:  downloadGeoJSON: 'files/nc_sca_1m_2012-2022_marsh_edge_geojson.zip',
 After:   downloadGeoJSON: 'https://YOUR-GEOJSON-LINK',</code></pre>
 </li>
-<li>Save. Once the page is up (step 3 or 7), click each Download button: it should open your ArcGIS link.</li>
+<li>Save. Once the page is up (step 3 or 7), click each Download button: it opens that file's ArcGIS page.</li>
 </ol>
 </section>
 
@@ -242,7 +243,7 @@ After:   downloadGeoJSON: 'https://YOUR-GEOJSON-LINK',</code></pre>
 <section class="step step-8">
 <h2>8. Check before you go live</h2>
 <ul>
-<li>The map appears and moves.</li>
+<li>The map shows satellite photos and moves.</li>
 <li>Both Download buttons reach the data, and the report button opens the PDF, once you have it.</li>
 <li>No <code class="s">PASTE_YOUR</code> or <code class="s">[LICENSE</code> is left in <code class="s">index.html</code> (<code class="s">[FILE SIZE]</code> may wait for the report).</li>
 <li>&quot;Read the story&quot; opens the story page.</li>
@@ -256,7 +257,7 @@ After:   downloadGeoJSON: 'https://YOUR-GEOJSON-LINK',</code></pre>
 <ul>
 <li>The headline numbers, the &quot;How to use this data&quot; notes and the field descriptions.</li>
 <li>The Natrx credit lines.</li>
-<li>One rule: analysis-area names and counts stay off the page. They are internal working labels.</li>
+<li>One rule: do not add analysis-area names or counts to the page. They are internal working labels.</li>
 </ul>
 </section>
 
