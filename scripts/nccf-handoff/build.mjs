@@ -20,7 +20,13 @@
  * package. Fix the step to match the source, then run again.
  *
  * No Mapbox access key is ever written. The page ships with a placeholder,
- * and with the placeholder in place it shows its still coast image.
+ * and with the placeholder in place it shows its still coast image under a
+ * "Map setup needed" notice.
+ *
+ * The steps come in two passes. The first, in this file, makes the page stand
+ * alone: paths, search engines, the key placeholder. The second, in
+ * settings.mjs, makes it easy to own: one CONFIG block for the key and the
+ * links, one THEME block for every color and font, and plain comments.
  *
  * Plain Node 22, no dependencies. Safe to run again: only the
  * nccf-shoreline-data-page folder inside <dir> is replaced.
@@ -29,14 +35,12 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { KEY_PLACEHOLDER, SETTINGS_STEPS, checkSettings } from './settings.mjs'
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const SOURCE_PAGE = join(REPO, 'docs/nccf/reference/data-page.html')
 const PUBLIC = join(REPO, 'public')
 const PACKAGE_NAME = 'nccf-shoreline-data-page'
-
-/** What the page's key attribute holds until the host pastes in their own key. */
-const KEY_PLACEHOLDER = 'PASTE_YOUR_MAPBOX_KEY_HERE'
 
 /**
  * Every file the package carries: where it lives in the repo's public folder,
@@ -80,8 +84,10 @@ function swap(html, { find, put, expect }, stepName) {
 
 /**
  * The pipeline. Steps run in order over the page's HTML as one string. Each
- * has a name, a note on why it exists, and one or more exact swaps. Later
- * stages of the handoff (settings, theme) add their steps to this list.
+ * has a name, a note on why it exists, and one or more exact swaps. A step may
+ * also carry a `run` function for work a swap cannot do, such as moving a block;
+ * it runs after the step's swaps and must check what it finds. The settings
+ * pass (settings.mjs) adds its steps after the ones written here.
  */
 const STEPS = [
   {
@@ -120,6 +126,7 @@ const STEPS = [
       { find: 'data-token="%%MAPBOX_TOKEN%%"', put: `data-token="${KEY_PLACEHOLDER}"`, expect: 1 },
     ],
   },
+  ...SETTINGS_STEPS,
 ]
 
 /**
@@ -134,15 +141,18 @@ function checkPage(html) {
   const rootPaths = html.match(/["'(]\/[A-Za-z][^"'()\s]*/g) || []
   if (rootPaths.length) problems.push(`paths from the site root remain: ${rootPaths.join(', ')}`)
 
-  // The three outbound links to the story stay as they are. Anything else naming our host is new.
+  // The story page's address is set once, in the CONFIG block. Anything else naming our host is new.
   const ours = count(/natrx\.report/g)
-  if (ours !== 3) problems.push(`expected 3 mentions of natrx.report (the story links) and found ${ours}`)
+  if (ours !== 1) problems.push(`expected 1 mention of natrx.report (the storyPage setting) and found ${ours}`)
 
   if (/pk\.eyJ/.test(html)) problems.push('the page contains something shaped like a Mapbox key')
   if (html.includes('%%')) problems.push('an unfilled %% placeholder remains')
   if (count(new RegExp(KEY_PLACEHOLDER, 'g')) !== 1) problems.push('the key placeholder should appear exactly once')
   if (/noindex/.test(html)) problems.push('noindex is still present')
   if (/rel="icon"/.test(html)) problems.push('an icon link is still present')
+
+  // The settings pass: the CONFIG and THEME blocks, and no color or font written anywhere else.
+  checkSettings(html, problems)
 
   if (problems.length) fail(`the finished page did not pass its checks:\n  - ${problems.join('\n  - ')}`)
 }
@@ -160,6 +170,7 @@ function main() {
   console.log(`Source: ${SOURCE_PAGE}`)
   for (const step of STEPS) {
     for (const s of step.swaps) html = swap(html, s, step.name)
+    if (step.run) html = step.run(html, (message) => fail(`step "${step.name}": ${message}`))
     const total = step.swaps.reduce((n, s) => n + s.expect, 0)
     console.log(`  step  ${step.name.padEnd(22)} ${total} match(es)`)
   }
