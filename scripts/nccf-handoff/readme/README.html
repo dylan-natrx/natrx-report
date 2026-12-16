@@ -121,7 +121,7 @@ section.optional>h2+h3{margin-top:14px}
 <li><strong>What this is:</strong> the North Carolina shoreline change data page, ready for the Federation's own website.</li>
 <li><strong>Must do 1:</strong> add your own key from Mapbox, the company that supplies the interactive map (step 2).</li>
 <li><strong>Must do 2:</strong> upload the folder to your web host (step 3).</li>
-<li><strong>Must do 3:</strong> point the download buttons at your files (step 4).</li>
+<li><strong>Must do 3:</strong> point the download buttons at your files, now or once they are on ArcGIS Online (step 4).</li>
 <li><strong>Who to call:</strong> Dylan DiBona, <a href="mailto:dylan@natrx.io">dylan@natrx.io</a>, or Nick Brady, <a href="mailto:nick@natrx.io">nick@natrx.io</a>.</li>
 </ul>
 </div>
@@ -178,11 +178,11 @@ After:   mapboxKey: 'pk.…',</code></pre>
 </section>
 
 <section class="step step-4">
-<h2>4. Point the download buttons at your files (required)</h2>
-<p>These files are meant to live on ArcGIS Online. Until then, the buttons download those in <code class="s">files/</code>: <code>nc_sca_1m_2012-2022_marsh_edge.gpkg</code> (11 MB) and <code>nc_sca_1m_2012-2022_marsh_edge_geojson.zip</code> (4.6 MB, 25 MB unzipped).</p>
+<h2>4. Point the download buttons at your files</h2>
+<p>The buttons work now, downloading <code>nc_sca_1m_2012-2022_marsh_edge.gpkg</code> (11 MB) and <code>nc_sca_1m_2012-2022_marsh_edge_geojson.zip</code> (4.6 MB, 25 MB unzipped). The page can go live as it is. To move them to ArcGIS Online:</p>
 <ol>
-<li>In ArcGIS Online, open Content, then New item, once per file. If it asks for a type you are unsure of, email Nick.</li>
-<li>Tick both, choose Share, select &quot;Everyone (public)&quot; and choose Save. Anyone can now open them.</li>
+<li>In ArcGIS Online, open Content, then New item, once per file (do not unzip). Unsure of a type? Email Nick.</li>
+<li>Back in Content, tick both files, choose Share, select &quot;Everyone (public)&quot; and choose Save. Both are now public.</li>
 <li>Open each file's page and copy the address from your browser's address bar.</li>
 <li>In <code class="s">index.html</code>, put those addresses between the quote marks on these two lines.
 <pre><code>Before:  downloadGeoPackage: 'files/nc_sca_1m_2012-2022_marsh_edge.gpkg',
@@ -205,11 +205,11 @@ After:   downloadGeoJSON: 'https://YOUR-GEOJSON-LINK',</code></pre>
 <tr><td data-label="What">License</td><td data-label="Before"><code class="s">[LICENSE, SET BY NCCF]</code></td><td data-label="After (examples)"><code class="s">CC BY 4.0</code> (an example)</td></tr>
 </tbody></table></div>
 <p>A report link turns the &quot;Coming soon&quot; button into Download. No report yet? Leave its link and size for later.</p>
-<p>Then search for each text below and confirm it suits the Federation. Leave any <code class="s">&amp;nbsp;</code> (a space that joins two words).</p>
+<p>Then search for each text below and have Jacob Boyd confirm it. Leave any <code class="s">&amp;nbsp;</code> (a space that joins two words).</p>
 <ul>
 <li><code class="s">dylan@natrx.io</code> (Dylan DiBona, Natrx) and <code class="s">jacobb@nccoast.org</code> (Jacob Boyd): the contacts. To change one, replace the name and both copies of the email on that line.</li>
 <li><code class="s">id=&quot;citation&quot;</code> and <code class="s">class=&quot;funding</code>: the citation, and the funding acknowledgement with the EPA paragraph.</li>
-<li><code class="s">These links are permanent</code>: keep this sentence only if it is true of where you host the files.</li>
+<li><code class="s">These links are permanent</code>: if that is not true of your host, delete from <code class="s">These</code> to <code class="s">portals.</code></li>
 </ul>
 </section>
 
@@ -236,7 +236,7 @@ After:   downloadGeoJSON: 'https://YOUR-GEOJSON-LINK',</code></pre>
 </ol>
 <ul>
 <li><strong>No Python?</strong> Install it free from python.org (on Windows, tick &quot;Add to PATH&quot;), then reopen the window.</li>
-<li><strong>No map?</strong> Add <code class="s">localhost:8000</code> to the key's URL restrictions while testing, then remove it when you finish.</li>
+<li><strong>Dots but no satellite photo?</strong> Add <code class="s">localhost:8000</code> to the key's URL restrictions while testing, then remove it when you finish.</li>
 </ul>
 </section>
 
@@ -279,9 +279,9 @@ After:   downloadGeoJSON: 'https://YOUR-GEOJSON-LINK',</code></pre>
 <p><strong>Color example</strong> (this blue is only an example). Four colors have a second line ending <code class="s">-rgb</code>: the same color as three numbers. Search &quot;hex to RGB&quot; for a converter. Change both lines.</p>
 <pre><code>After:   --ink:#00467F;
          --ink-rgb:0,70,127;</code></pre>
-<p><strong>Font example.</strong> In the Google Fonts link above the list, change <code class="s">Familjen+Grotesk</code> to <code class="s">Source+Sans+3</code>. Then, in the <code class="s">--sans</code> line, change <code class="s">'Familjen Grotesk'</code> to <code class="s">'Source Sans 3'</code>.</p>
+<p><strong>Font example</strong> (body text). In the Google Fonts link above the list, change <code class="s">Familjen+Grotesk</code> to <code class="s">Source+Sans+3</code>. Then, in the <code class="s">--sans</code> line, change <code class="s">'Familjen Grotesk'</code> to <code class="s">'Source Sans 3'</code>.</p>
 <h3>Show the page inside a WordPress page</h3>
-<p>Add a &quot;Custom HTML&quot; block and paste this line. The page scrolls inside its frame, and Full screen fills only the frame.</p>
+<p>In a &quot;Custom HTML&quot; block, paste this line, with your address. The page scrolls, and Full screen stays, in its frame.</p>
 <pre><code>&lt;iframe src=&quot;https://www.nccoast.org/nccf-shoreline-data-page/&quot; title=&quot;Shoreline data&quot; style=&quot;width:100%;height:900px;border:0&quot;&gt;&lt;/iframe&gt;</code></pre>
 </section>
 </main>

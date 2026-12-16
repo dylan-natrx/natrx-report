@@ -5,7 +5,7 @@
 > - **What this is:** the North Carolina shoreline change data page, ready for the Federation's own website.
 > - **Must do 1:** add your own key from Mapbox, the company that supplies the interactive map (step 2).
 > - **Must do 2:** upload the folder to your web host (step 3).
-> - **Must do 3:** point the download buttons at your files (step 4).
+> - **Must do 3:** point the download buttons at your files, now or once they are on ArcGIS Online (step 4).
 > - **Who to call:** Dylan DiBona, dylan@natrx.io, or Nick Brady, nick@natrx.io.
 
 **Before you start.** Unzip the folder. Every edit is in `index.html`: keep a spare copy. Open it with the free Visual Studio Code, or Notepad on Windows (not Word, not TextEdit). Use Find (Ctrl+F, or Cmd+F on a Mac) to reach quoted text.
@@ -59,12 +59,12 @@ Map views now count against your own account's free monthly allowance (see mapbo
 - **WordPress:** never paste the page into the editor. Link to the uploaded folder, or show it inside a page (see Optional).
 - **Map missing, or a download "not found"?** Ask your host to serve `.gpkg` and `.geojson` files.
 
-## 4. Point the download buttons at your files (required)
+## 4. Point the download buttons at your files
 
-These files are meant to live on ArcGIS Online. Until then, the buttons download those in `files/`: `nc_sca_1m_2012-2022_marsh_edge.gpkg` (11 MB) and `nc_sca_1m_2012-2022_marsh_edge_geojson.zip` (4.6 MB, 25 MB unzipped).
+The buttons work now, downloading `nc_sca_1m_2012-2022_marsh_edge.gpkg` (11 MB) and `nc_sca_1m_2012-2022_marsh_edge_geojson.zip` (4.6 MB, 25 MB unzipped). The page can go live as it is. To move them to ArcGIS Online:
 
-1. In ArcGIS Online, open Content, then New item, once per file. If it asks for a type you are unsure of, email Nick.
-2. Tick both, choose Share, select "Everyone (public)" and choose Save. Anyone can now open them.
+1. In ArcGIS Online, open Content, then New item, once per file (do not unzip). Unsure of a type? Email Nick.
+2. Back in Content, tick both files, choose Share, select "Everyone (public)" and choose Save. Both are now public.
 3. Open each file's page and copy the address from your browser's address bar.
 4. In `index.html`, put those addresses between the quote marks on these two lines.
 
@@ -89,11 +89,11 @@ Replace each "Before" text. The two bracketed texts sit in the Downloads section
 
 A report link turns the "Coming soon" button into Download. No report yet? Leave its link and size for later.
 
-Then search for each text below and confirm it suits the Federation. Leave any `&nbsp;` (a space that joins two words).
+Then search for each text below and have Jacob Boyd confirm it. Leave any `&nbsp;` (a space that joins two words).
 
 - `dylan@natrx.io` (Dylan DiBona, Natrx) and `jacobb@nccoast.org` (Jacob Boyd): the contacts. To change one, replace the name and both copies of the email on that line.
 - `id="citation"` and `class="funding`: the citation, and the funding acknowledgement with the EPA paragraph.
-- `These links are permanent`: keep this sentence only if it is true of where you host the files.
+- `These links are permanent`: if that is not true of your host, delete from `These` to `portals.`
 
 ## 6. Change colors and fonts
 
@@ -118,7 +118,7 @@ Double-clicking `index.html` cannot load the map's data. Do this instead.
 6. Press Ctrl+C in that window to stop.
 
 - **No Python?** Install it free from python.org (on Windows, tick "Add to PATH"), then reopen the window.
-- **No map?** Add `localhost:8000` to the key's URL restrictions while testing, then remove it when you finish.
+- **Dots but no satellite photo?** Add `localhost:8000` to the key's URL restrictions while testing, then remove it when you finish.
 
 ## 8. Check before you go live
 
@@ -159,11 +159,11 @@ After:   --ink:#00467F;
          --ink-rgb:0,70,127;
 ```
 
-**Font example.** In the Google Fonts link above the list, change `Familjen+Grotesk` to `Source+Sans+3`. Then, in the `--sans` line, change `'Familjen Grotesk'` to `'Source Sans 3'`.
+**Font example** (body text). In the Google Fonts link above the list, change `Familjen+Grotesk` to `Source+Sans+3`. Then, in the `--sans` line, change `'Familjen Grotesk'` to `'Source Sans 3'`.
 
 ### Show the page inside a WordPress page
 
-Add a "Custom HTML" block and paste this line. The page scrolls inside its frame, and Full screen fills only the frame.
+In a "Custom HTML" block, paste this line, with your address. The page scrolls, and Full screen stays, in its frame.
 
 ```
 <iframe src="https://www.nccoast.org/nccf-shoreline-data-page/" title="Shoreline data" style="width:100%;height:900px;border:0"></iframe>
