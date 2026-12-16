@@ -38,6 +38,13 @@ Known dead-code paths kept for inertia (flagged in `NOTES.md` for a later PR): `
 
 ## Recent sessions (newest first)
 
+### 2026-12-16: NCCF data page map starts ahead of the visitor
+
+- **Done:** The live map on `/data` now starts once the page has painted, when it is within a screen and a half or the page is idle, so it is ready on arrival. PR #10, merged on the owner's word. A request to restore the area menu was dropped: its removal was the analyst's call.
+- **Went wrong / solved:** A fresh reviewer found three edge-case defects (hidden tab, resize before arrival, resize during load). All fixed before the merge. Detail in `docs/nccf/STATUS.md`, session 18.
+- **Watch-outs:** Each page view is now a Mapbox map load. Check the account's monthly count before the story page links to `/data`.
+- **Next step:** Unchanged from 2026-12-03.
+
 ### 2026-12-03: NCCF data page live at /data
 
 - **Done:** The analyst's review of the data page was applied, a fresh reviewer passed it, and PR #6 merged `nccf-data-page` into main on the owner's word. `https://nccf.natrx.report/data` is live, noindex and linked from nowhere, so NCCF has one place to review and approve it. The story page and BOP were verified unchanged in production. `CLAUDE.md` gained a short "NCCF data page" section with the rules decided that day.

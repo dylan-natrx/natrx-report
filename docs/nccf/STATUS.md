@@ -2191,3 +2191,37 @@ The standing rules that follow from these are in the repo's `CLAUDE.md`, under "
 - **Correction:** the final report PDF comes from Nick, not NCCF (Dylan's read). Earlier entries that list the report PDF and its size among NCCF's placeholders are wrong on that point. The ask to Jacob for it was cut from the note.
 - **Waiting on NCCF:** sign-off and the license.
 - **Waiting on Nick:** the report PDF cleared for public release, confirmation that its title on the page is right, and one look at the new GeoPackage in QGIS.
+
+## Session 18, 2026-12-16: the map starts ahead of the visitor
+
+**Where the project lies.** PR #10 (`nccf-map-early-load`) changes when the live map on `/data` starts. Merged to main on Dylan's word the same day.
+
+### What was done and why
+
+- **The map no longer waits for the visitor.** Dylan: it took about a second to appear after scrolling into view. Once the page has loaded and painted, it starts when the map is within a screen and a half of the window or when the page falls idle, whichever comes first. Measured on the preview: live about a second after navigation with no input, and no map request before first paint, in Chrome and Playwright's WebKit at 375 and 1280.
+- **It still waits for a sign from the visitor** in a hidden tab, with Save-Data on, or on a 2G connection. A start the visitor did not ask for is not announced to screen readers.
+- **The hand-off needed no change.** The still image covers until the map's first idle frame, then a 0.3 second cross-fade. Still and map agree within 0.1px.
+- **This reverses "the map waits for the visitor"** (item 19 in `CALLS-FOR-DYLAN.md`). Each page view is now a Mapbox map load. Dylan was told and approved.
+- **The area menu stays off.** Dylan asked to restore "Zoom to an analysis area", learned it was Nick's request to remove it, and left it off. Nothing was built.
+
+### What went wrong, and how it was solved
+
+- A fresh reviewer passed the brief and found three edge-case defects, all fixed before the merge and re-run against the reviewer's own scripts:
+  - The 90 second give-up timer ran in a hidden tab, where the map cannot draw, and left the map dead until reload. The timer now runs only while the page is showing (`bide`).
+  - A live map the visitor had not yet seen was not refitted on resize or rotation. It is now fitted afresh while off screen and untouched by the visitor.
+  - A resize between map creation and go-live put the still and the map up to 311px apart. The waiting map now follows the image wherever `frame()` places it, and `fence()` sets no camera limits until the map is live (limits set at an in-between zoom were clamping it).
+- The first preview build failed in `next/font` on a Google Fonts fetch for the BOP layout. Unrelated to the change. A redeploy passed.
+- The Vercel connector is not authorized for the `dylan-natrx` team. The Vercel CLI on the Mac mini works with `--scope dylan-natrx`.
+
+### Watch for
+
+- **Mapbox loads now track page views**, on the same account as BOP (50,000 a month free, then $5 per 1,000). Nobody has checked the account's current count. Every visitor also downloads about 2.5 MB for the map, where the page alone is about 0.2 MB.
+- Safari and Firefox have no `navigator.connection`, so iPhone Low Data Mode is not respected.
+- On a slow phone the map's start adds a few long tasks (50 to 90ms) just after load.
+- The map is live on arrival, so a desktop wheel scroll over it shows the "Use Cmd + scroll to zoom" hint on the first pass.
+- The three fixes were checked by the orchestrator with the reviewer's scripts, not by a second fresh reviewer.
+- Hidden tabs and Save-Data were simulated. Real Safari and real phones are still untested.
+
+### Next step
+
+Unchanged: NCCF sign-off and the license, the report PDF from Nick, a pass in real Safari and on a phone, then the link from the story page. Check the Mapbox account's monthly load count before that link goes in.

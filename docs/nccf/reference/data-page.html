@@ -879,8 +879,8 @@ html.map-full{overflow:hidden}
     if(refit)refit();
   });
 
-  /* Live map. Nothing is loaded until the visitor scrolls or points to the map, or uses one of its controls
-     or links. If it cannot start, the static image and the disabled controls stay as they are. */
+  /* Live map. Nothing is loaded for it until the page has painted; when it starts is set out under Starting, below.
+     If it cannot start, the static image and the disabled controls stay as they are. */
   var mapRoot=document.getElementById('map-root'),still=mapRoot&&mapRoot.querySelector('.coast'),
       pin=document.getElementById('map-pin'),pop=document.getElementById('map-pop'),
       popBody=document.getElementById('map-pop-body'),popX=document.getElementById('map-pop-x'),
@@ -905,9 +905,10 @@ html.map-full{overflow:hidden}
       styleIndex=0,tilted=false,chosen=null,resizer=null,wanted=null,switching=false,kept={},patience=null,said=null,low=0;
 
   function calm(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
-  function loading(on){
+  /* A start the visitor did not ask for is not announced. */
+  function loading(on,unasked){
     box.classList.toggle('starting',on);
-    status.textContent=on?'Loading the map':'';
+    status.textContent=on&&!unasked?'Loading the map':'';
   }
   function giveUp(why){
     if(failed)return;
@@ -936,16 +937,22 @@ html.map-full{overflow:hidden}
       document.head.appendChild(l);
     });
   }
-  function start(){
+  /* The wait for a start runs only while the page is showing: a hidden tab does not draw, so it is not held against the map. */
+  function bide(){
+    if(patience){clearTimeout(patience);patience=null;}
+    if(ready||failed){document.removeEventListener('visibilitychange',bide);return;}
+    if(document.visibilityState!=='hidden'){patience=setTimeout(function(){if(!ready)giveUp('it took too long');},PATIENCE);}
+  }
+  function start(unasked){
     if(started)return;
     started=true;
     stopWatching();
     if(!/^pk\.[A-Za-z0-9._-]+$/.test(token)){giveUp('no access token');return;}
     if(!window.Promise||!window.fetch||!window.URL||!window.WebGLRenderingContext){giveUp('this browser cannot draw it');return;}
-    loading(true);
+    loading(true,unasked===true);
     /* A start that has not finished after a minute and a half is abandoned. The slowest start measured,
        on a 60 KB/s connection, took 36 seconds. */
-    patience=setTimeout(function(){if(!ready)giveUp('it took too long');},PATIENCE);
+    bide();document.addEventListener('visibilitychange',bide);
     Promise.all([
       loadStyle(VENDOR+'.css'),loadScript(VENDOR+'.js'),
       /* The points are fetched once and kept. The map reads them from memory after every change of basemap. */
@@ -962,6 +969,7 @@ html.map-full{overflow:hidden}
   function north(lat){return Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));}
   function latitude(y){return (2*Math.atan(Math.exp(y))-Math.PI/2)*180/Math.PI;}
   /* The view that puts the live map exactly where the static image is, so the swap does not move the coast. */
+  function unseen(){var b=box.getBoundingClientRect();return b.bottom<=0||b.top>=window.innerHeight;}
   function imageView(){
     var b=box.getBoundingClientRect(),s=still.getBoundingClientRect();
     if(!s.width||!s.height)return null;
@@ -1290,7 +1298,16 @@ html.map-full{overflow:hidden}
       if(id!==null)map.setFeatureState({source:'hex',id:id},{hot:true});
       hot=id;map.getCanvas().style.cursor=id!==null?'pointer':'';
     });
-    var sized=function(){if(map){map.resize({own:true});narrow();credits();if(tilted){scaleColumns();refit();}fence();place();hint();limits();}};
+    /* A change of size before the visitor has seen the live map keeps it in step: until it takes over it follows
+       the image, and once live but still off screen it is fitted afresh. */
+    var sized=function(){
+      if(!map)return;
+      map.resize({own:true});narrow();credits();
+      if(!ready){frame();}
+      else if(tilted){scaleColumns();refit();}
+      else if(!chosen&&!byHand&&unseen()){fit(EXTENT,true);}
+      fence();place();hint();limits();
+    };
     if(window.ResizeObserver){resizer=new ResizeObserver(sized);resizer.observe(mapRoot);}
     else{window.addEventListener('resize',sized);}
     /* The compact attribution opens and closes by a class the library sets. */
@@ -1342,6 +1359,8 @@ html.map-full{overflow:hidden}
     still.style.width=iw+'px';still.style.transform='none';
     still.style.left=(room.left+(aw-w)/2-433.8/1400*iw)+'px';
     still.style.top=(room.top+(ah-h)/2-43.9/700*iw/2)+'px';
+    /* A map that is waiting behind the image moves with it. */
+    var v=map?imageView():null;if(v){map.jumpTo({center:v.center,zoom:v.zoom},{own:true});}
   }
   /* The legend takes its final shape first, since the image is placed around it. */
   function stage(){fenceLegend();frame();}
@@ -1389,7 +1408,8 @@ html.map-full{overflow:hidden}
      as well: when a move ends with no column's site near the middle of the map, it eases back towards the nearest. The lowest zoom is a step and a half
      below the whole-coast view. */
   function fence(){
-    if(!map||map.isMoving())return;
+    /* No limits are set while the map waits behind the image, so it stays free to follow it. */
+    if(!map||!ready||map.isMoving())return;
     var b=box.getBoundingClientRect(),k=512*Math.pow(2,map.getZoom()),
         dx=b.width*0.6/k*360,dy=b.height*0.6/k*2*Math.PI,flat,c,cy,to=null,reach,near,best,i,ex,ny,d;
     if(!b.width)return;
@@ -1667,17 +1687,21 @@ html.map-full{overflow:hidden}
      so the map does not trap scrolling. */
   onFull=function(){if(map){gestures();map.resize({own:true});if(tilted){scaleColumns();}refit();fence();place();hint();}frame();};
 
-  /* Starting. The map never starts on its own: it waits for a sign from the visitor.
-     A scroll, wheel, touch or key press starts it once half of the map is on screen or its top is at or above
-     the middle of the window. So does the pointer moving over the map, focus entering it, a map control,
-     a link to the map, or arriving on a link that ends in #map. */
+  /* Starting. The map starts ahead of the visitor, so that it is ready when they reach it: once the page has
+     loaded and painted, as soon as the map is within a screen and a half of the window or the page falls idle,
+     whichever comes first. Nothing is fetched for it before then, so the top of the page paints first.
+     It does not start ahead in a tab that is not showing, or where the visitor has asked to save data or the
+     connection is very slow. There, and before the page has loaded, it starts on a sign from the visitor:
+     a scroll, wheel, touch or key press once half of the map is on screen or its top is at or above the middle
+     of the window, the pointer moving over the map, focus entering it, a map control, a link to the map, or
+     arriving on a link that ends in #map. */
   var acted=false,lastX=null,lastY=null;
   function near(){
     var r=box.getBoundingClientRect(),vh=window.innerHeight,seen=Math.min(r.bottom,vh)-Math.max(r.top,0);
     return r.bottom>0&&r.top<vh&&(seen>=r.height/2||r.top<=vh/2);
   }
   function sign(){acted=true;if(near())start();}
-  /* A scroll counts only after some other sign of the visitor, so a scroll position restored on reload does not start the map. */
+  /* A scroll counts only after some other sign of the visitor, so a scroll position restored on reload is not taken for one. */
   function scrolled(){if(acted&&near())start();}
   /* The pointer counts only when it has moved, so a pointer resting over the map does not start it. */
   function pointed(e){
@@ -1688,7 +1712,27 @@ html.map-full{overflow:hidden}
     lastX=e.screenX;lastY=e.screenY;
   }
   function moved(){acted=true;}
+  var nearby=null,idle=null,later=null;
+  function thrifty(){var c=navigator.connection;return !!(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||'')));}
+  function ahead(){
+    if(started)return;
+    if(document.visibilityState==='hidden'){document.addEventListener('visibilitychange',ahead,{once:true});return;}
+    start(true);
+  }
+  function arm(){
+    if(started||thrifty())return;
+    if(window.IntersectionObserver){
+      nearby=new IntersectionObserver(function(seen){if(seen[seen.length-1].isIntersecting)ahead();},{rootMargin:'150% 0px'});
+      nearby.observe(box);
+    }
+    if(window.requestIdleCallback){idle=window.requestIdleCallback(ahead,{timeout:3000});}
+    else{later=setTimeout(ahead,500);}
+  }
   function stopWatching(){
+    window.removeEventListener('load',painted);document.removeEventListener('visibilitychange',ahead);
+    if(nearby){nearby.disconnect();nearby=null;}
+    if(idle!==null&&window.cancelIdleCallback){window.cancelIdleCallback(idle);}
+    if(later!==null){clearTimeout(later);}
     ['wheel','touchmove','keydown'].forEach(function(type){window.removeEventListener(type,sign,{passive:true});});
     window.removeEventListener('scroll',scrolled,{passive:true});
     window.removeEventListener('pointermove',moved,{passive:true});
@@ -1703,6 +1747,9 @@ html.map-full{overflow:hidden}
   ctls.addEventListener('click',start);
   Array.prototype.forEach.call(document.querySelectorAll('a[href="#map"]'),function(a){a.addEventListener('click',start);});
   if(window.location.hash==='#map'){start();}
+  /* Armed one painted frame after the page has loaded. */
+  function painted(){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(arm,0);});});}
+  if(document.readyState==='complete'){painted();}else{window.addEventListener('load',painted);}
 })();
 </script>
 </body>
