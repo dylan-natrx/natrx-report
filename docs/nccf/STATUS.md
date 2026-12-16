@@ -2270,7 +2270,8 @@ Each stage was built by one agent and checked by a fresh one. Final reviews on t
 
 - On Dylan's word, PR #11 puts the two clean logos on the live page and lists Nick Brady, nick@natrx.io, under "Questions about the data". The package was rebuilt to match, and its README names Nick as the data contact.
 - Dylan chose to leave the Mapbox key as it is.
+- PR #11 merged and verified live. Dylan sent the zip to Jacob Boyd the same afternoon, with a note covering the Mapbox key (payment card, 50,000 free map loads a month), the download buttons and the inline-script question for their IT.
 
 ### Next step
 
-Dylan sends the zip to Jacob. NCCF adds their key, restyles, and sends back their edited `index.html` before going live. Nick tries one real ArcGIS Online upload of the two files. Unchanged from before: the license from NCCF and the report PDF from Nick.
+NCCF adds their key, restyles, and sends back their edited `index.html` before going live. Nick tries one real ArcGIS Online upload of the two files. Unchanged from before: the license from NCCF and the report PDF from Nick.
