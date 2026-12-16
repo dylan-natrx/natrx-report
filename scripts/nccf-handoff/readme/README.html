@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shoreline data page: setup guide</title>
+<style>
+:root{--ink:#1b2230;--soft:#586174;--line:#d9dde5;--wash:#f4f5f8;--mark:#b4380f;--mark-wash:#fff5ee;--page:#fff}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wash);color:var(--ink);font:18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-wrap:break-word}
+main{max-width:800px;margin:0 auto;padding:56px 48px 80px;background:var(--page);min-height:100vh}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.01em;margin:0 0 24px}
+h2{font-size:24px;line-height:1.25;margin:0 0 14px}
+h3{font-size:19px;line-height:1.3;margin:30px 0 10px}
+section.step,section.optional{margin-top:44px;padding-top:26px;border-top:1px solid var(--line)}
+p{margin:0 0 14px}
+ol,ul{margin:0 0 14px;padding-left:26px}
+li{margin:0 0 8px;padding-left:4px}
+ol>li::marker{font-weight:700}
+a{color:inherit;text-underline-offset:2px}
+code{font:.86em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;background:var(--wash);border:1px solid var(--line);border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+code.s{white-space:nowrap}
+pre{margin:10px 0 14px;padding:14px 16px;background:var(--wash);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:4px;overflow-x:auto;-webkit-user-select:all;user-select:all}
+pre code{display:block;background:none;border:0;padding:0;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.tw{overflow-x:auto;margin:0 0 16px}
+td:first-child code{white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}
+th{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);border-bottom:2px solid var(--ink)}
+td:last-child,th:last-child{padding-right:0}
+.start{border:2px solid var(--ink);border-radius:6px;padding:22px 26px 14px;margin:0 0 24px}
+.start p{font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.start ul{list-style:none;padding:0;margin:0}
+.start li{padding:9px 0;margin:0;border-top:1px solid var(--line)}
+section.step-2{border:3px solid var(--mark);border-radius:6px;background:var(--mark-wash);padding:26px 28px 14px}
+section.step-2 h2{color:var(--mark)}
+section.step-2 code,section.step-2 pre{background:#fff}
+section.optional>h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:0}
+section.optional>h2+h3{margin-top:14px}
+@media (max-width:640px){
+  body{font-size:17px}
+  main{padding:32px 20px 56px}
+  h1{font-size:28px}
+  h2{font-size:22px}
+  .start{padding:18px 18px 10px}
+  section.step-2{padding:20px 16px 8px}
+  table{font-size:16px}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+  tbody tr:first-child{border-top:2px solid var(--ink)}
+  td{display:block;padding:2px 0;border:0}
+  td:first-child{font-weight:600}
+  td:not(:first-child)::before{content:attr(data-label) ": ";font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+  pre code{font-size:12.5px;white-space:pre;overflow-wrap:normal}
+}
+@page{size:Letter;margin:.5in}
+@media print{
+  body{background:#fff;font-size:9.5pt;line-height:1.2}
+  main{max-width:none;min-height:0;padding:0}
+  h1{font-size:14.5pt;margin-bottom:4pt}
+  h2{font-size:11pt;margin-bottom:2pt;break-after:avoid}
+  h3{font-size:10pt;margin:2pt 0 1pt;break-after:avoid}
+  section.step,section.optional{margin-top:3pt;padding-top:3pt}
+  p{margin-bottom:2pt}
+  ol,ul{margin-bottom:2pt;padding-left:15pt}
+  li{margin-bottom:.5pt;padding-left:1pt}
+  code{font-size:8.6pt;padding:0 1.5pt;border:0;background:#eef0f4}
+  pre{margin:1pt 0 2pt;padding:1.5pt 6pt;border-left-width:2pt;overflow:visible}
+  pre code{font-size:8.5pt;line-height:1.25;white-space:pre-wrap;overflow-wrap:anywhere;background:none}
+  .tw{margin-bottom:2.5pt;overflow:visible}
+  table{font-size:9.5pt;line-height:1.2}
+  thead{position:static;width:auto;height:auto;clip-path:none}
+  tr{display:table-row}
+  td{display:table-cell;font-weight:400!important}
+  td::before{content:none!important}
+  th,td{padding:.8pt 8pt .8pt 0}
+  th{font-size:7pt;border-bottom-width:1pt}
+  .start{border-width:1.2pt;padding:3.5pt 9pt 1.5pt;margin-bottom:4pt}
+  .start p{font-size:7.5pt;margin-bottom:1pt}
+  .start li{padding:1pt 0}
+  section.step-2{border-width:1.6pt;padding:4pt 9pt 1pt;margin-top:4pt}
+  /* The two opening notes run on as one paragraph. */
+  section.intro>p:nth-of-type(n+2){display:inline}
+  section.intro>p:nth-of-type(1){margin-bottom:2.5pt}
+  .start p{float:left;width:52pt;margin:2pt 0 0}
+  .start ul{margin-left:56pt}
+  .start li:first-child{border-top:0}
+  section.step-1 thead{display:none}
+  section.optional>h2+h3{margin-top:2pt}
+  section.intro{margin-bottom:2pt}
+  /* Step 1: the table and its note sit side by side. */
+  section.step-1{display:flow-root}
+  section.step-1 .tw{float:left;width:52%;margin-bottom:0}
+  section.step-1 td:first-child{white-space:nowrap}
+  section.step-1 p{margin-left:55%}
+  section.step-2 code.s,section.step code.s{white-space:nowrap}
+  /* Step 8 sits beside steps 9 and 10. */
+  section.step-8{float:left;width:47%}
+  section.step-9,section.step-10{margin-left:51%}
+  /* Optional: the color example's lines sit beside its note. */
+  section.optional>p:nth-of-type(2){float:left;width:66%}
+  section.optional>pre:nth-of-type(2){margin-left:69%}
+  section.optional>p:nth-of-type(3){clear:both}
+  section.optional{clear:both}
+  /* Page one ends with step 4: the three things that must be done. */
+  section.step-5{break-before:page;border-top:0;margin-top:0;padding-top:0}
+  pre,table,li,.start,h2+*,h3+*{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main>
+<section class="intro">
+<h1>Shoreline data page: setup guide</h1>
+<div class="start">
+<p><strong>Start here</strong></p>
+<ul>
+<li><strong>What this is:</strong> the North Carolina shoreline change data page, ready for the Federation's own website.</li>
+<li><strong>Must do 1:</strong> add your own key from Mapbox, the company that supplies the interactive map (step 2).</li>
+<li><strong>Must do 2:</strong> upload the folder to your web host (step 3).</li>
+<li><strong>Must do 3:</strong> point the download buttons at your files (step 4).</li>
+<li><strong>Who to call:</strong> Dylan DiBona, <a href="mailto:dylan@natrx.io">dylan@natrx.io</a>, or Nick Brady, <a href="mailto:nick@natrx.io">nick@natrx.io</a>.</li>
+</ul>
+</div>
+<p><strong>Before you start.</strong> Unzip the folder. Every edit is in <code class="s">index.html</code>: keep a spare copy. Open it with the free Visual Studio Code, or Notepad on Windows (not Word, not TextEdit). Use Find (Ctrl+F, or Cmd+F on a Mac) to reach quoted text.</p>
+<p>Change only the text between quote marks, and keep the quote marks and the comma. If the page says &quot;Page settings need a fix&quot;, one is missing: go back to your spare copy.</p>
+<p>Save under the same name. Edit before or after step 3, but upload <code class="s">index.html</code> again after any edit.</p>
+</section>
+
+<section class="step step-1">
+<h2>1. What is in the folder, and what it needs</h2>
+<div class="tw"><table>
+<thead><tr><th>Item</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td data-label="Item"><code class="s">index.html</code></td><td data-label="What it is">The page, in one file</td></tr>
+<tr><td data-label="Item"><code class="s">images/</code></td><td data-label="What it is">Five images: logos and a still picture of the coast</td></tr>
+<tr><td data-label="Item"><code class="s">map/</code></td><td data-label="What it is">Map data, and Mapbox's map software, which may only be used with a Mapbox account</td></tr>
+<tr><td data-label="Item"><code class="s">files/</code></td><td data-label="What it is">The two data downloads</td></tr>
+</tbody></table></div>
+<p>It needs any ordinary web host with HTTPS (an address starting <code class="s">https://</code>): about 28 MB, no database, no server code (programs run by the host).</p>
+<p>It uses Mapbox and Google Fonts (a free service that supplies the typefaces). It makes no requests to Natrx.</p>
+</section>
+
+<section class="step step-2">
+<h2>2. Connect your own Mapbox key (required)</h2>
+<p><strong>The package ships with no key. Natrx's key is not included.</strong> Until you add yours, the map area shows this notice: &quot;Map setup needed. Add your Mapbox key to turn on the interactive map. See README, step 2.&quot;</p>
+<ol>
+<li>Create a free account at mapbox.com. Mapbox asks for a payment card before it lets you create a key.</li>
+<li>Sign in and open <a href="https://console.mapbox.com/account/access-tokens/">https://console.mapbox.com/account/access-tokens/</a>. It lists your &quot;access tokens&quot; (keys).</li>
+<li>Choose &quot;Create a token&quot;. A form opens.</li>
+<li>Name the key <code class="s">NCCF shoreline page</code>. Leave the ticked boxes (scopes) as they are.</li>
+<li>Under URL restrictions, add your site's name, such as <code class="s">nccoast.org</code> (no <code class="s">https://</code> or <code class="s">www</code>). It works only there.</li>
+<li>Choose &quot;Create token&quot; at the bottom, and give your password if asked. The new key appears in the list.</li>
+<li>Copy the new public key. It starts with <code class="s">pk.</code></li>
+<li>In the CONFIG block near the top of <code class="s">index.html</code>, paste your key over <code class="s">PASTE_YOUR_MAPBOX_KEY_HERE</code>.
+<pre><code>Before:  mapboxKey: 'PASTE_YOUR_MAPBOX_KEY_HERE',
+After:   mapboxKey: 'pk.…',</code></pre>
+</li>
+<li>Save. Once the page is on your site (step 3), the map replaces the notice.</li>
+</ol>
+<p><strong>Still picture but no notice?</strong> The key was mistyped, or its URL restriction does not match this address.</p>
+<p>Map views now count against your own account's free monthly allowance (see mapbox.com/pricing).</p>
+</section>
+
+<section class="step step-3">
+<h2>3. Put the folder on your site</h2>
+<ol>
+<li>Upload the whole <code class="s">nccf-shoreline-data-page</code> folder into your site's main web folder (often <code class="s">public_html</code>; on WordPress, the one holding <code class="s">wp-content</code>) with your host's file manager or upload program.</li>
+<li>Open <code>https://www.nccoast.org/nccf-shoreline-data-page/</code> (with your own address). The page and map appear.</li>
+</ol>
+<ul>
+<li><strong>WordPress:</strong> never paste the page into the editor. Link to the uploaded folder, or show it inside a page (see Optional).</li>
+<li><strong>Map missing, or a download &quot;not found&quot;?</strong> Ask your host to allow <code class="s">.gpkg</code> and <code class="s">.geojson</code> files.</li>
+</ul>
+</section>
+
+<section class="step step-4">
+<h2>4. Point the download buttons at your files (required)</h2>
+<p>These files belong on your ArcGIS Online. Until then, the buttons download the copies in <code class="s">files/</code>: <code>nc_sca_1m_2012-2022_marsh_edge.gpkg</code> (11 MB) and <code>nc_sca_1m_2012-2022_marsh_edge_geojson.zip</code> (4.6 MB, 25 MB unzipped).</p>
+<ol>
+<li>In ArcGIS Online, open Content and choose New item to upload both files. Each appears in your content.</li>
+<li>Tick both, choose Share, select &quot;Everyone (public)&quot; and choose Save. Anyone can now open them.</li>
+<li>Open each file's page and copy the address from your browser's address bar.</li>
+<li>In <code class="s">index.html</code>, put those addresses between the quote marks on these two lines.
+<pre><code>Before:  downloadGeoPackage: 'files/nc_sca_1m_2012-2022_marsh_edge.gpkg',
+After:   downloadGeoPackage: 'https://YOUR-GEOPACKAGE-LINK',
+Before:  downloadGeoJSON: 'files/nc_sca_1m_2012-2022_marsh_edge_geojson.zip',
+After:   downloadGeoJSON: 'https://YOUR-GEOJSON-LINK',</code></pre>
+</li>
+<li>Save. Once the page is up (step 3 or 7), click each Download button: it should open your ArcGIS link.</li>
+</ol>
+</section>
+
+<section class="step step-5">
+<h2>5. Fill in the placeholders</h2>
+<p>Replace each &quot;Before&quot; text. The two bracketed texts sit in the Downloads section and each appear twice: replace both.</p>
+<div class="tw"><table>
+<thead><tr><th>What</th><th>Before</th><th>After (examples)</th></tr></thead>
+<tbody>
+<tr><td data-label="What">Final report link</td><td data-label="Before"><code class="s">finalReportPDF: '',</code></td><td data-label="After (examples)"><code>finalReportPDF: 'https://YOUR-REPORT-LINK.pdf',</code></td></tr>
+<tr><td data-label="What">The report's size</td><td data-label="Before"><code class="s">[FILE SIZE]</code></td><td data-label="After (examples)"><code class="s">3 MB</code></td></tr>
+<tr><td data-label="What">License</td><td data-label="Before"><code class="s">[LICENSE, SET BY NCCF]</code></td><td data-label="After (examples)"><code class="s">CC BY 4.0</code> (an example)</td></tr>
+</tbody></table></div>
+<p>A report link turns the &quot;Coming soon&quot; button into Download. No report yet? Leave its link and size for later.</p>
+<p>Then search for each text below and confirm it suits the Federation. Leave any <code class="s">&amp;nbsp;</code> (a space that joins two words).</p>
+<ul>
+<li><code class="s">dylan@natrx.io</code> (Dylan DiBona, Natrx) and <code class="s">jacobb@nccoast.org</code> (Jacob Boyd): the contacts. To change one, replace the name and both copies of the email on that line.</li>
+<li><code class="s">id=&quot;citation&quot;</code> and <code class="s">class=&quot;funding</code>: the citation, and the funding acknowledgement with the EPA paragraph.</li>
+<li><code class="s">These links are permanent</code>: keep this sentence only if it is true of where you host the files.</li>
+</ul>
+</section>
+
+<section class="step step-6">
+<h2>6. Change colors and fonts</h2>
+<ol>
+<li>Under <code class="s">THEME: colors and fonts</code>, near the top, change a value, save and reload. Everything using it changes.</li>
+</ol>
+<p>Each color and font there has a name and a short note beside it. Worked examples are under Optional.</p>
+</section>
+
+<section class="step step-7">
+<h2>7. Preview on your own computer</h2>
+<p>Double-clicking <code class="s">index.html</code> cannot load the map's data. Do this instead.</p>
+<ol>
+<li><strong>Mac:</strong> open Terminal (press Cmd+Space and type Terminal). A window opens.</li>
+<li><strong>Mac:</strong> type <code class="s">cd</code> and a space, then drag the <code class="s">nccf-shoreline-data-page</code> folder onto the window and press Return.</li>
+<li><strong>Windows:</strong> open the folder in File Explorer, click the path bar at the top, type <code class="s">cmd</code>, press Enter. A window opens.</li>
+<li>Run this line (on Windows, type <code class="s">py</code> in place of <code class="s">python3</code>). It answers &quot;Serving HTTP&quot;.
+<pre><code>python3 -m http.server 8000</code></pre>
+</li>
+<li>Open <a href="http://localhost:8000">http://localhost:8000</a> (an address on your own computer). The page appears.</li>
+<li>Press Ctrl+C in that window to stop.</li>
+</ol>
+<ul>
+<li><strong>No Python?</strong> Install it free from python.org (on Windows, tick &quot;Add to PATH&quot;), then reopen the window.</li>
+<li><strong>No map?</strong> Add <code class="s">localhost:8000</code> to the key's URL restrictions while testing, then remove it when you finish.</li>
+</ul>
+</section>
+
+<section class="step step-8">
+<h2>8. Check before you go live</h2>
+<ul>
+<li>The map appears and moves.</li>
+<li>Both Download buttons reach the data, and the report button opens the PDF, once you have it.</li>
+<li>No <code class="s">PASTE_YOUR</code> or <code class="s">[LICENSE</code> is left in <code class="s">index.html</code> (<code class="s">[FILE SIZE]</code> may wait for the report).</li>
+<li>&quot;Read the story&quot; opens the story page.</li>
+<li>The page reads well on a phone.</li>
+<li><strong>Then email your edited <code class="s">index.html</code> to Dylan (<a href="mailto:dylan@natrx.io">dylan@natrx.io</a>) before you share the page's address.</strong></li>
+</ul>
+</section>
+
+<section class="step step-9">
+<h2>9. Please check with Natrx before changing</h2>
+<ul>
+<li>The headline numbers, the &quot;How to use this data&quot; notes and the field descriptions.</li>
+<li>The Natrx credit lines.</li>
+<li>One rule: analysis-area names and counts stay off the page. They are internal working labels.</li>
+</ul>
+</section>
+
+<section class="step step-10">
+<h2>10. Who to ask</h2>
+<ul>
+<li><strong>The page:</strong> Dylan DiBona, <a href="mailto:dylan@natrx.io">dylan@natrx.io</a></li>
+<li><strong>The data and hosting:</strong> Nick Brady, CTO at Natrx, <a href="mailto:nick@natrx.io">nick@natrx.io</a></li>
+</ul>
+</section>
+
+<section class="optional">
+<h2>Optional</h2>
+<h3>Colors and fonts (step 6)</h3>
+<p>The list starts like this (the file's notes say more). The logos and the still picture of the coast keep their own colors.</p>
+<pre><code>Before:  /* PAGE COLORS */
+         --ink:#121D54; /* The dark navy. Text, lines, solid buttons, … */
+         --ink-rgb:18,29,84; /* The same navy as three numbers: red, green, blue. … */</code></pre>
+<p><strong>Color example</strong> (this blue is only an example). Four colors have a second line ending <code class="s">-rgb</code>: the same color as three numbers. Search &quot;hex to RGB&quot; for a converter. Change both lines.</p>
+<pre><code>After:   --ink:#00467F;
+         --ink-rgb:0,70,127;</code></pre>
+<p><strong>Font example.</strong> In the Google Fonts link above the list, change <code class="s">Familjen+Grotesk</code> to <code class="s">Source+Sans+3</code>. Then, in the <code class="s">--sans</code> line, change <code class="s">'Familjen Grotesk'</code> to <code class="s">'Source Sans 3'</code>.</p>
+<h3>Show the page inside a WordPress page</h3>
+<p>Add a &quot;Custom HTML&quot; block and paste this line. The page scrolls inside its frame, and Full screen fills only the frame.</p>
+<pre><code>&lt;iframe src=&quot;https://www.nccoast.org/nccf-shoreline-data-page/&quot; title=&quot;Shoreline data&quot; style=&quot;width:100%;height:900px;border:0&quot;&gt;&lt;/iframe&gt;</code></pre>
+</section>
+</main>
+</body>
+</html>

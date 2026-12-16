@@ -10,6 +10,10 @@
  *   images/      the five images the page shows
  *   map/         the map's data, and vendor/ with the Mapbox library and its licence
  *   files/       the two downloads the page offers
+ *   README.md    the setup guide for whoever puts the page on their site
+ *   README.html  the same guide, to open in a browser or print
+ *
+ * and beside it <dir>/nccf-shoreline-data-page.zip, the same folder zipped.
  *
  * The page comes from docs/nccf/reference/data-page.html, the same file the
  * live site serves at nccf.natrx.report/data. That file is read and never
@@ -28,19 +32,55 @@
  * settings.mjs, makes it easy to own: one CONFIG block for the key and the
  * links, one THEME block for every color and font, and plain comments.
  *
- * Plain Node 22, no dependencies. Safe to run again: only the
- * nccf-shoreline-data-page folder inside <dir> is replaced.
+ * The last stage packs it (see "Packaging" below): it checks the guide against
+ * the page, looks through every file for what must never ship, writes the zip,
+ * unpacks the zip again to prove it matches the folder, and prints every file
+ * with its size.
+ *
+ * Plain Node 22 and the system's zip and unzip, no dependencies. Safe to run
+ * again: only the nccf-shoreline-data-page folder and nccf-shoreline-data-page.zip
+ * inside <dir> are replaced. Nothing else in <dir> is touched.
  */
 
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { checkReadmeAgainstPage, forbiddenText } from './checks.mjs'
 import { KEY_PLACEHOLDER, SETTINGS_STEPS, checkSettings } from './settings.mjs'
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const HERE = dirname(fileURLToPath(import.meta.url))
+const REPO = resolve(HERE, '..', '..')
 const SOURCE_PAGE = join(REPO, 'docs/nccf/reference/data-page.html')
 const PUBLIC = join(REPO, 'public')
 const PACKAGE_NAME = 'nccf-shoreline-data-page'
+
+/**
+ * Packaging.
+ *
+ * The setup guide is written by hand in readme/README.md. readme/README.html
+ * is made from it by readme/build-readme.mjs. Both go in the package root.
+ */
+const README_DIR = join(HERE, 'readme')
+const GUIDES = ['README.md', 'README.html']
+
+/** Files read as text when looking for dashes. Everything else is treated as bytes. */
+const TEXT_FILE = /\.(html|md|js|css|json|geojson|svg|txt)$/
+
+/**
+ * Mapbox's own library and licence ship exactly as Mapbox wrote them. The
+ * library holds a table of punctuation marks, dashes among them, so the dash
+ * rule does not apply here. The key and account checks still do.
+ */
+const THIRD_PARTY = 'map/vendor/'
+
+/**
+ * Every file in the package is given this one date, so that two builds of the
+ * same source make the same zip, byte for byte.
+ */
+const PACKAGE_DATE = new Date(2026, 11, 16, 12, 0, 0)
 
 /**
  * Every file the package carries: where it lives in the repo's public folder,
@@ -65,6 +105,19 @@ const ASSETS = [
 function fail(message) {
   console.error(`\nnccf-handoff build failed: ${message}\n`)
   process.exit(1)
+}
+
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
+
+/** Every file under `dir`, as paths relative to it with forward slashes, sorted. */
+function filesUnder(dir, prefix = '') {
+  const found = []
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const rel = prefix + entry.name
+    if (entry.isDirectory()) found.push(...filesUnder(join(dir, entry.name), `${rel}/`))
+    else found.push(rel)
+  }
+  return found.sort()
 }
 
 /**
@@ -189,21 +242,105 @@ function main() {
     }
   }
 
-  // 3. Write the package. Only this one folder is replaced.
+  // 3. Check the setup guide. Its two forms must carry the same words, and
+  //    every line and search text it quotes must really be in the page.
+  try {
+    execFileSync(process.execPath, [join(README_DIR, 'build-readme.mjs'), '--check'], { stdio: 'pipe' })
+  } catch (error) {
+    fail(
+      'README.md and README.html are out of step. Run "node scripts/nccf-handoff/readme/build-readme.mjs" ' +
+        `to make the HTML again, then build again.\n${error.stderr || error.message}`,
+    )
+  }
+  const guideMd = readFileSync(join(README_DIR, 'README.md'), 'utf-8')
+  const guideProblems = checkReadmeAgainstPage(guideMd, html)
+  if (guideProblems.length) fail(`the README does not match the page:\n  - ${guideProblems.join('\n  - ')}`)
+  console.log('  check README.md and README.html carry the same words')
+  console.log('  check every line and search text the README quotes is in index.html')
+
+  // 4. Gather every file's bytes and look through them before anything is
+  //    written: no dashes, no key, no trace of the account the old key belonged to.
+  const files = new Map([['index.html', Buffer.from(html)]])
+  for (const name of GUIDES) files.set(name, readFileSync(join(README_DIR, name)))
+  for (const [from, to] of ASSETS) files.set(to, readFileSync(join(PUBLIC, from)))
+  const names = [...files.keys()].sort()
+  const shipProblems = names.flatMap((name) =>
+    forbiddenText(name, files.get(name), { dashes: TEXT_FILE.test(name) && !name.startsWith(THIRD_PARTY) }),
+  )
+  if (shipProblems.length) fail(`a file holds something that must not ship:\n  - ${shipProblems.join('\n  - ')}`)
+  console.log(`  check ${names.length} files hold no dash, no key and no old account name`)
+
+  // 5. Write the package. Only this one folder and this one zip are replaced.
+  const outDir = resolve(outArg)
+  const zipName = `${PACKAGE_NAME}.zip`
+  const zipPath = join(outDir, zipName)
   rmSync(packageDir, { recursive: true, force: true })
-  mkdirSync(packageDir, { recursive: true })
-  writeFileSync(join(packageDir, 'index.html'), html)
-  for (const [from, to] of ASSETS) {
-    mkdirSync(dirname(join(packageDir, to)), { recursive: true })
-    cpSync(join(PUBLIC, from), join(packageDir, to))
+  rmSync(zipPath, { force: true })
+  for (const name of names) {
+    const target = join(packageDir, name)
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(target, files.get(name))
+    utimesSync(target, PACKAGE_DATE, PACKAGE_DATE)
+  }
+  const onDisk = filesUnder(packageDir)
+  if (onDisk.join('\n') !== names.join('\n')) {
+    fail(`the folder should hold exactly the ${names.length} package files and holds: ${onDisk.join(', ')}`)
   }
 
-  // 4. Report.
+  // 6. Zip the folder. Run from <dir> so every path starts with the folder's
+  //    name. The files are named one by one, in sorted order. -X leaves out
+  //    the extra fields macOS would add, -D leaves out folder entries, and the
+  //    exclusions keep Finder's files out even if one appears mid-build.
+  const zipPaths = names.map((name) => `${PACKAGE_NAME}/${name}`)
+  try {
+    execFileSync(
+      'zip',
+      ['-r', '-X', '-D', '-q', zipName, ...zipPaths, '-x', '*.DS_Store', '__MACOSX/*', '*/._*'],
+      { cwd: outDir, stdio: 'pipe' },
+    )
+  } catch (error) {
+    fail(`zip failed: ${error.stderr || error.message}`)
+  }
+
+  // 7. Prove the zip. Its list must be exactly the package files, and every
+  //    file unpacked from it must match the folder byte for byte.
+  const listed = execFileSync('unzip', ['-Z1', zipPath], { encoding: 'utf-8' }).split('\n').filter(Boolean)
+  if (listed.join('\n') !== zipPaths.join('\n')) {
+    fail(`the zip should list exactly the ${zipPaths.length} package files and lists: ${listed.join(', ')}`)
+  }
+  const unpackDir = mkdtempSync(join(tmpdir(), 'nccf-handoff-'))
+  try {
+    execFileSync('unzip', ['-q', zipPath, '-d', unpackDir], { stdio: 'pipe' })
+    const unpacked = filesUnder(unpackDir)
+    if (unpacked.join('\n') !== zipPaths.join('\n')) fail(`the zip unpacked to something else: ${unpacked.join(', ')}`)
+    for (const name of names) {
+      const want = sha256(files.get(name))
+      const inFolder = sha256(readFileSync(join(packageDir, name)))
+      const inZip = sha256(readFileSync(join(unpackDir, PACKAGE_NAME, name)))
+      if (inFolder !== want) fail(`${name} in the folder does not match what was checked`)
+      if (inZip !== want) fail(`${name} in the zip does not match the folder`)
+    }
+  } finally {
+    rmSync(unpackDir, { recursive: true, force: true })
+  }
+  const zipBytes = readFileSync(zipPath)
+  const zipProblems = forbiddenText(zipName, zipBytes, { dashes: false })
+  if (zipProblems.length) fail(zipProblems.join('; '))
+
+  // 8. Report: every file with its size, the folder's total, the zip's size.
+  const size = (n) => n.toLocaleString('en-US').padStart(12)
+  let total = 0
   console.log(`\nWrote ${packageDir}`)
-  console.log(`  index.html  ${html.split('\n').length} lines (source ${sourceLines})`)
-  let bytes = Buffer.byteLength(html)
-  for (const [, to] of ASSETS) bytes += statSync(join(packageDir, to)).size
-  console.log(`  ${ASSETS.length + 1} files, ${bytes.toLocaleString('en-US')} bytes`)
+  console.log(`  index.html is ${html.split('\n').length} lines (source ${sourceLines})\n`)
+  for (const name of names) {
+    total += files.get(name).length
+    console.log(`  ${size(files.get(name).length)}  ${name}`)
+  }
+  console.log(`  ${size(total)}  folder total, ${names.length} files`)
+  console.log(`\nWrote ${zipPath}`)
+  console.log(`  ${size(zipBytes.length)}  ${zipName} (${(zipBytes.length / 1e6).toFixed(1)} MB), ${listed.length} files`)
+  console.log(`  sha256 ${sha256(zipBytes)}`)
+  console.log('  Unpacked and compared: every file in the zip matches the folder.')
 }
 
 main()
