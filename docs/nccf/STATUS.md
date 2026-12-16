@@ -2233,7 +2233,7 @@ Unchanged: NCCF sign-off and the license, the report PDF from Nick, a pass in re
 ### What was done and why
 
 - **`scripts/nccf-handoff/build.mjs`** builds the package from `docs/nccf/reference/data-page.html` and `public/`, which it never edits. One command, in `scripts/nccf-handoff/README-FOR-NATRX.md`. Every transform asserts its match count and stops the build if the source has drifted.
-- **The package** is in the Marketing shared drive: `_natrx.report-pages/NCCF x Natrx/_nccf-handoff-package/` (folder `nccf-shoreline-data-page/` and the zip, 10.9 MB, 16 files, 28 MB unzipped). Zip sha256 starts `10ef1aa1`.
+- **The package** is in the Marketing shared drive: `_natrx.report-pages/NCCF x Natrx/_nccf-handoff-package/` (folder `nccf-shoreline-data-page/` and the zip, 10.9 MB, 16 files, 28 MB unzipped). Zip sha256 starts `7b295c93`.
 - **No Mapbox key ships.** The page has one CONFIG block at the top: `mapboxKey: 'PASTE_YOUR_MAPBOX_KEY_HERE'`, the two download links, the report PDF link and the story link. Without a key the map area shows the still image under a "Map setup needed" notice. A broken CONFIG block shows "Page settings need a fix" and the Download buttons grey out.
 - **One THEME block** names all 30 colors and fonts once. The map points, 3D columns and legend read from it.
 - **Every path is relative.** The `noindex` tag and the favicon link are removed. The only link to our site is the story link, set once in CONFIG.
@@ -2258,15 +2258,18 @@ Each stage was built by one agent and checked by a fresh one. Final reviews on t
 ### Watch for
 
 - **The live Mapbox key is not URL-restricted.** It answered from 127.0.0.1. It sits on Dylan's personal account. Lock it to `nccf.natrx.report`.
-- **The live site still serves the two logos with the embedded credentials.** Only the package is clean.
 - **Nobody has run the ArcGIS Online upload.** New item may ask for an item type for the zipped GeoJSON. The README sends that question to Nick.
 - **Mapbox asks for a payment card** before a new account can create a key (its docs). NCCF should know before their IT person starts.
 - **A host that blocks inline scripts** (a strict Content-Security-Policy) would leave the map and Download buttons off. Ask NCCF's IT.
 - A well-shaped but wrong key shows the still image with no notice. The README has a line for it.
-- The page lists Dylan under "Questions about the data"; the README sends data questions to Nick. Left as is.
 - The Mapbox account name appears in `docs/ISSUES_AND_SOLUTIONS.md`, `docs/SESSION_HANDOFF.md`, this file's history and `harness/nccf/css-diff.mjs`. It matters only if the repo is shared.
 - Chromium only. Safari, Firefox and real phones were not run.
 - `www.nccoast.org/resources` returned 403 to an automated check. Open it once by hand.
+
+### Later the same day
+
+- On Dylan's word, PR #11 puts the two clean logos on the live page and lists Nick Brady, nick@natrx.io, under "Questions about the data". The package was rebuilt to match, and its README names Nick as the data contact.
+- Dylan chose to leave the Mapbox key as it is.
 
 ### Next step
 

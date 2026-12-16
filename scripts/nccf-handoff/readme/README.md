@@ -91,7 +91,7 @@ A report link turns the "Coming soon" button into Download. No report yet? Leave
 
 Then search for each text below and have Jacob Boyd confirm it. Leave any `&nbsp;` (a space that joins two words).
 
-- `dylan@natrx.io` (Dylan DiBona, Natrx) and `jacobb@nccoast.org` (Jacob Boyd): the contacts. To change one, replace the name and both copies of the email on that line.
+- `nick@natrx.io` (Nick Brady, Natrx) and `jacobb@nccoast.org` (Jacob Boyd): the contacts. To change one, replace the name and both copies of the email on that line.
 - `id="citation"` and `class="funding`: the citation, and the funding acknowledgement with the EPA paragraph.
 - `These links are permanent`: if that is not true of your host, delete from `These` to `portals.`
 
