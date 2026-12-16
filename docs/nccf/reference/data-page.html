@@ -1303,7 +1303,7 @@ html.map-full{overflow:hidden}
     var sized=function(){
       if(!map)return;
       map.resize({own:true});narrow();credits();
-      if(!ready){frame();var v=imageView();if(v){map.jumpTo({center:v.center,zoom:v.zoom},{own:true});}}
+      if(!ready){frame();}
       else if(tilted){scaleColumns();refit();}
       else if(!chosen&&!byHand&&unseen()){fit(EXTENT,true);}
       fence();place();hint();limits();
@@ -1359,6 +1359,8 @@ html.map-full{overflow:hidden}
     still.style.width=iw+'px';still.style.transform='none';
     still.style.left=(room.left+(aw-w)/2-433.8/1400*iw)+'px';
     still.style.top=(room.top+(ah-h)/2-43.9/700*iw/2)+'px';
+    /* A map that is waiting behind the image moves with it. */
+    var v=map?imageView():null;if(v){map.jumpTo({center:v.center,zoom:v.zoom},{own:true});}
   }
   /* The legend takes its final shape first, since the image is placed around it. */
   function stage(){fenceLegend();frame();}
