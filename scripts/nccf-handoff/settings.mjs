@@ -9,7 +9,8 @@
  *   THEME    one block that names every color and every font on the page.
  *            Styles, markup and the map script all read from it.
  *   NOTICE   a "Map setup needed" notice over the still coast image while the
- *            key in CONFIG is missing or is not a public Mapbox key.
+ *            key in CONFIG is missing or is not shaped like a public Mapbox
+ *            key, or CONFIG cannot be read. Links with no address look switched off.
  *   COMMENTS short plain notes at the start of each part of the file.
  *
  * Every step is an exact find and replace with an expected count, or a small
@@ -32,11 +33,11 @@ const CONFIG_BLOCK = `<script>
 
    This is the one place to set the map key and the links on this page.
    Change only the text between the single quotes. Keep the quotes, and keep
-   the comma at the end of each line. Save the file, then reload the page.
-   The README walks through each setting.
+   the comma that ends every setting line but the last. Save the file, then
+   reload the page. The README walks through each setting.
    ${RULE} */
 window.PAGE_CONFIG = {
-  // Your Mapbox key. It starts with pk. and the Mapbox website calls it a "public token". Until a key is here, the map area shows a still picture and a "Map setup needed" notice. See README, step 2.
+  // Your Mapbox key. It starts with pk. and the Mapbox website calls it a "public token". Until a key of that shape is here, the map area shows a still picture and a "Map setup needed" notice. See README, step 2.
   mapboxKey: '${KEY_PLACEHOLDER}',
   // Where the first Download button goes: the GeoPackage file. Use a file in the "files" folder, or a full web address that starts with https://
   downloadGeoPackage: 'files/nc_sca_1m_2012-2022_marsh_edge.gpkg',
@@ -44,7 +45,7 @@ window.PAGE_CONFIG = {
   downloadGeoJSON: 'files/nc_sca_1m_2012-2022_marsh_edge_geojson.zip',
   // The final report, as a PDF. While this is empty the page shows a greyed "Coming soon" button. Put a file path or a full web address between the quotes and it becomes a working Download button.
   finalReportPDF: '',
-  // The story page. All three links to the story go here: the page name and "Read the story" in the header, and "The story behind the data" near the end.
+  // The story page. All three links to the story go here: the "NCCF × NATRX" mark and "Read the story" in the header, and "The story behind the data" near the end. Use a full web address that starts with https://
   storyPage: 'https://nccf.natrx.report/'
 };
 </script>
@@ -60,10 +61,15 @@ const THEME_HEAD = `<!-- ${RULE}
      Change a value here and it changes everywhere that name is used: the page,
      the map buttons and legend, the points on the map and the 3D columns.
 
+     Four colors are written twice: once as a color code such as #121D54, and
+     again on the next line, the one whose name ends in -rgb, as three numbers.
+     The two lines must describe the same color, so change both. To get the
+     three numbers, search the web for "hex to RGB" and enter the color code.
+
      Two things keep their own colors: the logos, and the still picture of the
      coast that shows before the map loads (images/coast-points.svg).
      ${RULE} -->
-<!-- The web fonts. The next three lines fetch the page's three fonts from Google Fonts. To use other fonts, change the third line so it fetches them, then change the names under FONTS in the list below. -->`
+<!-- The web fonts. The next three lines load the page's three fonts from Google Fonts. The first two open the connection and the third names the fonts. To use other fonts, change the third line so it names them, then change the names under FONTS in the list below. -->`
 
 /**
  * The named values. Colors keep the exact text the source page used, so the
@@ -76,17 +82,17 @@ const THEME_HEAD = `<!-- ${RULE}
 const THEME_VALUES = `<style>
 :root{
   /* PAGE COLORS */
-  --ink:#121D54; /* The dark navy. Text, lines, solid buttons, the dark panel and the footer. */
+  --ink:#121D54; /* The dark navy. Text, lines, solid buttons, the dark panel and the footer. The map area has its own navy, --map-navy, a few lines below. To change the navy everywhere, change both. */
   --ink-rgb:18,29,84; /* The same navy as three numbers: red, green, blue. Used where the navy is partly see-through. Keep it matching the line above. */
   --paper:#FAFAFA; /* The off-white. The page background, and text on dark areas. */
   --paper-rgb:250,250,250; /* The same off-white as red, green, blue numbers. Keep it matching the line above. */
-  --em:#2C7F6D; /* The green accent. Small labels, the years in the main heading, and a link under the pointer. */
-  --em-light:#6FD3BD; /* A lighter green, for the label and the link on the dark panel. */
+  --em:#2C7F6D; /* The green accent. Small labels, the years in the main heading, and a link or solid button while the pointer is over it. */
+  --em-light:#6FD3BD; /* A lighter green, for the small label on the dark panel, and for its link while the pointer is over it. */
   --loss:#C8431F; /* The red for loss. The third large figure, and negative rates in the map popup. */
-  --alert:#EB5C31; /* The orange bar on the "Map setup needed" notice. */
-  /* Lighter navies, made from the navy above. They follow it, so there is no need to change them. */
-  --ink-70:rgba(var(--ink-rgb),.7); /* Quieter text. */
-  --ink-22:rgba(var(--ink-rgb),.22); /* Thin lines between rows. */
+  --alert:#EB5C31; /* The orange bar on the setup notice in the map area. */
+  /* Lighter navies, made from the navy's three numbers above. They follow those numbers, so there is no need to change them. */
+  --ink-70:rgba(var(--ink-rgb),.7); /* Quieter text, and the text of a switched-off button. */
+  --ink-22:rgba(var(--ink-rgb),.22); /* Thin lines between rows, and the outline of a switched-off button. */
   --ink-10:rgba(var(--ink-rgb),.1); /* The line under the header. */
 
   /* MAP AND DATA COLORS */
@@ -102,7 +108,7 @@ const THEME_VALUES = `<style>
   --point-stable:#DAD7CC; /* -0.5 to 0.5, near stable. */
   --point-gain:#62AEEA; /* Above 0.5, gaining land. */
   /* The 3D columns. Their main color is the first point color above. */
-  --column-low:#C8644F; /* Columns where the shore erodes slowest, and the first of the three color bars in the 3D legend. */
+  --column-low:#C8644F; /* Columns where the shore erodes slowly, and the first of the three color bars in the 3D legend. */
   --column-mid:#DC553D; /* The middle color bar in the 3D legend. */
   --column-high:#FF3A1C; /* Columns where the shore erodes fastest, and the last color bar in the 3D legend. */
   --column-top:#FF7A5C; /* The top of the column drawn in the 3D legend, and a column while the pointer is over it. */
@@ -110,8 +116,8 @@ const THEME_VALUES = `<style>
   --column-light:#ffffff; /* The light that falls on the 3D columns. White shows their colors as set here. */
 
   /* FONTS. The first name in each line is the font. The names after it are stand-ins, used while that font loads or if it cannot. */
-  --sans:'Familjen Grotesk','Familjen Fallback',system-ui,sans-serif; /* Body text, buttons and the map's own labels. */
-  --display:'Darker Grotesque','Darker Fallback',sans-serif; /* Headings and the large figures. */
+  --sans:'Familjen Grotesk','Familjen Fallback',system-ui,sans-serif; /* Body text and buttons, and the words on the map's buttons, legend, popup and credits line. Place names on the map come from Mapbox and keep their own font. */
+  --display:'Darker Grotesque','Darker Fallback',sans-serif; /* Headings, the large figures and the heading of the setup notice. */
   --mono:'IBM Plex Mono','Plex Mono Fallback',ui-monospace,monospace; /* Small capital labels, and the field names in the table. */
 }
 /* Stand-in fonts. Part of the font setup above. While a web font is still loading, the page shows Arial or Courier
@@ -136,21 +142,26 @@ export const THEME_NAMES = [
 
 const NOTICE_TEXT = 'Map setup needed. Add your Mapbox key to turn on the interactive map. See README, step 2.'
 
-const NOTICE_MARKUP = `<!-- Shown only while the CONFIG block at the top of this file has no working Mapbox key. The script shows it. -->
+const NOTICE_MARKUP = `<!-- The setup notice. It stays hidden unless the script finds that the Mapbox key in CONFIG is missing, is still the placeholder, or is not shaped like a public key. The script only checks the key's shape: a key that Mapbox turns down shows the still picture with no notice. If the CONFIG block itself cannot be read, the script changes the words to say so. -->
 <div class="setup-note" id="map-setup" role="status" hidden><strong>Map setup needed.</strong> Add your Mapbox key to turn on the interactive map. See README, step 2.</div>
 `
 
-const NOTICE_STYLES = `/* The "Map setup needed" notice, in the middle of the map area over the still image. It shows only while the
-   CONFIG block has no working Mapbox key. The switches that need the live map are dimmed then, as they are
-   while the map loads. They keep their places, because the still image is positioned around them. */
-.setup-note{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(540px,calc(100% - var(--map-g) * 2));padding:22px 26px 24px;background:var(--paper);color:var(--ink);border-top:6px solid var(--alert);box-shadow:0 0 0 1px rgba(var(--map-navy-rgb),.16),0 10px 28px rgba(var(--map-navy-rgb),.28);font-size:clamp(18px,2.4vw,21px);font-weight:500;line-height:1.3;text-wrap:balance}
+const NOTICE_STYLES = `/* The setup notice. It shows when the Mapbox key in CONFIG is missing, is still the placeholder or is not shaped
+   like a public key, or when CONFIG cannot be read. It sits in the middle of the space under the map buttons,
+   over the still image. While it shows, the legend is put out of sight, since there is no live map to explain,
+   and the switches that need the live map are dimmed, as they are while the map loads. Both keep their places,
+   because the still image is positioned around them. The top edge allows for one row of buttons, or two rows
+   on the narrowest phones. */
+.setup-note{position:absolute;z-index:2;left:0;right:0;top:calc(var(--map-gy) + 58px);bottom:var(--map-gy);margin:auto;box-sizing:border-box;width:min(540px,calc(100% - var(--map-g) * 2));height:fit-content;padding:22px 26px 24px;background:var(--paper);color:var(--ink);border-top:6px solid var(--alert);box-shadow:0 0 0 1px rgba(var(--map-navy-rgb),.16),0 10px 28px rgba(var(--map-navy-rgb),.28);font-size:clamp(18px,2.4vw,21px);font-weight:500;line-height:1.3;text-wrap:balance}
 .setup-note strong{display:block;margin-bottom:8px;font-family:var(--display);font-weight:700;font-size:clamp(32px,4.4vw,40px);line-height:.95;letter-spacing:-.02em}
 .setup-note[hidden]{display:none}
-/* In a very short window, such as a phone on its side, the notice is set smaller and sits just under the buttons. */
+@media (max-width:359px){.setup-note{top:calc(var(--map-gy) + 116px)}}
+/* In a very short window, such as a phone on its side, the notice is set smaller. */
 @media (max-height:480px){
-  .setup-note{top:calc(var(--map-gy) + 58px);transform:translateX(-50%);padding:14px 20px 16px}
-  .setup-note strong{margin-bottom:4px;font-size:28px}
+  .setup-note{padding:10px 16px 12px;font-size:15px;line-height:1.25}
+  .setup-note strong{margin-bottom:3px;font-size:24px}
 }
+.mapbox.setup .legend{visibility:hidden}
 .mapbox.setup [aria-disabled="true"]{opacity:.55}
 `
 
@@ -158,13 +169,14 @@ const NOTICE_STYLES = `/* The "Map setup needed" notice, in the middle of the ma
 
 const LINKS_SCRIPT = `<!-- SCRIPTS: the rest of this file makes the page work. The first short script puts the links from CONFIG into the page. The long one after it runs the Copy citation button, the header and the map. Settings are not changed here: they are in CONFIG and THEME at the top of this file. -->
 <script>
-/* SETTINGS: LINKS. Every link that CONFIG sets is marked in the page with data-link="the setting's name" and has
-   no address of its own, so each address is written in one place only. This script runs as the page opens,
-   before it is first shown, and gives each marked link its address from CONFIG. A setting left empty leaves
-   its link switched off. A browser with scripts turned off shows these links as plain text. */
+/* SETTINGS: LINKS. Every link that CONFIG sets carries a label in the page, data-link, that holds the name of
+   its setting, and has no address of its own, so each address is written in one place only. This script runs
+   as the page opens and gives each labelled link its address from CONFIG. A setting left empty leaves its
+   link switched off, with a line in the browser's console that names the setting. In a browser with scripts
+   turned off, the story links show as plain text and the Download buttons show greyed, switched off. */
 (function(){
-  var config=window.PAGE_CONFIG,marked=document.querySelectorAll('[data-link]'),i,el,url,a;
-  if(!config||typeof config!=='object'){
+  var config=window.PAGE_CONFIG,readable=!!config&&typeof config==='object',marked=document.querySelectorAll('[data-link]'),told={},i,el,name,url,a;
+  if(!readable){
     config={};
     if(window.console&&console.warn)console.warn('This page could not read its CONFIG block. Look for a missing quote or comma in the CONFIG block at the top of index.html. See the README.');
   }
@@ -179,8 +191,15 @@ const LINKS_SCRIPT = `<!-- SCRIPTS: the rest of this file makes the page work. T
     if(link.hasAttribute('download')&&!sameSite(address))link.removeAttribute('download');
   }
   for(i=0;i<marked.length;i++){
-    el=marked[i];url=setting(el.getAttribute('data-link'));
-    if(!url)continue;
+    el=marked[i];name=el.getAttribute('data-link');url=setting(name);
+    if(!url){
+      /* An empty final report is the normal state. Any other empty setting is said once in the console. */
+      if(readable&&name!=='finalReportPDF'&&!told[name]&&window.console&&console.warn){
+        told[name]=true;
+        console.warn('The setting '+name+' in the CONFIG block at the top of index.html is empty or missing, so its link is switched off.');
+      }
+      continue;
+    }
     if(el.tagName==='BUTTON'){
       /* The final report: once it has a link, the greyed "Coming soon" button becomes a Download button like the two above it. */
       a=document.createElement('a');
@@ -242,8 +261,9 @@ export const SETTINGS_STEPS = [
         find: "  var token=box.getAttribute('data-token')||'',",
         put:
           '  /* SETTINGS: THE MAP KEY. The key is read from the CONFIG block at the top of this file. A public Mapbox key\n' +
-          '     starts with pk. followed by letters, numbers, dots, dashes or underscores. keyOk says whether the key has that shape. */\n' +
-          "  var token=String((window.PAGE_CONFIG||{}).mapboxKey||'').trim(),keyOk=/^pk\\.[A-Za-z0-9._-]+$/.test(token),notice=document.getElementById('map-setup'),",
+          '     starts with pk. followed by letters, numbers, dots, dashes or underscores. The line below checks only\n' +
+          '     that the key has that shape. It cannot tell whether Mapbox will accept the key. */\n' +
+          "  var settings=window.PAGE_CONFIG,configOk=!!settings&&typeof settings==='object',token=String((configOk&&settings.mapboxKey)||'').trim(),keyOk=/^pk\\.[A-Za-z0-9._-]+$/.test(token),notice=document.getElementById('map-setup'),",
         expect: 1,
       },
     ],
@@ -251,7 +271,7 @@ export const SETTINGS_STEPS = [
   {
     name: 'setup notice',
     why:
-      'With no working key the page used to fall back quietly to the still image. It now says so: a notice over ' +
+      'With no key of the right shape the page used to fall back quietly to the still image. It now says so: a notice over ' +
       'the image, a plain console line that names the README step, and dimmed switches. Any other failure ' +
       '(offline, timeout, a key Mapbox turns down) keeps the quiet fallback.',
     swaps: [
@@ -273,13 +293,23 @@ export const SETTINGS_STEPS = [
       {
         find: '  function loadScript(src){\n',
         put:
-          '  /* No working Mapbox key in the CONFIG block: the still image stays, the notice shows over it, and the\n' +
-          '     switches that need the live map are dimmed. Nothing is fetched for the map. */\n' +
+          '  /* The key in CONFIG is missing, is still the placeholder, or is not shaped like a public key: the still image\n' +
+          '     stays, the setup notice shows over it, the legend is put out of sight and the switches that need the live\n' +
+          '     map are dimmed. Nothing is fetched for the map. If the CONFIG block itself could not be read, the notice\n' +
+          '     says that in place of asking for a key. */\n' +
           '  function setupNeeded(){\n' +
+          '    var head;\n' +
           '    failed=true;\n' +
           "    box.classList.add('setup');\n" +
-          '    if(notice)notice.hidden=false;\n' +
-          "    if(window.console&&console.info)console.info('Shoreline map: map setup needed. Add your Mapbox key to the CONFIG block at the top of index.html. See README, step 2.');\n" +
+          '    if(notice){\n' +
+          '      if(!configOk){\n' +
+          "        head=document.createElement('strong');head.textContent='Page settings need a fix.';\n" +
+          "        notice.textContent='';notice.appendChild(head);\n" +
+          "        notice.appendChild(document.createTextNode(' The CONFIG block at the top of index.html could not be read. See README, \"Before you start\".'));\n" +
+          '      }\n' +
+          '      notice.hidden=false;\n' +
+          '    }\n' +
+          "    if(configOk&&window.console&&console.info)console.info('Shoreline map: map setup needed. Add your Mapbox key to the CONFIG block at the top of index.html. See README, step 2.');\n" +
           '  }\n' +
           '  function loadScript(src){\n',
         expect: 1,
@@ -287,7 +317,7 @@ export const SETTINGS_STEPS = [
       {
         find: "  if(window.location.hash==='#map'){start();}\n",
         put:
-          '  /* Without a working key there is nothing to wait for, so the notice goes up as the page opens. */\n' +
+          '  /* With no key of the right shape there is nothing to wait for, so the setup notice goes up as the page opens. */\n' +
           '  if(!keyOk){start();}\n' +
           "  if(window.location.hash==='#map'){start();}\n",
         expect: 1,
@@ -413,6 +443,15 @@ export const SETTINGS_STEPS = [
         expect: 1,
       },
       { find: '</footer>\n\n<script>\n', put: '</footer>\n\n' + LINKS_SCRIPT, expect: 1 },
+      {
+        find: '/* Citation, funding, contact, related */\n',
+        put:
+          '/* A Download button that has no address. Its address comes from CONFIG. Where CONFIG gives none, or cannot be\n' +
+          '   read, or scripts are turned off, the button shows as switched off, in the look of the "Coming soon" button. */\n' +
+          'a.dl:not([href]),a.dl:not([href]):hover{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink-22);color:var(--ink-70);cursor:default}\n' +
+          '\n/* Citation, funding, contact, related */\n',
+        expect: 1,
+      },
     ],
   },
   {
@@ -427,14 +466,14 @@ export const SETTINGS_STEPS = [
       {
         find: '<header class="hdr">\n',
         put:
-          '<!-- HEADER: the bar that stays at the top of the window. The page name on the left and "Read the story" on the right go to the story page set in CONFIG. The links between them jump to parts of this page. -->\n' +
+          '<!-- HEADER: the bar that stays at the top of the window. The "NCCF × NATRX" mark on the left and "Read the story" on the right go to the story page set in CONFIG. The links between them jump to parts of this page. -->\n' +
           '<header class="hdr">\n',
         expect: 1,
       },
       {
         find: '<section class="wrap two title">\n',
         put:
-          '<!-- TITLE: the main heading, the introduction, two buttons and the partner logos. To swap a logo, replace its file in the images folder. -->\n' +
+          '<!-- TITLE: the main heading, the introduction, two buttons and the partner logos. To swap a logo, replace its file in the images folder with a file of the same name. -->\n' +
           '<section class="wrap two title">\n',
         expect: 1,
       },
@@ -483,7 +522,7 @@ export const SETTINGS_STEPS = [
         find: '/* Map: the Full screen button, keyboard focus under the sticky header, and the live map. */\n',
         put:
           '/* THE MAP. Everything from here to the end of the file runs the map. Its parts, in order: full screen, the\n' +
-          '   legend, settings (the map key), map start-up, map layers, controls, the popup, and when the map starts.\n' +
+          '   legend, map start-up, settings (the map key), map layers, controls, the popup, and map start-up timing.\n' +
           '   The map key is set in CONFIG and the map colors in THEME, both at the top of this file. */\n' +
           '/* Map: the Full screen button, keyboard focus under the sticky header, and the live map. */\n',
         expect: 1,
@@ -498,8 +537,8 @@ export const SETTINGS_STEPS = [
       {
         find: '  /* Live map. Nothing is loaded for it until the page has painted;',
         put:
-          '  /* MAP START-UP: fetching the map software and the points, then swapping the still image for the live map.\n' +
-          '     If anything it needs is missing, the still image stays. */\n' +
+          '  /* MAP START-UP: the names the map uses, then fetching the map software and the points and swapping the\n' +
+          '     still image for the live map. If anything it needs is missing, the still image stays. */\n' +
           '  /* Live map. Nothing is loaded for it until the page has painted;',
         expect: 1,
       },
@@ -507,14 +546,14 @@ export const SETTINGS_STEPS = [
         find: '  /* Each basemap is quietened after it loads:',
         put:
           '  /* MAP LAYERS: what is drawn on the map. The background map, the shoreline points and the 3D columns.\n' +
-          '     Their colors come from THEME. */\n' +
+          '     The points and the columns take their colors from THEME. The background map keeps the colors Mapbox gives it. */\n' +
           '  /* Each basemap is quietened after it loads:',
         expect: 1,
       },
       {
         find: '  /* Controls. Each one acts once the map is ready. */\n',
         put:
-          '  /* CONTROLS: what each map button does. Satellite and Street, 2D and 3D, the zoom buttons. */\n' +
+          '  /* CONTROLS: what the map buttons do. Satellite and Street, 2D and 3D, the zoom buttons and Zoom back to 3D. */\n' +
           '  /* Controls. Each one acts once the map is ready. */\n',
         expect: 1,
       },
