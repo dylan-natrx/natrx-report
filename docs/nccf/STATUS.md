@@ -2225,3 +2225,49 @@ The standing rules that follow from these are in the repo's `CLAUDE.md`, under "
 ### Next step
 
 Unchanged: NCCF sign-off and the license, the report PDF from Nick, a pass in real Safari and on a phone, then the link from the story page. Check the Mapbox account's monthly load count before that link goes in.
+
+## Session 19, 2026-12-16: the data page as a portable package for NCCF
+
+**Where the project lies.** On a call today NCCF (Jacob Boyd, April Hall) said they will host the data page on their own web server, restyle it, host the downloads on ArcGIS Online, add the report PDF, and send their changes before going live. Branch `nccf-handoff-package` (not merged, nothing deployed) holds a script that exports the live `/data` page as a standalone folder and zip. The live page, the story page and shared code are untouched.
+
+### What was done and why
+
+- **`scripts/nccf-handoff/build.mjs`** builds the package from `docs/nccf/reference/data-page.html` and `public/`, which it never edits. One command, in `scripts/nccf-handoff/README-FOR-NATRX.md`. Every transform asserts its match count and stops the build if the source has drifted.
+- **The package** is in the Marketing shared drive: `_natrx.report-pages/NCCF x Natrx/_nccf-handoff-package/` (folder `nccf-shoreline-data-page/` and the zip, 10.9 MB, 16 files, 28 MB unzipped). Zip sha256 starts `10ef1aa1`.
+- **No Mapbox key ships.** The page has one CONFIG block at the top: `mapboxKey: 'PASTE_YOUR_MAPBOX_KEY_HERE'`, the two download links, the report PDF link and the story link. Without a key the map area shows the still image under a "Map setup needed" notice. A broken CONFIG block shows "Page settings need a fix" and the Download buttons grey out.
+- **One THEME block** names all 30 colors and fonts once. The map points, 3D columns and legend read from it.
+- **Every path is relative.** The `noindex` tag and the favicon link are removed. The only link to our site is the story link, set once in CONFIG.
+- **README.md and README.html** ship in the folder: ten steps for a non-specialist, two printed pages.
+- **Two logos were swapped for clean originals** on Dylan's call. The copies in `public/images/nccf-data/` (`acc-logo.png`, `natrx-white.svg`) carry embedded content credentials naming an AI tool. The package uses `scripts/nccf-handoff/assets/`: the brand SVG, and a pure crop of the ACC logo from the DNCR site. The build fails if any package file carries those markers.
+- **Step 4 of the README says it straight** (Dylan's call): the download buttons work as shipped and the page can go live that way; the ArcGIS steps apply when the files are moved.
+
+### How it was checked
+
+Each stage was built by one agent and checked by a fresh one. Final reviews on the zip: portability, key, parity against live, and two cold reads of the README.
+
+- With a key supplied at test time only, the package matched the live page: zero differing pixels, zero style differences, identical map state in Satellite, Street, 2D and 3D, copy word for word.
+- The key and the Mapbox account name appear nowhere in the package, the zip bytes or the branch's commits.
+- Zero requests to any Natrx host. Runs at a site root, in a nested folder, on a strict host.
+
+### What went wrong, and how it was solved
+
+- An orchestrator scratch copy of the live page held the key on disk in the session temp folder. Deleted. A reviewer's log also caught the key from Mapbox's attribution link; it scrubbed its file, but a copy remains in that session's temporary transcript on the Mac mini.
+- The first settings pass left Download buttons that looked live with no address when CONFIG had a typo, and a setup notice that overlapped map controls at three screen shapes. Both fixed and swept across 192 sizes.
+- The README failed the "no guessing" bar three rounds running. The remaining guesses need real accounts (Mapbox, ArcGIS Online, NCCF's host) and cannot be settled by wording. Reported to Dylan, who chose to ship.
+
+### Watch for
+
+- **The live Mapbox key is not URL-restricted.** It answered from 127.0.0.1. It sits on Dylan's personal account. Lock it to `nccf.natrx.report`.
+- **The live site still serves the two logos with the embedded credentials.** Only the package is clean.
+- **Nobody has run the ArcGIS Online upload.** New item may ask for an item type for the zipped GeoJSON. The README sends that question to Nick.
+- **Mapbox asks for a payment card** before a new account can create a key (its docs). NCCF should know before their IT person starts.
+- **A host that blocks inline scripts** (a strict Content-Security-Policy) would leave the map and Download buttons off. Ask NCCF's IT.
+- A well-shaped but wrong key shows the still image with no notice. The README has a line for it.
+- The page lists Dylan under "Questions about the data"; the README sends data questions to Nick. Left as is.
+- The Mapbox account name appears in `docs/ISSUES_AND_SOLUTIONS.md`, `docs/SESSION_HANDOFF.md`, this file's history and `harness/nccf/css-diff.mjs`. It matters only if the repo is shared.
+- Chromium only. Safari, Firefox and real phones were not run.
+- `www.nccoast.org/resources` returned 403 to an automated check. Open it once by hand.
+
+### Next step
+
+Dylan sends the zip to Jacob. NCCF adds their key, restyles, and sends back their edited `index.html` before going live. Nick tries one real ArcGIS Online upload of the two files. Unchanged from before: the license from NCCF and the report PDF from Nick.
