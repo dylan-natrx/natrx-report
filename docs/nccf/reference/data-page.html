@@ -1408,7 +1408,8 @@ html.map-full{overflow:hidden}
      as well: when a move ends with no column's site near the middle of the map, it eases back towards the nearest. The lowest zoom is a step and a half
      below the whole-coast view. */
   function fence(){
-    if(!map||map.isMoving())return;
+    /* No limits are set while the map waits behind the image, so it stays free to follow it. */
+    if(!map||!ready||map.isMoving())return;
     var b=box.getBoundingClientRect(),k=512*Math.pow(2,map.getZoom()),
         dx=b.width*0.6/k*360,dy=b.height*0.6/k*2*Math.PI,flat,c,cy,to=null,reach,near,best,i,ex,ny,d;
     if(!b.width)return;
