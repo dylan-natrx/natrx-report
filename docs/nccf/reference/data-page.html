@@ -879,8 +879,8 @@ html.map-full{overflow:hidden}
     if(refit)refit();
   });
 
-  /* Live map. Nothing is loaded until the visitor scrolls or points to the map, or uses one of its controls
-     or links. If it cannot start, the static image and the disabled controls stay as they are. */
+  /* Live map. Nothing is loaded for it until the page has painted; when it starts is set out under Starting, below.
+     If it cannot start, the static image and the disabled controls stay as they are. */
   var mapRoot=document.getElementById('map-root'),still=mapRoot&&mapRoot.querySelector('.coast'),
       pin=document.getElementById('map-pin'),pop=document.getElementById('map-pop'),
       popBody=document.getElementById('map-pop-body'),popX=document.getElementById('map-pop-x'),
@@ -937,6 +937,12 @@ html.map-full{overflow:hidden}
       document.head.appendChild(l);
     });
   }
+  /* The wait for a start runs only while the page is showing: a hidden tab does not draw, so it is not held against the map. */
+  function bide(){
+    if(patience){clearTimeout(patience);patience=null;}
+    if(ready||failed){document.removeEventListener('visibilitychange',bide);return;}
+    if(document.visibilityState!=='hidden'){patience=setTimeout(function(){if(!ready)giveUp('it took too long');},PATIENCE);}
+  }
   function start(unasked){
     if(started)return;
     started=true;
@@ -946,7 +952,7 @@ html.map-full{overflow:hidden}
     loading(true,unasked===true);
     /* A start that has not finished after a minute and a half is abandoned. The slowest start measured,
        on a 60 KB/s connection, took 36 seconds. */
-    patience=setTimeout(function(){if(!ready)giveUp('it took too long');},PATIENCE);
+    bide();document.addEventListener('visibilitychange',bide);
     Promise.all([
       loadStyle(VENDOR+'.css'),loadScript(VENDOR+'.js'),
       /* The points are fetched once and kept. The map reads them from memory after every change of basemap. */
@@ -963,6 +969,7 @@ html.map-full{overflow:hidden}
   function north(lat){return Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));}
   function latitude(y){return (2*Math.atan(Math.exp(y))-Math.PI/2)*180/Math.PI;}
   /* The view that puts the live map exactly where the static image is, so the swap does not move the coast. */
+  function unseen(){var b=box.getBoundingClientRect();return b.bottom<=0||b.top>=window.innerHeight;}
   function imageView(){
     var b=box.getBoundingClientRect(),s=still.getBoundingClientRect();
     if(!s.width||!s.height)return null;
@@ -1291,7 +1298,16 @@ html.map-full{overflow:hidden}
       if(id!==null)map.setFeatureState({source:'hex',id:id},{hot:true});
       hot=id;map.getCanvas().style.cursor=id!==null?'pointer':'';
     });
-    var sized=function(){if(map){map.resize({own:true});narrow();credits();if(tilted){scaleColumns();refit();}fence();place();hint();limits();}};
+    /* A change of size before the visitor has seen the live map keeps it in step: until it takes over it follows
+       the image, and once live but still off screen it is fitted afresh. */
+    var sized=function(){
+      if(!map)return;
+      map.resize({own:true});narrow();credits();
+      if(!ready){frame();var v=imageView();if(v){map.jumpTo({center:v.center,zoom:v.zoom},{own:true});}}
+      else if(tilted){scaleColumns();refit();}
+      else if(!chosen&&!byHand&&unseen()){fit(EXTENT,true);}
+      fence();place();hint();limits();
+    };
     if(window.ResizeObserver){resizer=new ResizeObserver(sized);resizer.observe(mapRoot);}
     else{window.addEventListener('resize',sized);}
     /* The compact attribution opens and closes by a class the library sets. */
@@ -1682,7 +1698,7 @@ html.map-full{overflow:hidden}
     return r.bottom>0&&r.top<vh&&(seen>=r.height/2||r.top<=vh/2);
   }
   function sign(){acted=true;if(near())start();}
-  /* A scroll counts only after some other sign of the visitor, so a scroll position restored on reload does not start the map. */
+  /* A scroll counts only after some other sign of the visitor, so a scroll position restored on reload is not taken for one. */
   function scrolled(){if(acted&&near())start();}
   /* The pointer counts only when it has moved, so a pointer resting over the map does not start it. */
   function pointed(e){
