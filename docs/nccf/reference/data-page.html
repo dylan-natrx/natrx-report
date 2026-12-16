@@ -905,9 +905,10 @@ html.map-full{overflow:hidden}
       styleIndex=0,tilted=false,chosen=null,resizer=null,wanted=null,switching=false,kept={},patience=null,said=null,low=0;
 
   function calm(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
-  function loading(on){
+  /* A start the visitor did not ask for is not announced. */
+  function loading(on,unasked){
     box.classList.toggle('starting',on);
-    status.textContent=on?'Loading the map':'';
+    status.textContent=on&&!unasked?'Loading the map':'';
   }
   function giveUp(why){
     if(failed)return;
@@ -936,13 +937,13 @@ html.map-full{overflow:hidden}
       document.head.appendChild(l);
     });
   }
-  function start(){
+  function start(unasked){
     if(started)return;
     started=true;
     stopWatching();
     if(!/^pk\.[A-Za-z0-9._-]+$/.test(token)){giveUp('no access token');return;}
     if(!window.Promise||!window.fetch||!window.URL||!window.WebGLRenderingContext){giveUp('this browser cannot draw it');return;}
-    loading(true);
+    loading(true,unasked===true);
     /* A start that has not finished after a minute and a half is abandoned. The slowest start measured,
        on a 60 KB/s connection, took 36 seconds. */
     patience=setTimeout(function(){if(!ready)giveUp('it took too long');},PATIENCE);
@@ -1667,10 +1668,14 @@ html.map-full{overflow:hidden}
      so the map does not trap scrolling. */
   onFull=function(){if(map){gestures();map.resize({own:true});if(tilted){scaleColumns();}refit();fence();place();hint();}frame();};
 
-  /* Starting. The map never starts on its own: it waits for a sign from the visitor.
-     A scroll, wheel, touch or key press starts it once half of the map is on screen or its top is at or above
-     the middle of the window. So does the pointer moving over the map, focus entering it, a map control,
-     a link to the map, or arriving on a link that ends in #map. */
+  /* Starting. The map starts ahead of the visitor, so that it is ready when they reach it: once the page has
+     loaded and painted, as soon as the map is within a screen and a half of the window or the page falls idle,
+     whichever comes first. Nothing is fetched for it before then, so the top of the page paints first.
+     It does not start ahead in a tab that is not showing, or where the visitor has asked to save data or the
+     connection is very slow. There, and before the page has loaded, it starts on a sign from the visitor:
+     a scroll, wheel, touch or key press once half of the map is on screen or its top is at or above the middle
+     of the window, the pointer moving over the map, focus entering it, a map control, a link to the map, or
+     arriving on a link that ends in #map. */
   var acted=false,lastX=null,lastY=null;
   function near(){
     var r=box.getBoundingClientRect(),vh=window.innerHeight,seen=Math.min(r.bottom,vh)-Math.max(r.top,0);
@@ -1688,7 +1693,27 @@ html.map-full{overflow:hidden}
     lastX=e.screenX;lastY=e.screenY;
   }
   function moved(){acted=true;}
+  var nearby=null,idle=null,later=null;
+  function thrifty(){var c=navigator.connection;return !!(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||'')));}
+  function ahead(){
+    if(started)return;
+    if(document.visibilityState==='hidden'){document.addEventListener('visibilitychange',ahead,{once:true});return;}
+    start(true);
+  }
+  function arm(){
+    if(started||thrifty())return;
+    if(window.IntersectionObserver){
+      nearby=new IntersectionObserver(function(seen){if(seen[seen.length-1].isIntersecting)ahead();},{rootMargin:'150% 0px'});
+      nearby.observe(box);
+    }
+    if(window.requestIdleCallback){idle=window.requestIdleCallback(ahead,{timeout:3000});}
+    else{later=setTimeout(ahead,500);}
+  }
   function stopWatching(){
+    window.removeEventListener('load',painted);document.removeEventListener('visibilitychange',ahead);
+    if(nearby){nearby.disconnect();nearby=null;}
+    if(idle!==null&&window.cancelIdleCallback){window.cancelIdleCallback(idle);}
+    if(later!==null){clearTimeout(later);}
     ['wheel','touchmove','keydown'].forEach(function(type){window.removeEventListener(type,sign,{passive:true});});
     window.removeEventListener('scroll',scrolled,{passive:true});
     window.removeEventListener('pointermove',moved,{passive:true});
@@ -1703,6 +1728,9 @@ html.map-full{overflow:hidden}
   ctls.addEventListener('click',start);
   Array.prototype.forEach.call(document.querySelectorAll('a[href="#map"]'),function(a){a.addEventListener('click',start);});
   if(window.location.hash==='#map'){start();}
+  /* Armed one painted frame after the page has loaded. */
+  function painted(){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(arm,0);});});}
+  if(document.readyState==='complete'){painted();}else{window.addEventListener('load',painted);}
 })();
 </script>
 </body>
